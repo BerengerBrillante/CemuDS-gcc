@@ -14,6 +14,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import info.cemu.cemu.BuildConfig
+import info.cemu.cemu.common.android.display.DisplayUtils
 import info.cemu.cemu.common.android.inputevent.isFromPhysicalController
 import info.cemu.cemu.common.settings.AppSettingsStore
 import info.cemu.cemu.common.ui.components.ActivityContent
@@ -121,6 +122,7 @@ class EmulationActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         EmulationSessionState.onSessionStarted(this)
+        DisplayUtils.init(this)
         inputManager = InputDelegateManager(this)
 
         setupHotkeys()
