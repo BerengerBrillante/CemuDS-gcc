@@ -75,4 +75,13 @@ object NativeEmulation {
     /** Fills [buffer] (48 kHz, stereo, 16 bits); false if there was not enough sound in time. */
     @JvmStatic
     external fun readPadAudio(buffer: ByteArray, timeoutMs: Int): Boolean
+
+    object NfcTouchTagError {
+        const val NONE: Int = 0
+        const val NO_ACCESS: Int = 1
+        const val INVALID_FILE_FORMAT: Int = 2
+    }
+
+    @JvmStatic
+    external fun touchNfcTagFromFile(path: String): Int
 }

@@ -60,6 +60,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
 import info.cemu.cemu.R
@@ -99,6 +102,8 @@ fun EmulationScreen(
     var showEmulatedUSBDevices by remember { mutableStateOf(false) }
     var showGamePadSettings by remember { mutableStateOf(false) }
     var showControllers by remember { mutableStateOf(false) }
+    var showNfcTagDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     val emulationError by viewModel.emulationError.collectAsState()
     val isEmulationInitialized by viewModel.isEmulationInitialized.collectAsState()
@@ -267,6 +272,10 @@ fun EmulationScreen(
                             // Player 1, once the menu is closed.
                             info.cemu.cemu.emulation.input.HomeButton.press(0, delayMs = 300)
                         },
+                        onShowNfcTagDialog = {
+                            showNfcTagDialog = true
+                            closeDrawer()
+                        },
                     )
                 }
             }
@@ -374,6 +383,24 @@ fun EmulationScreen(
         }
     }
 
+    fun scanNfcTag(scan: suspend () -> Int) {
+        scope.launch {
+            nfcTouchTagErrorMessage(scan())?.let { snackbarHostState.showMessage(scope, it) }
+        }
+    }
+
+    if (isEmulationInitialized) {
+        PhysicalNfcTagReader { tag, data -> scanNfcTag { touchPhysicalNfcTag(tag.id, data) } }
+    }
+
+    if (showNfcTagDialog) {
+        NfcTagDialog(
+            onTagSelected = { tag -> scanNfcTag { touchNfcTag(tag) } },
+            onImport = { uri -> scanNfcTag { importAndTouchNfcTag(context, uri) } },
+            onDismiss = { showNfcTagDialog = false },
+        )
+    }
+
     EmulationTextInputDialog()
 }
 
@@ -429,6 +456,7 @@ private fun EmulationSideMenuContent(
     onShowControllers: () -> Unit,
     onShowGamePadSettings: () -> Unit,
     onWiiUHome: () -> Unit,
+    onShowNfcTagDialog: () -> Unit,
     onEditInputOverlay: () -> Unit,
     onResetInputOverlay: () -> Unit,
     onQuit: () -> Unit,
@@ -493,6 +521,11 @@ private fun EmulationSideMenuContent(
     TextButtonItem(
         label = tr("Emulated USB Devices"),
         onClick = onShowEmulatedUSBDevices,
+    )
+
+    TextButtonItem(
+        label = tr("Scan an amiibo"),
+        onClick = onShowNfcTagDialog,
     )
 
     if (canCentreMotion) {
@@ -652,6 +685,7 @@ private fun EmulationSurfaces(
     val padSurfaceDimensions by viewModel.padSurfaceDimensions.collectAsState()
 
     val currentGamePadPosition = gamePadPosition ?: return
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     // CemuDS-gcc: while the GamePad screen is streamed to another device, it is not shown here.
     // With a second screen it is always shown, on that screen.
@@ -686,7 +720,7 @@ private fun EmulationSurfaces(
         )
     }
 
-    DisposableEffect(activity, padDisplay, usePadPresentation, sideMenuState.isExternalScreenRotatedLeft) {
+    DisposableEffect(activity, lifecycleOwner, padDisplay, usePadPresentation, sideMenuState.isExternalScreenRotatedLeft) {
         val activityNonNull = activity ?: return@DisposableEffect onDispose {}
         if (!usePadPresentation) {
             return@DisposableEffect onDispose {}
@@ -695,17 +729,33 @@ private fun EmulationSurfaces(
 
         NativeEmulation.setExternalScreenRotatedLeft(sideMenuState.isExternalScreenRotatedLeft)
 
-        val padPresentation = PadPresentation(
-            context = activityNonNull,
-            display = padDisplayNonNull,
-            rotateLeft = sideMenuState.isExternalScreenRotatedLeft,
-            holderCallback = viewModel.padHolderCallback,
-            touchListener = padPresentationTouchListener,
-        )
+        var padPresentation: PadPresentation? = null
+        val lifecycleObserver = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> {
+                    padPresentation = PadPresentation(
+                        context = activityNonNull,
+                        display = padDisplayNonNull,
+                        rotateLeft = sideMenuState.isExternalScreenRotatedLeft,
+                        holderCallback = viewModel.padHolderCallback,
+                        touchListener = padPresentationTouchListener,
+                    ).apply { show() }
+                }
 
-        padPresentation.show()
+                Lifecycle.Event.ON_STOP -> {
+                    padPresentation?.dismiss()
+                    padPresentation = null
+                }
 
-        onDispose { padPresentation.dismiss() }
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(lifecycleObserver)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
+            padPresentation?.dismiss()
+        }
     }
 
     LinearLayout(currentGamePadPosition) { itemModifier ->

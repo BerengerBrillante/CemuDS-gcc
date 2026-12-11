@@ -108,6 +108,15 @@ object NativeInput {
         const val HOME: Int = 17
     }
 
+    object WiimoteDeviceType {
+        const val CORE: Int = 0
+        const val NUNCHUCK: Int = 1
+        const val CLASSIC: Int = 2
+        const val MOTIONPLUS: Int = 5
+        const val MOTIONPLUS_NUNCHUCK: Int = 6
+        const val MOTIONPLUS_CLASSIC: Int = 7
+    }
+
     object EmulatedControllerType {
         const val VPAD: Int = 0
         const val PRO: Int = 1
@@ -222,6 +231,12 @@ object NativeInput {
     /** CemuDS-gcc: this player holds a real Wii Remote; no effect on another type. */
     @JvmStatic
     external fun setRealWiimote(index: Int, real: Boolean)
+
+    @JvmStatic
+    external fun setWiimoteDeviceType(index: Int, deviceType: Int)
+
+    @JvmStatic
+    external fun getWiimoteDeviceType(index: Int): Int
 
     @JvmStatic
     external fun setControllerMapping(

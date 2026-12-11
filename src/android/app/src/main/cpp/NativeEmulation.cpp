@@ -5,6 +5,7 @@
 #include "Cafe/HW/Latte/Core/LatteOverlay.h"
 #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanAPI.h"
 #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanRenderer.h"
+#include "Cafe/OS/libs/nfc/nfc.h"
 #include "Cafe/OS/libs/snd_core/ax.h"
 #include "Cafe/TitleList/TitleId.h"
 #include "Cafe/TitleList/TitleList.h"
@@ -481,4 +482,13 @@ Java_info_cemu_cemu_nativeinterface_NativeEmulation_readPadAudio(JNIEnv* env, [[
 		return false;
 	env->SetByteArrayRegion(buffer, 0, (jsize)(samples.size() * sizeof(sint16)), reinterpret_cast<const jbyte*>(samples.data()));
 	return true;
+}
+
+extern "C" [[maybe_unused]] JNIEXPORT jint JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeEmulation_touchNfcTagFromFile(JNIEnv* env, [[maybe_unused]] jclass clazz, jstring pathJava)
+{
+	uint32 nfcError = NFC_TOUCH_TAG_ERROR_NONE;
+	if (nfc::TouchTagFromFile(JNIUtils::FromJString(env, pathJava), &nfcError))
+		return NFC_TOUCH_TAG_ERROR_NONE;
+	return nfcError;
 }

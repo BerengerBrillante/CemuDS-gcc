@@ -70,6 +70,13 @@ class DeviceController : public Controller<DeviceControllerProvider>
 	static bool is_console_always_used() { return !s_is_remote && s_console_use == ConsoleUse::Always; }
 	static bool is_console_never_used() { return !s_is_remote && s_console_use == ConsoleUse::Never; }
 
+	bool has_position() override;
+	glm::vec2 get_position() override;
+	glm::vec2 get_prev_position() override;
+	PositionVisibility GetPositionVisibility() override;
+
+	static void process_touch(sint32 x, sint32 y, bool down);
+
   private:
 	inline static std::atomic_bool s_is_remote{};
 	inline static std::atomic_bool s_is_motion_preferred{};
@@ -80,4 +87,7 @@ class DeviceController : public Controller<DeviceControllerProvider>
 	inline static std::chrono::steady_clock::time_point s_last_motion_timestamp{};
 	inline static std::shared_ptr<ControllerCallbacks> s_callbacks{};
 	inline static ControllerState s_raw_state{};
+	inline static bool s_touch_down{};
+	inline static glm::ivec2 s_touch_position{};
+	inline static glm::ivec2 s_prev_touch_position{};
 };
