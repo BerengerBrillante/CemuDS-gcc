@@ -47,8 +47,11 @@ object InputHandler {
         val device = event.device
         val actionPointerIndex = event.actionIndex
         for (motionRange in device.motionRanges) {
-            val axisValue = event.getAxisValue(motionRange.axis, actionPointerIndex)
             val axis = motionRange.axis
+            // Both go to the same trigger in Cemu: a BRAKE or GAS that stays at 0 would release it.
+            if (axis == MotionEvent.AXIS_BRAKE && device.getMotionRange(MotionEvent.AXIS_LTRIGGER) != null) continue
+            if (axis == MotionEvent.AXIS_GAS && device.getMotionRange(MotionEvent.AXIS_RTRIGGER) != null) continue
+            val axisValue = event.getAxisValue(axis, actionPointerIndex)
             NativeInput.onControllerAxis(GccVirtualPads.stableDescriptor(device), axis, axisValue)
         }
 
