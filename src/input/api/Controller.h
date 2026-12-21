@@ -139,8 +139,8 @@ public:
 	struct Settings
 	{
 		AxisSetting axis{}, rotation{}, trigger{};
-		float rumble = 0;
-		bool motion = false; // only valid when has_motion is true
+		float rumble = 0.5f; // CemuDS-gcc: on by default
+		bool motion = true; // CemuDS-gcc: on by default; only valid when has_motion is true
 	};
 	Settings get_settings() const;
 	void set_settings(const Settings& settings);

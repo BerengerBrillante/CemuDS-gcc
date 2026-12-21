@@ -24,54 +24,56 @@ fun GraphicsSettingsScreen(navigateBack: () -> Unit) {
         appBarText = tr("Graphics settings"),
         navigateBack = navigateBack,
     ) {
-        // CemuDS-gcc: the GPU drivers have their own entry in the settings menu.
-        Toggle(
-            label = tr("Async shader compile"),
-            description = tr("Enables async shader and pipeline compilation. Reduces stutter at the cost of objects not rendering for a short time.\nVulkan only"),
-            initialCheckedState = NativeSettings::getAsyncShaderCompile,
-            onCheckedChanged = NativeSettings::setAsyncShaderCompile,
-        )
-        SingleSelection(
-            label = tr("VSync"),
-            initialChoice = NativeSettings::getVsyncMode,
-            onChoiceChanged = NativeSettings::setVsyncMode,
-            choiceToString = { vsyncModeToString(it) },
-            choices = listOf(
-                NativeSettings.VSyncMode.OFF,
-                NativeSettings.VSyncMode.DOUBLE_BUFFERING,
-                NativeSettings.VSyncMode.TRIPLE_BUFFERING
-            ),
-        )
-        Toggle(
-            label = tr("Accurate barriers"),
-            description = tr("Disabling the accurate barriers option will lead to flickering graphics but may improve performance. It is highly recommended to leave it turned on"),
-            initialCheckedState = NativeSettings::getAccurateBarriers,
-            onCheckedChanged = NativeSettings::setAccurateBarriers,
-        )
-        SingleSelection(
-            label = tr("Fullscreen scaling"),
-            initialChoice = NativeSettings::getFullscreenScaling,
-            onChoiceChanged = NativeSettings::setFullscreenScaling,
-            choiceToString = { fullscreenScalingModeToString(it) },
-            choices = listOf(
-                NativeSettings.FullscreenScaling.KEEP_ASPECT_RATIO,
-                NativeSettings.FullscreenScaling.STRETCH
-            ),
-        )
-        SingleSelection(
-            label = tr("Upscale filter"),
-            initialChoice = NativeSettings::getUpscalingFilter,
-            onChoiceChanged = NativeSettings::setUpscalingFilter,
-            choiceToString = { scalingFilterToString(it) },
-            choices = ScalingFilterChoices,
-        )
-        SingleSelection(
-            label = tr("Downscale filter"),
-            initialChoice = NativeSettings::getDownscalingFilter,
-            onChoiceChanged = NativeSettings::setDownscalingFilter,
-            choiceToString = { scalingFilterToString(it) },
-            choices = ScalingFilterChoices,
-        )
+        info.cemu.cemu.common.ui.components.FramedSettings {
+            // CemuDS-gcc: the GPU drivers have their own entry in the settings menu.
+            Toggle(
+                label = tr("Async shader compile"),
+                description = tr("Enables async shader and pipeline compilation. Reduces stutter at the cost of objects not rendering for a short time.\nVulkan only"),
+                initialCheckedState = NativeSettings::getAsyncShaderCompile,
+                onCheckedChanged = NativeSettings::setAsyncShaderCompile,
+            )
+            SingleSelection(
+                label = tr("VSync"),
+                initialChoice = NativeSettings::getVsyncMode,
+                onChoiceChanged = NativeSettings::setVsyncMode,
+                choiceToString = { vsyncModeToString(it) },
+                choices = listOf(
+                    NativeSettings.VSyncMode.OFF,
+                    NativeSettings.VSyncMode.DOUBLE_BUFFERING,
+                    NativeSettings.VSyncMode.TRIPLE_BUFFERING
+                ),
+            )
+            Toggle(
+                label = tr("Accurate barriers"),
+                description = tr("Disabling the accurate barriers option will lead to flickering graphics but may improve performance. It is highly recommended to leave it turned on"),
+                initialCheckedState = NativeSettings::getAccurateBarriers,
+                onCheckedChanged = NativeSettings::setAccurateBarriers,
+            )
+            SingleSelection(
+                label = tr("Fullscreen scaling"),
+                initialChoice = NativeSettings::getFullscreenScaling,
+                onChoiceChanged = NativeSettings::setFullscreenScaling,
+                choiceToString = { fullscreenScalingModeToString(it) },
+                choices = listOf(
+                    NativeSettings.FullscreenScaling.KEEP_ASPECT_RATIO,
+                    NativeSettings.FullscreenScaling.STRETCH
+                ),
+            )
+            SingleSelection(
+                label = tr("Upscale filter"),
+                initialChoice = NativeSettings::getUpscalingFilter,
+                onChoiceChanged = NativeSettings::setUpscalingFilter,
+                choiceToString = { scalingFilterToString(it) },
+                choices = ScalingFilterChoices,
+            )
+            SingleSelection(
+                label = tr("Downscale filter"),
+                initialChoice = NativeSettings::getDownscalingFilter,
+                onChoiceChanged = NativeSettings::setDownscalingFilter,
+                choiceToString = { scalingFilterToString(it) },
+                choices = ScalingFilterChoices,
+            )
+        }
     }
 }
 

@@ -141,6 +141,7 @@ fun EmulatedDevicesScreen(actions: SettingsHomeActions, navigateBack: () -> Unit
 
 @Composable
 fun ControlsScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
+    remember { GccVirtualPads.applyDefaults() }
     var gcc by remember { mutableStateOf(GccVirtualPads.isEnabled()) }
     val players: Array<@Composable (Modifier) -> Unit> = Array(NativeInput.MAX_CONTROLLERS) { index ->
         { m: Modifier ->

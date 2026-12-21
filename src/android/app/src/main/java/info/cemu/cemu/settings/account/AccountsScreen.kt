@@ -87,6 +87,8 @@ fun AccountSettingsScreen(
         appBarText = tr("Account settings"),
         navigateBack = navigateBack,
     ) {
+        // CemuDS-gcc: the account and online play side by side, the account information below.
+        info.cemu.cemu.common.ui.components.SettingsColumns(left = {
         SingleSelection(
             label = tr("Active account"),
             choice = activeAccount,
@@ -127,12 +129,14 @@ fun AccountSettingsScreen(
             onChoiceChanged = accountsViewModel::setNetworkServiceForActiveAccount
         )
 
+        }, right = {
         OnlinePlayRequirements(
             account = activeAccount,
             onlineFilesStatus = accountsViewModel.onlineFilesStatus,
             onlineFullyValid = onlineFullyValid,
             onGetOnlineValidationErrors = accountsViewModel::getActiveAccountValidationErrors
         )
+        })
 
         AccountInformation(
             account = activeAccount,

@@ -16,6 +16,7 @@ class NativeInputDeviceListener(private val context: Context) {
 
         // The devices playing through the GamePad stream stay in the list.
         NativeInput.setControllers(info.cemu.cemu.gccstream.StreamPads.allControllerInfos())
+        GccVirtualPads.applyDefaults()
         GccVirtualPads.bindPlayers(gameControllers)
     }
 

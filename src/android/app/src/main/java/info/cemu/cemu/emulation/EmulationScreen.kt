@@ -91,6 +91,14 @@ fun EmulationScreen(
     val emulationError by viewModel.emulationError.collectAsState()
     val isEmulationInitialized by viewModel.isEmulationInitialized.collectAsState()
     val sideMenuState by viewModel.sideMenuState.collectAsState()
+    // CemuDS-gcc: two-finger double tap = show screen (TV <-> GamePad).
+    LaunchedEffect(Unit) {
+        info.cemu.cemu.emulation.input.TouchShortcuts.showScreen.collect {
+            val state = viewModel.sideMenuState.value
+            viewModel.updateSideMenuState(state.copy(isTVReplacedWithPad = !state.isTVReplacedWithPad))
+            NativeEmulation.setReplaceTVWithPadView(!state.isTVReplacedWithPad)
+        }
+    }
     val gamePadPosition by viewModel.gamePadPosition.collectAsState()
     val isPadStreaming by viewModel.isPadStreaming.collectAsState()
     LaunchedEffect(Unit) {

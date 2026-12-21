@@ -22,14 +22,17 @@ fun InputItemsGroup(
     controlsMapping: Map<Int, String>,
 ) {
     Header(groupName)
-    inputIds.forEach {
+    // CemuDS-gcc: three columns.
+    info.cemu.cemu.common.ui.components.GridRows(items = inputIds, columns = 3) {
         val buttonName = inputIdToString(it)
-        InputItem(
-            buttonName = buttonName,
-            mapping = controlsMapping[it],
-            onClick = { onInputClick(buttonName, it) },
-            onLongClick = { onInputLongClick(it) },
-        )
+        androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f)) {
+            InputItem(
+                buttonName = buttonName,
+                mapping = controlsMapping[it],
+                onClick = { onInputClick(buttonName, it) },
+                onLongClick = { onInputLongClick(it) },
+            )
+        }
     }
 }
 

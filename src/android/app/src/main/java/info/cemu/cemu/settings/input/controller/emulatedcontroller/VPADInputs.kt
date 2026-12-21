@@ -79,11 +79,43 @@ fun VPADInputs(
             VPADButton.SCREEN
         )
     )
+    MicBlowToggle()
     Toggle(
         label = tr("Toggle screen"),
         description = tr("Makes the \"show screen\" button toggle between the TV and gamepad screens"),
         initialCheckedState = { NativeInput.getVPADScreenToggle(controllerIndex) },
         onCheckedChanged = { NativeInput.setVPADScreenToggle(controllerIndex, it) }
+    )
+}
+
+/** CemuDS-gcc: really blow into the microphone. */
+@Composable
+private fun MicBlowToggle() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val enabled = androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(
+            info.cemu.cemu.emulation.input.MicBlow.isEnabled(context) &&
+                info.cemu.cemu.emulation.input.MicBlow.hasPermission(context)
+        )
+    }
+    val askMic = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        enabled.value = granted
+        info.cemu.cemu.emulation.input.MicBlow.setEnabled(context, granted)
+    }
+    Toggle(
+        label = tr("Blow into the microphone"),
+        description = tr("Blowing into this console's microphone presses \"blow mic\". The sound is only measured, never kept."),
+        checked = enabled.value,
+        onCheckedChanged = {
+            if (it && !info.cemu.cemu.emulation.input.MicBlow.hasPermission(context)) {
+                askMic.launch(android.Manifest.permission.RECORD_AUDIO)
+            } else {
+                enabled.value = it
+                info.cemu.cemu.emulation.input.MicBlow.setEnabled(context, it)
+            }
+        },
     )
 }
 

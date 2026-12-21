@@ -120,6 +120,8 @@ fun ControllerInputSettingsScreen(
         appBarText = tr("Controller {0}", controllerIndex + 1),
         navigateBack = navigateBack,
     ) {
+        // CemuDS-gcc: the controller type on the left, motion and vibration on the right.
+        info.cemu.cemu.common.ui.components.SettingsColumns(left = {
         SingleSelection(
             isChoiceEnabled = viewModel::isControllerTypeAllowed,
             label = tr("Emulated controller"),
@@ -134,12 +136,15 @@ fun ControllerInputSettingsScreen(
             choiceToString = { controllerTypeToString(it) },
             onChoiceChanged = viewModel::setControllerType
         )
+        }, right = {
+            if (controllerType != EmulatedControllerType.DISABLED) {
+                info.cemu.cemu.settings.input.device.DeviceMotionSection(controllerIndex, controllerType)
+            }
+        })
 
         if (controllerType == EmulatedControllerType.DISABLED) {
             return@ScreenContent
         }
-
-        info.cemu.cemu.settings.input.device.DeviceMotionSection(controllerIndex, controllerType)
 
         Row(
             modifier = Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)

@@ -102,8 +102,9 @@ fun DeviceInputSettingsScreen(navigateBack: () -> Unit) {
 }
 
 /**
- * CemuDS-gcc, in each player's page: this console's own gyroscope and motor ("device" controller
- * of Cemu) for this player, and the strength of its vibration. One player at a time has them.
+ * CemuDS-gcc, in each player's page: motion and vibration are on for every controller that has
+ * them (each one's strength is in "Controller settings"). The player who has this console's own
+ * gyroscope and motor (player 1 by default) also gets the strength of the console's vibration.
  */
 @Composable
 fun DeviceMotionSection(controllerIndex: Int, controllerType: Int) {
@@ -112,23 +113,18 @@ fun DeviceMotionSection(controllerIndex: Int, controllerType: Int) {
     }
     val context = LocalContext.current
     val vibrator = remember { context.getDeviceVibrator() }
-    var owner by remember { mutableIntStateOf(NativeInput.getDeviceControllerIndex()) }
-    val isMine = owner == controllerIndex
+    val isMine = remember { NativeInput.getDeviceControllerIndex() == controllerIndex }
 
-    info.cemu.cemu.common.ui.components.Toggle(
-        label = tr("This console's motion and vibration"),
-        description = if (isMine) tr("Its gyroscope and its motor go to this player.")
-        else tr("Now with player {0}. Turn on to give them to this player.", (owner + 1).toString()),
-        checked = isMine,
-        onCheckedChanged = {
-            if (it) {
-                NativeInput.setDeviceControllerIndex(controllerIndex)
-                owner = controllerIndex
-            }
-        },
+    Text(
+        modifier = Modifier.padding(8.dp),
+        text = tr("Motion and vibration"),
+        style = MaterialTheme.typography.titleMedium,
     )
-    if (!isMine) return
-
+    Text(
+        modifier = Modifier.padding(horizontal = 8.dp),
+        text = tr("On for every controller of this player that has them. Their strength: Controller settings."),
+        style = MaterialTheme.typography.bodySmall,
+    )
     if (controllerType != NativeInput.EmulatedControllerType.VPAD) {
         Row(
             modifier = Modifier.padding(8.dp),
@@ -138,12 +134,13 @@ fun DeviceMotionSection(controllerIndex: Int, controllerType: Int) {
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = tr("To use motion input, the controller type must be set to Wii U GamePad"),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
             )
         }
     }
+    if (!isMine) return
     Slider(
-        label = tr("Rumble"),
+        label = tr("This console's rumble"),
         initialValue = { (NativeInput.getDeviceRumble() * 100f).toInt() },
         steps = 19,
         valueFrom = 0,
