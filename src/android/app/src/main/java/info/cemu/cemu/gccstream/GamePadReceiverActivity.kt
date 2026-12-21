@@ -188,8 +188,8 @@ class GamePadReceiverActivity : ComponentActivity() {
             text = {
                 Column {
                     Text(
-                        if (s.wrongCode) tr("Wrong code. The code is shown on the console, in its controller settings.")
-                        else tr("The code is shown on the console, in its controller settings.")
+                        if (s.wrongCode) tr("Wrong code. The code is shown on the console's screen while the game waits, and in General settings, GamePad position.")
+                        else tr("The code is shown on the console's screen while the game waits, and in General settings, GamePad position.")
                     )
                     OutlinedTextField(
                         value = code,
@@ -265,15 +265,24 @@ class GamePadReceiverActivity : ComponentActivity() {
             connect(console, 0)
             return
         }
+        // A known code (saved, or typed to join the Wi-Fi Direct network) is not asked again.
+        val known = savedCode(console) ?: WifiDirect.lastCode
+        if (known != null) {
+            connect(console, known)
+            return
+        }
         state = State.AskCode(console, wrongCode = false)
     }
 
-    private fun connect(console: StreamingConsole, code: Int) {
+    /** [retry]: back after a lost session, so it keeps trying until the user leaves. */
+    private fun connect(console: StreamingConsole, code: Int, retry: Boolean = false) {
         state = State.Connecting(console)
         receiver?.stop()
+        var wasPlaying = retry
         val r = GamePadReceiver(console, player, code, object : GamePadReceiver.Listener {
             override fun onConnected(width: Int, height: Int) {
                 if (console.needsCode) saveCode(console, code)
+                wasPlaying = true
                 runOnUiThread { state = State.Playing(width, height) }
             }
 
@@ -281,10 +290,20 @@ class GamePadReceiverActivity : ComponentActivity() {
                 runOnUiThread {
                     if (receiver == null || isFinishing) return@runOnUiThread
                     receiver = null
-                    state = if (reason == GamePadReceiver.Reason.WRONG_CODE)
-                        State.AskCode(console, wrongCode = true)
-                    else
-                        State.Searching
+                    when {
+                        reason == GamePadReceiver.Reason.WRONG_CODE ->
+                            state = State.AskCode(console, wrongCode = true)
+                        // Lost while playing (Wi-Fi hiccup, game reloading): try again by itself.
+                        wasPlaying -> {
+                            state = State.Connecting(console)
+                            window.decorView.postDelayed({
+                                if (!isFinishing && state is State.Connecting && receiver == null) {
+                                    connect(console, code, retry = true)
+                                }
+                            }, 1000)
+                        }
+                        else -> state = State.Searching
+                    }
                 }
             }
         })

@@ -230,7 +230,7 @@ class GamePadStreamServer(
             Log.i(TAG, "streaming the GamePad screen to $address")
             newSession.readLoop(input)
         } catch (e: Exception) {
-            if (e !is SocketException && e !is EOFException) Log.w(TAG, "session ended: ${e.message}")
+            if (e !is SocketException && e !is EOFException) Log.w(TAG, "session ended: $e")
         } finally {
             try { socket.close() } catch (_: Exception) {}
             var left = -1
@@ -363,7 +363,8 @@ class GamePadStreamServer(
                         applyInput(b.getInt(5), FloatArray(n) { b.getShort(9 + 2 * it) / 32767f })
                     }
 
-                    T_PING -> Unit // keeps the session alive
+                    // Keeps the session alive both ways (the device also stops waiting).
+                    T_PING -> send(byteArrayOf(T_PING.toByte()), important = true)
                     T_BYE -> return
                 }
             }
@@ -429,7 +430,7 @@ class GamePadStreamServer(
         private const val MAX_FAILURES = 5
         private const val BLOCK_MS = 60_000L
         private const val HANDSHAKE_TIMEOUT_MS = 5_000
-        private const val SILENCE_TIMEOUT_MS = 3_000
+        private const val SILENCE_TIMEOUT_MS = 10_000
         private const val QUEUE_FRAMES = 6
         private const val MAX_INCOMING = 1024
 

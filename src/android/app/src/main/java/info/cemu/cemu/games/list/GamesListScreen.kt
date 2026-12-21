@@ -105,6 +105,7 @@ fun GamesListScreen(
     val gameSearchQuery by gamesListViewModel.filterText.collectAsStateWithLifecycle()
     val games by gamesListViewModel.games.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var showTitles by remember { mutableStateOf(GameListDisplay.showTitles(context)) }
 
     val state = rememberPullToRefreshState()
 
@@ -124,6 +125,17 @@ fun GamesListScreen(
         topBar = {
             FilledSearchToolbar(
                 actions = {
+                    // Same line as the search: receive the GamePad of another console.
+                    IconButton(
+                        modifier = Modifier.size(width = 64.dp, height = 48.dp),
+                        onClick = { context.startActivity(GamePadReceiverActivity.intent(context, 0)) },
+                    ) {
+                        GamePadIcon()
+                    }
+                    DisplayOptionsButton(showTitles = showTitles, onShowTitlesChanged = {
+                        showTitles = it
+                        GameListDisplay.setShowTitles(context, it)
+                    })
                     GameListToolBarActionsMenu(
                         goToSettings = goToSettings,
                         goToTitleManager = goToTitleManager,
@@ -180,6 +192,7 @@ fun GamesListScreen(
         ) {
             GameList(
                 games = games,
+                showTitles = showTitles,
                 setFavorite = gamesListViewModel::setGameTitleFavorite,
                 deleteShaderCaches = {
                     gamesListViewModel.removeShadersForGame(it)
@@ -212,6 +225,7 @@ fun GamesListScreen(
 @Composable
 private fun GameList(
     games: List<Game>,
+    showTitles: Boolean,
     startGame: (Game) -> Unit,
     goToGameDetails: (Game) -> Unit,
     goToGameEditProfile: (Game) -> Unit,
@@ -220,10 +234,6 @@ private fun GameList(
     deleteShaderCaches: (Game) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        // Always on top, like Dolphin's platform tabs: play as a player of another console
-        // that streams its GamePad screen ("Show the second screen on it").
-        StreamPlayersRow()
-
         // Like Dolphin: a grid of cards, the art on top and the title under it.
         LazyVerticalGrid(
             modifier = Modifier
@@ -236,6 +246,7 @@ private fun GameList(
                 GameCard(
                     modifier = Modifier.animateItem(),
                     game = game,
+                    showTitle = showTitles,
                     onStartGame = startGame,
                     onIsFavoriteChanged = { isFavorite ->
                         setFavorite(game, isFavorite)
@@ -267,36 +278,41 @@ private fun GameList(
     }
 }
 
-private const val STREAM_PLAYERS = 4
+/** Display options of the game list (later: carousel, number of columns). */
+private object GameListDisplay {
+    private fun prefs(context: Context) =
+        context.getSharedPreferences("gcc_game_list", Context.MODE_PRIVATE)
+
+    fun showTitles(context: Context) = prefs(context).getBoolean("show_titles", true)
+    fun setShowTitles(context: Context, value: Boolean) =
+        prefs(context).edit().putBoolean("show_titles", value).apply()
+}
 
 @Composable
-private fun StreamPlayersRow() {
-    val context = LocalContext.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        repeat(STREAM_PLAYERS) { player ->
-            IconButton(
-                modifier = Modifier.size(width = 72.dp, height = 48.dp),
-                onClick = { context.startActivity(GamePadReceiverActivity.intent(context, player)) },
-            ) {
-                GamePadNumberIcon(number = player + 1)
-            }
+private fun DisplayOptionsButton(showTitles: Boolean, onShowTitlesChanged: (Boolean) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(painterResource(R.drawable.ic_grid_view), contentDescription = tr("Display"))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(tr("Show game titles")) },
+                trailingIcon = {
+                    androidx.compose.material3.Checkbox(checked = showTitles, onCheckedChange = null)
+                },
+                onClick = { onShowTitlesChanged(!showTitles) },
+            )
         }
     }
 }
 
-/** A Wii U GamePad seen from the front, with the player number on its screen. */
+/** A Wii U GamePad seen from the front. */
 @Composable
-private fun GamePadNumberIcon(number: Int) {
+private fun GamePadIcon() {
     val body = MaterialTheme.colorScheme.onSurface
     val screen = MaterialTheme.colorScheme.primary
-    val label = tr("WiiU GamePad Player {0}", number)
+    val label = tr("Play with the GamePad of another console")
     Box(
         modifier = Modifier
             .size(width = 60.dp, height = 36.dp)
@@ -319,12 +335,6 @@ private fun GamePadNumberIcon(number: Int) {
             drawCircle(color = body, radius = h * 0.06f, center = Offset(w * 0.14f, h * 0.68f))
             drawCircle(color = body, radius = h * 0.06f, center = Offset(w * 0.86f, h * 0.68f))
         }
-        Text(
-            text = number.toString(),
-            color = MaterialTheme.colorScheme.onPrimary,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-        )
     }
 }
 
@@ -352,6 +362,7 @@ private fun GameCard(
     onAboutTitle: () -> Unit,
     onCreateShortcut: () -> Unit,
     game: Game,
+    showTitle: Boolean,
     modifier: Modifier = Modifier,
 ) {
     var contextMenuExpanded by rememberSaveable { mutableStateOf(false) }
@@ -385,16 +396,19 @@ private fun GameCard(
                 )
             }
         }
-        Text(
-            modifier = Modifier
-                .width(115.dp)
-                .padding(top = 8.dp),
-            text = game.name ?: "",
-            style = MaterialTheme.typography.titleSmall,
-            maxLines = 2,
-            minLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (showTitle) {
+            Text(
+                modifier = Modifier
+                    .width(115.dp)
+                    .padding(top = 8.dp),
+                text = game.name ?: "",
+                style = MaterialTheme.typography.titleSmall,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 2,
+                minLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         GameContextMenu(
             expanded = contextMenuExpanded,
             onDismissRequest = { contextMenuExpanded = false },

@@ -9,8 +9,18 @@
   qui reçoit pilotent le même GamePad ; (b) contrôleur 1 en Pro Controller, contrôleur 2 désactivé →
   l'appareil devient le GamePad (contrôleur 2), qui redevient désactivé quand il se déconnecte.
 
-- [ ] **Jouer sans Wi-Fi (Wi-Fi Direct)** : console émettrice « Créer un réseau », l'autre la rejoint
-  depuis la liste « Consoles à proximité ».
+- [ ] **Code affiché en jeu** : tant qu'aucun appareil n'est connecté, la console affiche en haut
+  « GamePad: waiting… · code 123456 ». L'appareil qui reçoit ne redemande plus un code déjà connu.
+- [ ] **Plus de blocage (ANR) de la console** quand un appareil se connecte ou se déconnecte (avec ou sans code).
+  Si ça bloque encore : `adb logcat -s GamePadWatchdog` donne l'endroit exact.
+- [ ] **Coupures** : délais portés à 10 s, la console répond aux pings, débit 5 Mb/s au lieu de 8. Après une
+  coupure, l'appareil qui reçoit se reconnecte tout seul (« Connecting… »).
+- [ ] **Wi-Fi Direct refait** : la Retroid ne recevait pas la liste (permission de localisation exigée par son
+  firmware) et l'invitation était refusée. Maintenant : liste demandée toutes les 2 s, et on rejoint le réseau
+  par son nom et un mot de passe tiré du code (on tape le code une fois, il sert aussi à l'appairage).
+  Le réseau s'appelle « DIRECT-CE-<nom de la console> ». Changer de code → recréer le réseau.
+- [ ] **Liste des jeux** : un seul GamePad, sur la ligne de la recherche (réduite) ; titres centrés ;
+  bouton « grille » → « Show game titles ».
 - [ ] **Latence du stream** sur Thor → Odin, Thor → Retroid.
 
 ## Validés le 21/12

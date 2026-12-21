@@ -217,6 +217,9 @@ fun EmulationScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        if (gamePadPosition == GamePadPosition.STREAM_OUT && !isPadStreaming && isEmulationInitialized) {
+            info.cemu.cemu.gccstream.StreamOutWaitingBanner(Modifier.align(Alignment.TopCenter))
+        }
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
