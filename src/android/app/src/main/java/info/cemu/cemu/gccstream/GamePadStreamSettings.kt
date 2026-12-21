@@ -7,8 +7,8 @@ import android.content.SharedPreferences
 import java.security.SecureRandom
 
 /**
- * "Show the second screen on it": per emulated controller (only offered for a Wii U GamePad),
- * the GamePad screen is streamed to another device running Gaming Control Center.
+ * "GamePad position: Stream out": the GamePad screen is streamed to another device running
+ * CemuDS-gcc, which also becomes the Wii U GamePad (see StreamPads).
  *
  * The pairing code is this console's own (Gaming Control Center keeps its code where other apps
  * cannot read it). Six digits, drawn once, kept until the user asks for a new one. The mode
@@ -22,15 +22,12 @@ object GamePadStreamSettings {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     }
 
-    fun isEnabled(controllerIndex: Int): Boolean =
-        prefs?.getBoolean("controller_$controllerIndex", false) ?: false
+    /** General settings, GamePad position = Stream out (kept here too, for the emulation screen). */
+    fun isStreamOut(): Boolean = prefs?.getBoolean("stream_out", false) ?: false
 
-    fun setEnabled(controllerIndex: Int, enabled: Boolean) {
-        prefs?.edit()?.putBoolean("controller_$controllerIndex", enabled)?.apply()
+    fun setStreamOut(enabled: Boolean) {
+        prefs?.edit()?.putBoolean("stream_out", enabled)?.apply()
     }
-
-    /** Whether any controller asks for the stream. */
-    fun anyEnabled(): Boolean = (0 until 8).any { isEnabled(it) }
 
     fun isWithoutCode(): Boolean = prefs?.getBoolean("without_code", false) ?: false
 

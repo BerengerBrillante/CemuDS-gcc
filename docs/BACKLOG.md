@@ -4,17 +4,8 @@
 > Ce qui est fait mais pas testé va dans `TESTS_EN_ATTENTE.md`.
 
 ## 🐛 Bugs connus
-- [ ] **B0 — L'option GamePad dans Input est « le bordel »** — son retour du 21/12. Remplacée par B1.
 
 ## 🎮 Stream (priorité 1)
-- [ ] **B1 — « Stream Out » dans General settings → GamePad Position** — ajouter une 5e valeur à
-  Above / Below / Left / Right. Quand elle est choisie, le bloc réseau s'ouvre juste en dessous
-  (code d'appairage, sans code, jouer sans Wi-Fi). On retire l'option de Input → Controller N.
-  Avec une aide courte : « Configurez vos manettes comme vous voulez. » Voir B2 pour ce que ça change aux contrôles.
-- [ ] **B2 — Qui pilote le GamePad en Stream Out** — à trancher avec Bérenger. Proposition : l'appareil
-  qui reçoit devient la manette « Wii U GamePad » (joueur 1 si aucun contrôleur local n'est réglé en GamePad,
-  sinon il partage ce GamePad : ses boutons et son tactile s'ajoutent à ceux de la console). Les contrôleurs
-  locaux ne changent pas.
 - [ ] **B3 — Menu du joueur qui reçoit** — swipe / bouton Retour sur l'appareil récepteur : quelques options
   (quitter, renvoyer une image clé, plein écran / garder les proportions, boutons à l'écran, gyro…). Liste à valider.
 - [ ] **B4 — Boutons à l'écran et gyro sur l'appareil récepteur** (pour un téléphone sans manette).

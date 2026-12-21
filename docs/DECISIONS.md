@@ -6,5 +6,5 @@
 - **21/12 — Jouer sans Wi-Fi** : réseau créé par la console, et Wi-Fi Direct parce que les consoles
   n'ont pas de caméra (le QR code seul ne suffit pas).
 - **21/12 — Une seule personne par manette et par app** : un seul GamePad à recevoir, pas quatre icônes.
-- **21/12 — Le stream sort par « GamePad Position → Stream Out »** (à confirmer, voir BACKLOG B1),
-  et non plus par le type de manette dans Input.
+- **21/12 — Le stream sort par « GamePad Position → Stream Out »** et non plus par le type de
+  manette dans Input. L'appareil qui reçoit devient le GamePad, ou partage celui de la console (B2, validé).

@@ -268,7 +268,7 @@ class EmulationViewModel(
     }
 
     private fun startPadStream() {
-        if (padStreamServer != null || !GamePadStreamSettings.anyEnabled()) return
+        if (padStreamServer != null || !GamePadStreamSettings.isStreamOut()) return
         val listener = object : GamePadStreamServer.Listener {
             override fun onDeviceReady(): GamePadEncoder? = onMain {
                 padEncoder?.let { return@onMain it }
