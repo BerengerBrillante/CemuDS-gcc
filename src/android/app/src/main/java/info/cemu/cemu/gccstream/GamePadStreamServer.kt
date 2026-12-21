@@ -34,11 +34,19 @@ class GamePadStreamServer(
     private val listener: Listener,
 ) {
     interface Listener {
-        /** A device is paired: start encoding, return the encoder (or null if it failed). */
+        /** A device is paired: start encoding (or keep the running encoder), return it. */
         fun onDeviceReady(): GamePadEncoder?
 
-        /** The device left: stop encoding. */
+        /** The last device left: stop encoding. */
         fun onDeviceGone()
+
+        /** The device of this player (0-7) joined or left. */
+        fun onPlayerJoined(player: Int)
+        fun onPlayerLeft(player: Int)
+
+        /** Its controller: Android key codes and axes, in the standard layout (StreamPads). */
+        fun onKey(player: Int, keyCode: Int, isPressed: Boolean)
+        fun onAxis(player: Int, axis: Int, value: Float)
 
         /** Touch on the stream image, x and y from 0 to 1. action: 0 down, 1 move, 2 up. */
         fun onTouch(action: Int, x: Float, y: Float)
@@ -51,7 +59,13 @@ class GamePadStreamServer(
     private val random = SecureRandom()
 
     private val lock = Any()
-    private var session: Session? = null
+
+    /** Last SPS/PPS of the encoder: a device that joins later needs it too. */
+    @Volatile
+    private var lastConfig: ByteArray? = null
+
+    /** One device per player. */
+    private val sessions = HashMap<Int, Session>()
 
     /** Failed proofs per address: (count, time of the first one). */
     private val failures = HashMap<InetAddress, Pair<Int, Long>>()
@@ -67,7 +81,7 @@ class GamePadStreamServer(
         running = false
         try { server?.close() } catch (_: Exception) {}
         try { discovery?.close() } catch (_: Exception) {}
-        synchronized(lock) { session?.close(); session = null }
+        synchronized(lock) { sessions.values.forEach { it.close() }; sessions.clear() }
     }
 
     // ---- Discovery: "GCCV?" -> "GCCV!" mode, name ----
@@ -153,6 +167,11 @@ class GamePadStreamServer(
                 socket.close()
                 return
             }
+            val player = hello[7].toInt()
+            if (player !in 0 until MAX_PLAYERS) {
+                socket.close()
+                return
+            }
 
             val keys: Keys
             val proof: ByteArray
@@ -184,13 +203,14 @@ class GamePadStreamServer(
             }
 
             socket.soTimeout = SILENCE_TIMEOUT_MS
-            val newSession = Session(socket, output, keys)
+            val newSession = Session(socket, output, keys, player)
             synchronized(lock) {
-                // One device at a time: the last one paired takes the screen (a device that lost
+                // One device per player: the last one paired takes the place (a device that lost
                 // its Wi-Fi for a moment comes back without waiting).
-                session?.close()
-                session = newSession
+                sessions[player]?.close()
+                sessions[player] = newSession
             }
+            listener.onPlayerJoined(player)
             val encoder = listener.onDeviceReady()
             if (encoder == null) {
                 newSession.close()
@@ -213,35 +233,50 @@ class GamePadStreamServer(
             if (e !is SocketException && e !is EOFException) Log.w(TAG, "session ended: ${e.message}")
         } finally {
             try { socket.close() } catch (_: Exception) {}
-            var wasCurrent = false
+            var left = -1
+            var wasLast = false
             synchronized(lock) {
-                if (session?.socket === socket) {
-                    session = null
-                    wasCurrent = true
+                val entry = sessions.entries.firstOrNull { it.value.socket === socket }
+                if (entry != null) {
+                    sessions.remove(entry.key)
+                    left = entry.key
+                    wasLast = sessions.isEmpty()
                 }
             }
-            if (wasCurrent) listener.onDeviceGone()
+            if (left >= 0) listener.onPlayerLeft(left)
+            if (wasLast) listener.onDeviceGone()
         }
     }
 
     /** Called by the encoder thread for each encoded frame. */
     fun sendFrame(data: ByteArray, isConfig: Boolean, isKey: Boolean, ptsUs: Long) {
-        val current = synchronized(lock) { session } ?: return
-        current.sendVideo(data, isConfig, isKey, ptsUs)
+        if (isConfig) lastConfig = data
+        // Until the image is cut in quadrants, every device gets the whole image.
+        val current = synchronized(lock) { sessions.values.toList() }
+        current.forEach { it.sendVideo(data, isConfig, isKey, ptsUs) }
     }
 
     private class Keys(val video: ByteArray?, val touch: ByteArray?)
 
-    private inner class Session(val socket: Socket, val output: OutputStream, val keys: Keys) {
+    private inner class Session(
+        val socket: Socket,
+        val output: OutputStream,
+        val keys: Keys,
+        val player: Int,
+    ) {
+        private var lastButtons = 0
+        private val lastAxes = FloatArray(StreamPads.STANDARD_AXES.size)
+
         @Volatile
         var encoder: GamePadEncoder? = null
         private var sendCounter = 0L
         private var lastTouchCounter = 0L
-        private var config: ByteArray? = null
+        private var config: ByteArray? = lastConfig
         private val queue = ArrayBlockingQueue<ByteArray>(QUEUE_FRAMES)
         @Volatile
         private var closed = false
-        private var waitingKeyFrame = false
+        // A device that joins only starts on a key frame.
+        private var waitingKeyFrame = true
 
         fun startWriter() {
             Thread({
@@ -318,8 +353,35 @@ class GamePadStreamServer(
                         encoder?.requestKeyFrame()
                     }
 
+                    T_INPUT -> {
+                        val n = StreamPads.STANDARD_AXES.size
+                        if (m.size != 1 + 4 + 4 + 2 * n + 8 || !checkMac(m)) continue
+                        val b = ByteBuffer.wrap(m).order(ByteOrder.LITTLE_ENDIAN)
+                        val counter = b.getInt(1).toLong() and 0xFFFFFFFFL
+                        if (counter <= lastTouchCounter) continue
+                        lastTouchCounter = counter
+                        applyInput(b.getInt(5), FloatArray(n) { b.getShort(9 + 2 * it) / 32767f })
+                    }
+
                     T_PING -> Unit // keeps the session alive
                     T_BYE -> return
+                }
+            }
+        }
+
+        /** Sends Cemu what changed since the last state. */
+        private fun applyInput(buttons: Int, axes: FloatArray) {
+            StreamPads.STANDARD_KEYS.forEachIndexed { i, key ->
+                val bit = 1 shl i
+                if ((buttons xor lastButtons) and bit != 0) {
+                    listener.onKey(player, key, buttons and bit != 0)
+                }
+            }
+            lastButtons = buttons
+            axes.forEachIndexed { i, value ->
+                if (value != lastAxes[i]) {
+                    listener.onAxis(player, StreamPads.STANDARD_AXES[i], value.coerceIn(-1f, 1f))
+                    lastAxes[i] = value
                 }
             }
         }
@@ -354,6 +416,9 @@ class GamePadStreamServer(
         const val T_KEYFRAME = 7
         const val T_PING = 8
         const val T_BYE = 9
+        const val T_INPUT = 10
+
+        const val MAX_PLAYERS = 8
 
         const val FLAG_CONFIG = 1
         const val FLAG_KEY = 2

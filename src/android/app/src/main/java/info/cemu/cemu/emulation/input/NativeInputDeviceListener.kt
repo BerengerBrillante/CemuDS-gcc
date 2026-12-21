@@ -3,7 +3,6 @@ package info.cemu.cemu.emulation.input
 import android.content.Context
 import android.hardware.input.InputManager
 import info.cemu.cemu.common.android.inputdevice.listGameControllers
-import info.cemu.cemu.common.android.inputdevice.toControllerInfo
 import info.cemu.cemu.common.input.GccVirtualPads
 import info.cemu.cemu.common.input.InputDeviceListener
 import info.cemu.cemu.nativeinterface.NativeInput
@@ -14,11 +13,9 @@ class NativeInputDeviceListener(private val context: Context) {
 
     private fun refreshControllers() {
         val gameControllers = listGameControllers()
-        val gameControllerInfos = gameControllers
-            .map { it.toControllerInfo() }
-            .toTypedArray()
 
-        NativeInput.setControllers(gameControllerInfos)
+        // The devices playing through the GamePad stream stay in the list.
+        NativeInput.setControllers(info.cemu.cemu.gccstream.StreamPads.allControllerInfos())
         GccVirtualPads.bindPlayers(gameControllers)
     }
 

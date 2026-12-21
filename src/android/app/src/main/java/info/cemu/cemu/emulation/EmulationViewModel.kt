@@ -28,6 +28,7 @@ import info.cemu.cemu.common.settings.OverlayInputConfig
 import info.cemu.cemu.gccstream.GamePadEncoder
 import info.cemu.cemu.gccstream.GamePadStreamServer
 import info.cemu.cemu.gccstream.GamePadStreamSettings
+import info.cemu.cemu.gccstream.StreamPads
 import info.cemu.cemu.nativeinterface.NativeEmulation
 import info.cemu.cemu.nativeinterface.NativeEmulation.PrepareTitleResult
 import info.cemu.cemu.nativeinterface.NativeInput
@@ -263,7 +264,7 @@ class EmulationViewModel(
         if (padStreamServer != null || !GamePadStreamSettings.anyEnabled()) return
         val listener = object : GamePadStreamServer.Listener {
             override fun onDeviceReady(): GamePadEncoder? = onMain {
-                stopPadEncoder()
+                padEncoder?.let { return@onMain it }
                 val server = padStreamServer ?: return@onMain null
                 try {
                     val encoder = GamePadEncoder(
@@ -288,6 +289,20 @@ class EmulationViewModel(
             override fun onDeviceGone() {
                 onMain { stopPadEncoder() }
             }
+
+            override fun onPlayerJoined(player: Int) {
+                onMain { StreamPads.connect(player) }
+            }
+
+            override fun onPlayerLeft(player: Int) {
+                onMain { StreamPads.disconnect(player) }
+            }
+
+            override fun onKey(player: Int, keyCode: Int, isPressed: Boolean) =
+                StreamPads.onKey(player, keyCode, isPressed)
+
+            override fun onAxis(player: Int, axis: Int, value: Float) =
+                StreamPads.onAxis(player, axis, value)
 
             override fun onTouch(action: Int, x: Float, y: Float) {
                 val encoder = padEncoder ?: return
