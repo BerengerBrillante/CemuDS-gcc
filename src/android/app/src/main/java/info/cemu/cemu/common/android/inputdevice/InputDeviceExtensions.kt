@@ -5,10 +5,11 @@ import android.os.Build
 import android.os.Vibrator
 import android.view.InputDevice
 import info.cemu.cemu.common.collections.mapNotNull
+import info.cemu.cemu.common.input.GccVirtualPads
 import info.cemu.cemu.nativeinterface.NativeInput
 
 fun InputDevice.isGameController(): Boolean {
-    if (isVirtual) {
+    if (isVirtual || GccVirtualPads.isFirmwareCopy(this)) {
         return false
     }
 
@@ -22,7 +23,7 @@ fun InputDevice.toControllerInfo(): NativeInput.ControllerInfo {
 
     return NativeInput.ControllerInfo(
         id = id,
-        descriptor = descriptor,
+        descriptor = GccVirtualPads.stableDescriptor(this),
         name = name,
         hasRumble = hasRumble(),
         hasMotion = hasMotion(),

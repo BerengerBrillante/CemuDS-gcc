@@ -2,9 +2,10 @@ package info.cemu.cemu.common.android.inputevent
 
 import android.view.InputDevice
 import android.view.InputEvent
+import info.cemu.cemu.common.input.GccVirtualPads
 
 fun InputEvent.isFromPhysicalController(): Boolean {
-    if (deviceId < 0 || device == null || device.isVirtual) {
+    if (deviceId < 0 || device == null || device.isVirtual || GccVirtualPads.isFirmwareCopy(device)) {
         return false
     }
 

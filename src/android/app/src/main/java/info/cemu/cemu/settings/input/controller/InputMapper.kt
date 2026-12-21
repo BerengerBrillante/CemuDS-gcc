@@ -1,5 +1,6 @@
 package info.cemu.cemu.settings.input.controller
 
+import info.cemu.cemu.common.input.GccVirtualPads
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -62,7 +63,7 @@ object InputMapper {
 
         if (maxAbsAxisValue > MIN_ABS_AXIS_VALUE) {
             setControllerMapping(
-                device.descriptor,
+                GccVirtualPads.stableDescriptor(device),
                 device.name,
                 controllerIndex,
                 mappingId,
@@ -81,7 +82,7 @@ object InputMapper {
 
         val device = event.device
         setControllerMapping(
-            device.descriptor,
+            GccVirtualPads.stableDescriptor(device),
             device.name,
             controllerIndex,
             mappingId,
@@ -162,7 +163,7 @@ object InputMapper {
                 mapKeyCodeToMappingId(
                     controllerIndex,
                     buttonId,
-                    device.descriptor,
+                    GccVirtualPads.stableDescriptor(device),
                     device.name,
                     mapping.keyCode
                 )
@@ -172,7 +173,7 @@ object InputMapper {
                 mapAxisCodeToMappingId(
                     controllerIndex,
                     buttonId,
-                    device.descriptor,
+                    GccVirtualPads.stableDescriptor(device),
                     device.name,
                     mapping.axisCode,
                     mapping.isPositive,

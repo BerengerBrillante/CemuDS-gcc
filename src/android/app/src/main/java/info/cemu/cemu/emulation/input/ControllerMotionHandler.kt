@@ -9,6 +9,7 @@ import android.hardware.input.InputManager
 import android.os.Build
 import android.view.InputDevice
 import info.cemu.cemu.common.android.inputdevice.listGameControllers
+import info.cemu.cemu.common.input.GccVirtualPads
 import info.cemu.cemu.common.input.InputDeviceListener
 import info.cemu.cemu.nativeinterface.NativeInput
 
@@ -118,8 +119,8 @@ class ControllerMotionHandler(private val context: Context) {
     private fun refreshControllers() {
         val motionEnabledInputDevices = NativeInput.getMotionEnabledControllerDescriptors().toSet()
         val currentDevices = listGameControllers()
-            .filter { motionEnabledInputDevices.contains(it.descriptor) }
-            .associateBy { it.descriptor }
+            .filter { motionEnabledInputDevices.contains(GccVirtualPads.stableDescriptor(it)) }
+            .associateBy { GccVirtualPads.stableDescriptor(it) }
 
         val toRemove = listeners.keys - currentDevices.keys
         for (descriptor in toRemove) {

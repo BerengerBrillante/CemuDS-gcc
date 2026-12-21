@@ -1,5 +1,6 @@
 package info.cemu.cemu.settings.input.controller
 
+import info.cemu.cemu.common.input.GccVirtualPads
 import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.lifecycle.ViewModel
@@ -79,7 +80,7 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
             InputController(
                 id = it.id,
                 name = it.name,
-                descriptor = it.descriptor,
+                descriptor = GccVirtualPads.stableDescriptor(it),
                 hasMotion = it.hasMotion(),
                 hasRumble = it.hasRumble(),
             )
