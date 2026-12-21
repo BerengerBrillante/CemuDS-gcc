@@ -91,3 +91,12 @@ pas affichée sur la console.
   main. Certains points d'accès ne laissent pas passer le message envoyé à tout le réseau.
 - **Les permissions** demandées sont `NEARBY_WIFI_DEVICES` (Android 13 et plus, sans localisation) ou
   `ACCESS_FINE_LOCATION` (Android 12 et avant), seulement au moment d'utiliser Wi-Fi Direct.
+
+
+## Mouvement et vibration (ajout du 21/12)
+- **11 MOTION** (appareil → console) : compteur ‖ 6 float32 LE (gyro x, y, z en rad/s, accéléromètre x, y, z en g,
+  déjà tournés comme l'écran) ‖ MAC (clé « touch », même compteur que TOUCH/INPUT). La console les donne au
+  « contrôleur appareil » de Cemu, horodatés avec sa propre horloge.
+- **12 RUMBLE** (console → appareil) : compteur ‖ durée ms int32 ‖ amplitude u8 (0 = arrêt) ‖ MAC (clé « video »,
+  même compteur que VIDEO).
+- La console renvoie chaque **PING** (les deux côtés savent que l'autre est vivant ; délai de silence : 10 s).

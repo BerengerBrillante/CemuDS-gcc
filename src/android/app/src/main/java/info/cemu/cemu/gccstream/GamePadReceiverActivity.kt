@@ -71,6 +71,7 @@ class GamePadReceiverActivity : ComponentActivity() {
     private var state by mutableStateOf<State>(State.Searching)
     private var consoles by mutableStateOf(emptyList<StreamingConsole>())
     private var receiver: GamePadReceiver? = null
+    private val sensors by lazy { ReceiverSensors(this) { display?.rotation ?: android.view.Surface.ROTATION_0 } }
     private val player by lazy { intent.getIntExtra(EXTRA_PLAYER, 0) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -93,6 +94,7 @@ class GamePadReceiverActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        sensors.stop()
         receiver?.stop()
         receiver = null
         super.onDestroy()
@@ -283,11 +285,18 @@ class GamePadReceiverActivity : ComponentActivity() {
             override fun onConnected(width: Int, height: Int) {
                 if (console.needsCode) saveCode(console, code)
                 wasPlaying = true
-                runOnUiThread { state = State.Playing(width, height) }
+                runOnUiThread {
+                    state = State.Playing(width, height)
+                    receiver?.let { sensors.start(it) }
+                }
             }
+
+            override fun onRumble(milliseconds: Int, amplitude: Int) =
+                sensors.vibrate(milliseconds, amplitude)
 
             override fun onDisconnected(reason: GamePadReceiver.Reason?) {
                 runOnUiThread {
+                    sensors.stop()
                     if (receiver == null || isFinishing) return@runOnUiThread
                     receiver = null
                     when {

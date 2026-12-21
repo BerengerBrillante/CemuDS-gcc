@@ -309,6 +309,8 @@ class EmulationViewModel(
             override fun onAxis(player: Int, axis: Int, value: Float) =
                 StreamPads.onAxis(player, axis, value)
 
+            override fun onMotion(values: FloatArray) = StreamPads.onMotion(values)
+
             override fun onTouch(action: Int, x: Float, y: Float) {
                 val encoder = padEncoder ?: return
                 val px = (x * encoder.width).toInt()
@@ -320,7 +322,10 @@ class EmulationViewModel(
                 }
             }
         }
-        padStreamServer = GamePadStreamServer(listener).also { it.start() }
+        padStreamServer = GamePadStreamServer(listener).also { server ->
+            StreamPads.rumbleSink = server::sendRumble
+            server.start()
+        }
     }
 
     private fun stopPadEncoder() {
@@ -333,6 +338,7 @@ class EmulationViewModel(
     }
 
     override fun onCleared() {
+        StreamPads.rumbleSink = null
         padStreamServer?.stop()
         padStreamServer = null
         stopPadEncoder()

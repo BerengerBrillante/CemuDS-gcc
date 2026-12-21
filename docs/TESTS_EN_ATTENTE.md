@@ -19,6 +19,12 @@
   firmware) et l'invitation était refusée. Maintenant : liste demandée toutes les 2 s, et on rejoint le réseau
   par son nom et un mot de passe tiré du code (on tape le code une fois, il sert aussi à l'appairage).
   Le réseau s'appelle « DIRECT-CE-<nom de la console> ». Changer de code → recréer le réseau.
+- [ ] **Gyro et vibration sur l'appareil qui reçoit** : pendant le stream, le « contrôleur appareil » de Cemu
+  (gyro + moteur) passe sur le GamePad de l'appareil. Son gyro bouge le GamePad, la vibration du jeu part sur
+  son moteur ; ceux de la console émettrice ne servent plus, et reviennent quand l'appareil se déconnecte.
+  Si rien ne vibre : Input settings → Device → Rumble ne doit pas être à 0 sur la console émettrice.
+- [ ] **Lenteur** : image du stream ramenée à 848 × 480 (le vrai GamePad fait 854 × 480) au lieu de 1280 × 720,
+  3 Mb/s. À comparer, jeu avec et sans Stream out. Shaders manquants : à revoir après ce changement.
 - [ ] **Liste des jeux** : un seul GamePad, sur la ligne de la recherche (réduite) ; titres centrés ;
   bouton « grille » → « Show game titles ».
 - [ ] **Latence du stream** sur Thor → Odin, Thor → Retroid.

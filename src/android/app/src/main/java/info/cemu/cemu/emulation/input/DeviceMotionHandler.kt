@@ -61,6 +61,7 @@ class DeviceMotionHandler(context: Context) : SensorEventListener {
 
         isActive = true
 
+        info.cemu.cemu.gccstream.StreamPads.isLocalMotionActive = true
         NativeInput.setDeviceMotionEnabled(true)
         sensorManager.registerListener(this, gyroscope, SensorManager.SENSOR_DELAY_GAME)
         sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME)
@@ -73,7 +74,9 @@ class DeviceMotionHandler(context: Context) : SensorEventListener {
 
         isActive = false
 
-        NativeInput.setDeviceMotionEnabled(false)
+        info.cemu.cemu.gccstream.StreamPads.isLocalMotionActive = false
+        // The GamePad streamed to another device keeps its motion on.
+        if (!info.cemu.cemu.gccstream.StreamPads.isDeviceRemote) NativeInput.setDeviceMotionEnabled(false)
         sensorManager.unregisterListener(this)
     }
 
@@ -88,6 +91,8 @@ class DeviceMotionHandler(context: Context) : SensorEventListener {
             hasAccelData = true
         }
 
+        // GamePad streamed to another device: its sensors move the GamePad, not this console's.
+        if (info.cemu.cemu.gccstream.StreamPads.isDeviceRemote) return
         if (hasAccelData && hasGyroData) {
             hasAccelData = false
             hasGyroData = false

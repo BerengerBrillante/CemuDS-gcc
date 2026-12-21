@@ -40,6 +40,9 @@ class GamePadReceiver(
 
         /** The session ended; [reason] is null when we closed it ourselves. */
         fun onDisconnected(reason: Reason?)
+
+        /** The game makes the GamePad vibrate ([milliseconds] 0: stop). */
+        fun onRumble(milliseconds: Int, amplitude: Int) {}
     }
 
     enum class Reason { WRONG_CODE, UNREACHABLE, LOST }
@@ -139,7 +142,21 @@ class GamePadReceiver(
             var lastCounter = 0L
             while (running) {
                 message = readMessage(input)
-                if (message[0].toInt() != GamePadStreamServer.T_VIDEO || message.size < 1 + 4 + 1 + 8 + 8) continue
+                val type = message[0].toInt()
+                if (type == GamePadStreamServer.T_RUMBLE && message.size == 1 + 4 + 4 + 1 + 8) {
+                    val rn = message.size - 8
+                    val rk = videoKey
+                    if (rk != null &&
+                        !MessageDigest.isEqual(hmac(rk, message.copyOf(rn)).copyOf(8), message.copyOfRange(rn, message.size))
+                    ) continue
+                    val r = ByteBuffer.wrap(message).order(ByteOrder.LITTLE_ENDIAN)
+                    val rc = r.getInt(1).toLong() and 0xFFFFFFFFL
+                    if (rc <= lastCounter) continue
+                    lastCounter = rc
+                    listener.onRumble(r.getInt(5), message[9].toInt() and 0xFF)
+                    continue
+                }
+                if (type != GamePadStreamServer.T_VIDEO || message.size < 1 + 4 + 1 + 8 + 8) continue
                 val n = message.size - 8
                 val key = videoKey
                 if (key != null &&
@@ -251,6 +268,13 @@ class GamePadReceiver(
         val payload = ByteBuffer.allocate(4 + 2 * axes.size).order(ByteOrder.LITTLE_ENDIAN).putInt(buttons)
         axes.forEach { payload.putShort((it.coerceIn(-1f, 1f) * 32767).toInt().toShort()) }
         sendSigned(byteArrayOf(GamePadStreamServer.T_INPUT.toByte()), payload.array())
+    }
+
+    /** Gyroscope (rad/s) x, y, z then accelerometer (g) x, y, z, already turned like the screen. */
+    fun sendMotion(values: FloatArray) {
+        val payload = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN)
+        values.forEach { payload.putFloat(it) }
+        sendSigned(byteArrayOf(GamePadStreamServer.T_MOTION.toByte()), payload.array())
     }
 
     /** type ‖ counter ‖ payload ‖ MAC, on the writer's own thread (never the UI thread). */
