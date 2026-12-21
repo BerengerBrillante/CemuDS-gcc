@@ -5,6 +5,9 @@ package info.cemu.cemu.gccstream
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import java.net.Inet4Address
+import java.net.InetAddress
 import android.os.Bundle
 import android.view.InputDevice
 import android.view.KeyEvent
@@ -23,6 +26,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -95,15 +100,34 @@ class GamePadReceiverActivity : ComponentActivity() {
 
     // ---- Screens ----
 
+    /** Address typed by hand, also asked at each search. */
+    private var typedAddress by mutableStateOf<InetAddress?>(null)
+
+    /** The gateways of the current networks: on a hotspot, the console that made it. */
+    private fun gateways(): List<InetAddress> {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return emptyList()
+        @Suppress("DEPRECATION")
+        return cm.allNetworks.flatMap { network ->
+            cm.getLinkProperties(network)?.routes.orEmpty()
+                .filter { it.isDefaultRoute && it.gateway is Inet4Address }
+                .mapNotNull { it.gateway }
+        }.distinct()
+    }
+
     @Composable
     private fun SearchScreen() {
         LaunchedEffect(Unit) {
             while (state == State.Searching) {
-                consoles = withContext(Dispatchers.IO) { GamePadReceiver.discover() }
+                val extra = gateways() + listOfNotNull(typedAddress)
+                consoles = withContext(Dispatchers.IO) { GamePadReceiver.discover(extra) }
             }
         }
+        var showAddressDialog by remember { mutableStateOf(false) }
+        if (showAddressDialog) {
+            AddressDialog(onDismiss = { showAddressDialog = false })
+        }
         Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(tr("WiiU GamePad Player {0}", player + 1), style = MaterialTheme.typography.headlineMedium)
@@ -119,7 +143,40 @@ class GamePadReceiverActivity : ComponentActivity() {
                 )
             }
             if (consoles.isEmpty()) CircularProgressIndicator()
+            WifiDirectConsoles()
+            TextButton(onClick = { showAddressDialog = true }) {
+                Text(tr("Enter the console's address"))
+            }
         }
+    }
+
+    @Composable
+    private fun AddressDialog(onDismiss: () -> Unit) {
+        var text by remember { mutableStateOf(typedAddress?.hostAddress ?: "") }
+        val valid = Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$""").matchEntire(text)
+            ?.groupValues?.drop(1)?.all { it.toInt() <= 255 } == true
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text(tr("Console's address")) },
+            text = {
+                Column {
+                    Text(tr("Shown on the console, under \"Show the second screen on it\"."))
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { value -> text = value.filter { it.isDigit() || it == '.' }.take(15) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = valid, onClick = {
+                    typedAddress = InetAddress.getByName(text)
+                    onDismiss()
+                }) { Text(tr("Search")) }
+            },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancel")) } },
+        )
     }
 
     @Composable

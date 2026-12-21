@@ -222,4 +222,6 @@ dependencies {
     implementation(libs.google.android.material)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.core.ktx)
+    // QR code of the network made for playing without Wi-Fi (gccstream/WifiDirect).
+    implementation(libs.zxing.core)
 }

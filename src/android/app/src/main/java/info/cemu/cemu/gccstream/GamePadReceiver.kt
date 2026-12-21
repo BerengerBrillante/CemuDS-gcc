@@ -279,17 +279,30 @@ class GamePadReceiver(
     companion object {
         private const val TAG = "GamePadReceiver"
 
-        /** Asks the Wi-Fi for streaming consoles, for [timeoutMs]. */
-        fun discover(timeoutMs: Int = 1200): List<StreamingConsole> {
+        /** Address of the group owner in a Wi-Fi Direct group: always this one on Android. */
+        private const val WIFI_DIRECT_OWNER = "192.168.49.1"
+
+        /**
+         * Asks the Wi-Fi for streaming consoles, for [timeoutMs]: to everybody, and also straight
+         * to [extra] (the gateways, an address typed by hand) and to the Wi-Fi Direct group owner.
+         * Some hotspots do not pass the message sent to everybody; the console that made the
+         * network is its gateway, so it is still found.
+         */
+        fun discover(extra: List<InetAddress> = emptyList(), timeoutMs: Int = 1200): List<StreamingConsole> {
             val found = LinkedHashMap<InetAddress, StreamingConsole>()
             try {
                 DatagramSocket().use { socket ->
                     socket.broadcast = true
                     socket.soTimeout = 200
                     val ask = "GCCV?".toByteArray(Charsets.US_ASCII)
-                    socket.send(
-                        DatagramPacket(ask, ask.size, InetAddress.getByName("255.255.255.255"), GamePadStreamServer.PORT)
-                    )
+                    val targets = listOf(InetAddress.getByName("255.255.255.255"), InetAddress.getByName(WIFI_DIRECT_OWNER)) + extra
+                    targets.distinct().forEach { target ->
+                        try {
+                            socket.send(DatagramPacket(ask, ask.size, target, GamePadStreamServer.PORT))
+                        } catch (_: Exception) {
+                            // No route to that one (not on this network): the others are still asked.
+                        }
+                    }
                     val end = System.currentTimeMillis() + timeoutMs
                     val buf = ByteArray(128)
                     while (System.currentTimeMillis() < end) {
