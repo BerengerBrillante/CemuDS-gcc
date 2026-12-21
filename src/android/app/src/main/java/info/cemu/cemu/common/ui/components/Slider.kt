@@ -32,6 +32,7 @@ fun Slider(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     @IntRange(from = 0) steps: Int = (valueTo - valueFrom - 1).coerceAtLeast(0),
+    compact: Boolean = false,
     labelFormatter: (Int) -> String,
     onValueChange: (Int) -> Unit,
 ) {
@@ -50,21 +51,37 @@ fun Slider(
                 interactionSource = interactionSource,
                 indication = if (enabled) indication else null
             )
-            .padding(8.dp)
+            .padding(if (compact) 4.dp else 8.dp)
             .alpha(if (enabled) 1f else 0.6f)
     ) {
-        Text(
-            modifier = Modifier.padding(bottom = 8.dp),
-            text = label,
-            fontWeight = FontWeight.Medium,
-            style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            modifier = Modifier.padding(top = 8.dp),
-            text = labelFormatter(sliderValue.roundToInt()),
-            fontWeight = FontWeight.Light,
-            style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-        )
+        if (compact) {
+            // CemuDS-gcc: the label and the value on one line.
+            androidx.compose.foundation.layout.Row {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = label,
+                    fontWeight = FontWeight.Medium,
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    text = labelFormatter(sliderValue.roundToInt()),
+                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                )
+            }
+        } else {
+            Text(
+                modifier = Modifier.padding(bottom = 8.dp),
+                text = label,
+                fontWeight = FontWeight.Medium,
+                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                modifier = Modifier.padding(top = 8.dp),
+                text = labelFormatter(sliderValue.roundToInt()),
+                fontWeight = FontWeight.Light,
+                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+            )
+        }
         MaterialSlider(
             valueRange = valueFrom.toFloat()..valueTo.toFloat(),
             steps = steps,

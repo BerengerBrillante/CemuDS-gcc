@@ -13,6 +13,9 @@ import androidx.compose.ui.unit.sp
 import info.cemu.cemu.common.ui.components.Header
 import info.cemu.cemu.common.ui.components.settingFrame
 
+/** CemuDS-gcc: a control shown on the line of the "Buttons" title (Setup all inputs). */
+val LocalFirstGroupAction = androidx.compose.runtime.compositionLocalOf<(@Composable () -> Unit)?> { null }
+
 @Composable
 fun InputItemsGroup(
     groupName: String,
@@ -22,7 +25,15 @@ fun InputItemsGroup(
     onInputLongClick: (Int) -> Unit,
     controlsMapping: Map<Int, String>,
 ) {
-    Header(groupName)
+    val action = LocalFirstGroupAction.current
+    if (action != null && groupName == info.cemu.cemu.common.ui.localization.tr("Buttons")) {
+        androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Header(groupName, modifier = Modifier.weight(1f))
+            action()
+        }
+    } else {
+        Header(groupName)
+    }
     // CemuDS-gcc: three columns.
     info.cemu.cemu.common.ui.components.GridRows(items = inputIds, columns = 3) {
         val buttonName = inputIdToString(it)

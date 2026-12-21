@@ -42,19 +42,13 @@ class ControllerCallbacks(private val context: Context) : NativeInput.Controller
         descriptor: String, milliseconds: Long, amplitude: Int
     ) {
         synchronized(inputs) {
-            inputs[descriptor]?.tryUseVibrator {
-                vibrate(
-                    VibrationEffect.createOneShot(
-                        milliseconds, amplitude.coerceIn(1, 255)
-                    )
-                )
-            }
+            Rumble.vibrate(context, inputs[descriptor], milliseconds, amplitude)
         }
     }
 
     override fun cancelControllerVibration(descriptor: String) {
         synchronized(inputs) {
-            inputs[descriptor]?.tryUseVibrator { cancel() }
+            Rumble.cancel(context, inputs[descriptor])
         }
     }
 }
