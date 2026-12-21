@@ -33,6 +33,8 @@ fun OverlaySettingsScreen(navigateBack: () -> Unit) {
         appBarText = tr("Overlay settings"),
         navigateBack = navigateBack,
     ) {
+        // CemuDS-gcc: the overlay on the left, the notifications on the right.
+        info.cemu.cemu.common.ui.components.SettingsColumns(left = {
         Header(tr("Overlay"))
         SingleSelection(
             label = tr("Position"),
@@ -46,6 +48,7 @@ fun OverlaySettingsScreen(navigateBack: () -> Unit) {
         )
         if (overlayPosition != NativeSettings.OverlayScreenPosition.DISABLED)
             OverlaySettings()
+        }, right = {
         Header(tr("Notifications"))
         SingleSelection(
             label = tr("Position"),
@@ -59,6 +62,7 @@ fun OverlaySettingsScreen(navigateBack: () -> Unit) {
         )
         if (notificationsPosition != NativeSettings.OverlayScreenPosition.DISABLED)
             NotificationSettings()
+        })
     }
 }
 

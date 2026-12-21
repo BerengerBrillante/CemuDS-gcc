@@ -32,7 +32,7 @@ fun AudioSettingsScreen(navigateBack: () -> Unit) {
         )
         // CemuDS-gcc: the TV on the left, the GamePad on the right.
         Row(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.weight(1f)) {
+            info.cemu.cemu.common.ui.components.SettingsGroupFrame(modifier = Modifier.weight(1f)) {
                 Toggle(
                     label = tr("TV"),
                     description = tr("Enable audio output for the Wii U TV"),
@@ -60,7 +60,7 @@ fun AudioSettingsScreen(navigateBack: () -> Unit) {
                     labelFormatter = { "$it%" }
                 )
             }
-            Column(modifier = Modifier.weight(1f)) {
+            info.cemu.cemu.common.ui.components.SettingsGroupFrame(modifier = Modifier.weight(1f)) {
                 Toggle(
                     label = tr("Gamepad"),
                     description = tr("Enable audio output for the Wii U Gamepad"),

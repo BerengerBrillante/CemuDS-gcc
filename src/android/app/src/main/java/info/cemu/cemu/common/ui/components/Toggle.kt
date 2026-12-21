@@ -32,6 +32,7 @@ fun Toggle(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .settingFrame()
             .clickable(enabled = enabled) { onCheckedChanged(!checked) }
             .alpha(if (enabled) 1f else 0.6f),
     ) {

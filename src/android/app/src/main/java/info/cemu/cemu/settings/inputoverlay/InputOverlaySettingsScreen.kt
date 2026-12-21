@@ -35,62 +35,70 @@ fun InputOverlaySettingsScreen(
         appBarText = tr("Input overlay settings"),
         navigateBack = navigateBack
     ) {
-        Toggle(
-            label = tr("Input overlay"),
-            description = tr("Enable input overlay"),
-            checked = overlaySettings.isOverlayEnabled,
-            onCheckedChanged = { viewModel.setOverlayEnabled(it) }
-        )
-
-        Toggle(
-            label = tr("Vibrate"),
-            description = tr("Enable vibrate on touch"),
-            checked = overlaySettings.isVibrateOnTouchEnabled,
-            onCheckedChanged = { viewModel.setVibrateOnTouch(it) }
-        )
-
-        Slider(
-            label = tr("Inputs opacity"),
-            value = overlaySettings.alpha,
-            valueFrom = 0,
-            steps = 16,
-            valueTo = 255,
-            onValueChange = { viewModel.setAlpha(it) },
-            labelFormatter = { it.toString() },
-        )
-
-        SingleSelection(
-            label = tr("Overlay controller"),
-            choice = overlaySettings.controllerIndex,
-            choices = ControllerIndexChoices,
-            choiceToString = { tr("Controller {0}", it + 1) },
-            onChoiceChanged = { viewModel.setControllerIndex(it) },
-        )
+        // CemuDS-gcc: two columns, then the visible inputs on three.
+        info.cemu.cemu.common.ui.components.SettingsColumns(left = {
+            Toggle(
+                label = tr("Input overlay"),
+                description = tr("Enable input overlay"),
+                checked = overlaySettings.isOverlayEnabled,
+                onCheckedChanged = { viewModel.setOverlayEnabled(it) }
+            )
+            Slider(
+                label = tr("Inputs opacity"),
+                value = overlaySettings.alpha,
+                valueFrom = 0,
+                steps = 16,
+                valueTo = 255,
+                onValueChange = { viewModel.setAlpha(it) },
+                labelFormatter = { it.toString() },
+            )
+        }, right = {
+            SingleSelection(
+                label = tr("Overlay controller"),
+                choice = overlaySettings.controllerIndex,
+                choices = ControllerIndexChoices,
+                choiceToString = { tr("Controller {0}", it + 1) },
+                onChoiceChanged = { viewModel.setControllerIndex(it) },
+            )
+            Toggle(
+                label = tr("Vibrate"),
+                description = tr("Enable vibrate on touch"),
+                checked = overlaySettings.isVibrateOnTouchEnabled,
+                onCheckedChanged = { viewModel.setVibrateOnTouch(it) }
+            )
+        })
 
         Header(tr("Visible Inputs"))
 
-        VisibleInputToggle("A", OverlayInputConfig.BUTTON_A)
-        VisibleInputToggle("B", OverlayInputConfig.BUTTON_B)
-        VisibleInputToggle("X", OverlayInputConfig.BUTTON_X)
-        VisibleInputToggle("Y", OverlayInputConfig.BUTTON_Y)
-        VisibleInputToggle("1", OverlayInputConfig.BUTTON_ONE)
-        VisibleInputToggle("2", OverlayInputConfig.BUTTON_TWO)
-        VisibleInputToggle("C", OverlayInputConfig.BUTTON_C)
-        VisibleInputToggle("Z", OverlayInputConfig.BUTTON_Z)
-        VisibleInputToggle(tr("Home"), OverlayInputConfig.BUTTON_HOME)
-        VisibleInputToggle("L", OverlayInputConfig.BUTTON_L)
-        VisibleInputToggle("R", OverlayInputConfig.BUTTON_R)
-        VisibleInputToggle(tr("Left stick click"), OverlayInputConfig.BUTTON_L_STICK_CLICK)
-        VisibleInputToggle(tr("Right stick click"), OverlayInputConfig.BUTTON_R_STICK_CLICK)
-        VisibleInputToggle(tr("Plus"), OverlayInputConfig.BUTTON_PLUS)
-        VisibleInputToggle(tr("Minus"), OverlayInputConfig.BUTTON_MINUS)
-        VisibleInputToggle("ZL", OverlayInputConfig.BUTTON_ZL)
-        VisibleInputToggle("ZR", OverlayInputConfig.BUTTON_ZR)
-        VisibleInputToggle(tr("Blow mic"), OverlayInputConfig.BUTTON_BLOW_MIC)
-
-        VisibleInputToggle(tr("Left joystick"), OverlayInputConfig.JOYSTICK_LEFT)
-        VisibleInputToggle(tr("Right joystick"), OverlayInputConfig.JOYSTICK_RIGHT)
-
-        VisibleInputToggle(tr("D-pad"), OverlayInputConfig.DPAD)
+        info.cemu.cemu.common.ui.components.GridRows(
+            items = listOf(
+                "A" to OverlayInputConfig.BUTTON_A,
+                "B" to OverlayInputConfig.BUTTON_B,
+                "X" to OverlayInputConfig.BUTTON_X,
+                "Y" to OverlayInputConfig.BUTTON_Y,
+                "1" to OverlayInputConfig.BUTTON_ONE,
+                "2" to OverlayInputConfig.BUTTON_TWO,
+                "C" to OverlayInputConfig.BUTTON_C,
+                "Z" to OverlayInputConfig.BUTTON_Z,
+                tr("Home") to OverlayInputConfig.BUTTON_HOME,
+                "L" to OverlayInputConfig.BUTTON_L,
+                "R" to OverlayInputConfig.BUTTON_R,
+                tr("Left stick click") to OverlayInputConfig.BUTTON_L_STICK_CLICK,
+                tr("Right stick click") to OverlayInputConfig.BUTTON_R_STICK_CLICK,
+                tr("Plus") to OverlayInputConfig.BUTTON_PLUS,
+                tr("Minus") to OverlayInputConfig.BUTTON_MINUS,
+                "ZL" to OverlayInputConfig.BUTTON_ZL,
+                "ZR" to OverlayInputConfig.BUTTON_ZR,
+                tr("Blow mic") to OverlayInputConfig.BUTTON_BLOW_MIC,
+                tr("Left joystick") to OverlayInputConfig.JOYSTICK_LEFT,
+                tr("Right joystick") to OverlayInputConfig.JOYSTICK_RIGHT,
+                tr("D-pad") to OverlayInputConfig.DPAD,
+            ),
+            columns = 3,
+        ) { (name, input) ->
+            androidx.compose.foundation.layout.Box(modifier = androidx.compose.ui.Modifier.weight(1f)) {
+                VisibleInputToggle(name, input)
+            }
+        }
     }
 }

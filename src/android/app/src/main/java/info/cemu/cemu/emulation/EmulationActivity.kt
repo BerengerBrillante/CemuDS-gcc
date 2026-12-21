@@ -78,6 +78,11 @@ class EmulationActivity : AppCompatActivity() {
         return super.onGenericMotionEvent(event)
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        info.cemu.cemu.emulation.input.TouchShortcuts.onTouchEvent(event)
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         HotkeyManager.onKeyEvent(event)
 
@@ -143,12 +148,14 @@ class EmulationActivity : AppCompatActivity() {
         super.onPause()
 
         inputManager.onPause()
+        info.cemu.cemu.emulation.input.MicBlow.stop()
     }
 
     override fun onResume() {
         super.onResume()
 
         inputManager.onResume(display.rotation)
+        info.cemu.cemu.emulation.input.MicBlow.start(this)
     }
 
     private fun setupHotkeys() {

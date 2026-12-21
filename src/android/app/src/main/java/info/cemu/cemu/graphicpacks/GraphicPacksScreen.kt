@@ -348,18 +348,26 @@ private fun LazyListScope.graphicPackSectionItems(
     installedOnly: Boolean,
     onClick: (GraphicPackNode) -> Unit,
 ) {
+    // CemuDS-gcc: two columns.
     items(
-        items = if (installedOnly) nodes.filter { it.titleIdInstalled } else nodes,
-    ) {
-        GraphicPackListItem(
-            label = it.name,
-            onClick = dropUnlessResumed { onClick(it) },
-            modifier = Modifier.animateItem(),
-        ) {
-            when (it) {
-                is GraphicPackSectionNode -> GraphicPackSectionListItemIcon(it.enabledGraphicPacksCount)
-                is GraphicPackDataNode -> GraphicPackDataListItemIcon(it.enabled)
+        items = (if (installedOnly) nodes.filter { it.titleIdInstalled } else nodes).chunked(2),
+    ) { pair ->
+        Row(modifier = Modifier.animateItem().fillMaxWidth()) {
+            pair.forEach {
+                androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f)) {
+                    GraphicPackListItem(
+                        label = it.name,
+                        onClick = dropUnlessResumed { onClick(it) },
+                        modifier = Modifier,
+                    ) {
+                        when (it) {
+                            is GraphicPackSectionNode -> GraphicPackSectionListItemIcon(it.enabledGraphicPacksCount)
+                            is GraphicPackDataNode -> GraphicPackDataListItemIcon(it.enabled)
+                        }
+                    }
+                }
             }
+            if (pair.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
         }
     }
 }

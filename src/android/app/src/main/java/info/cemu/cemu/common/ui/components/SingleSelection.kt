@@ -108,6 +108,7 @@ fun <T> SingleSelection(
         Column(
             modifier = modifier
                 .fillMaxWidth()
+                .settingFrame()
                 .then(clickableModifier)
                 .padding(8.dp),
             verticalArrangement = Arrangement.Center,

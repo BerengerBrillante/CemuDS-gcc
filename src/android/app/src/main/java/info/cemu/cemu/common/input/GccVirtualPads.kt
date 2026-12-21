@@ -26,13 +26,41 @@ object GccVirtualPads {
     private const val TAG = "GccVirtualPads"
     private const val PREFS = "gcc_virtual_pads"
     private const val KEY_ENABLED = "auto_assign"
+    private const val KEY_DEFAULTS_DONE = "default_types_done"
     private const val STABLE_PREFIX = "gcc-virtual-p"
     private val NAME = Regex("^Virtual-P([1-8])$")
 
     private var prefs: SharedPreferences? = null
 
+    private var appContext: Context? = null
+
     fun init(context: Context) {
+        appContext = context.applicationContext
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    }
+
+    /**
+     * Once, when Gaming Control Center is on this console: players 1 and 2 become Wii U GamePads
+     * and players 3 to 8 Pro Controllers, so the Virtual-P pads have somewhere to go. Only players
+     * that are still disabled change. The console's own vibration starts at 50 % if it was off.
+     */
+    fun applyDefaults() {
+        val context = appContext ?: return
+        val prefs = prefs ?: return
+        if (prefs.getBoolean(KEY_DEFAULTS_DONE, false)) return
+        if (!isEnabled() || !info.cemu.cemu.common.customdrivers.GccDrivers.isAvailable(context)) return
+        for (player in 0 until NativeInput.MAX_CONTROLLERS) {
+            if (!NativeInput.isControllerDisabled(player)) continue
+            NativeInput.setControllerType(
+                player,
+                if (player < NativeInput.MAX_VPAD_CONTROLLERS) NativeInput.EmulatedControllerType.VPAD
+                else NativeInput.EmulatedControllerType.PRO,
+            )
+        }
+        if (NativeInput.getDeviceRumble() <= 0f) NativeInput.setDeviceRumble(0.5f)
+        NativeInput.saveInputs()
+        prefs.edit().putBoolean(KEY_DEFAULTS_DONE, true).apply()
+        Log.i(TAG, "default player types set for Gaming Control Center")
     }
 
     fun isEnabled(): Boolean = prefs?.getBoolean(KEY_ENABLED, true) ?: true

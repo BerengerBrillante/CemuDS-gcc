@@ -150,7 +150,7 @@ private fun ConnectButton(onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
+            .padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 0.dp),
     ) {
         GamePadIcon(Modifier.size(width = 44.dp, height = 26.dp))
         Text(tr("Connect"), fontSize = 10.sp, lineHeight = 12.sp)

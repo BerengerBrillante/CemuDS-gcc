@@ -41,6 +41,7 @@ fun Slider(
 
     Column(
         modifier = modifier
+            .settingFrame()
             .focusable(
                 enabled = enabled,
                 interactionSource = interactionSource
@@ -56,7 +57,7 @@ fun Slider(
             modifier = Modifier.padding(bottom = 8.dp),
             text = label,
             fontWeight = FontWeight.Medium,
-            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
         )
         Text(
             modifier = Modifier.padding(top = 8.dp),
