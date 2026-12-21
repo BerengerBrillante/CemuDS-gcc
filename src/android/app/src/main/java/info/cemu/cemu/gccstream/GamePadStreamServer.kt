@@ -50,6 +50,9 @@ class GamePadStreamServer(
 
         /** Touch on the stream image, x and y from 0 to 1. action: 0 down, 1 move, 2 up. */
         fun onTouch(action: Int, x: Float, y: Float)
+
+        /** Gyroscope (rad/s) x, y, z then accelerometer (g) x, y, z of the device. */
+        fun onMotion(values: FloatArray)
     }
 
     @Volatile
@@ -248,6 +251,11 @@ class GamePadStreamServer(
         }
     }
 
+    fun sendRumble(milliseconds: Int, amplitude: Int) {
+        val current = synchronized(lock) { sessions.values.toList() }
+        current.forEach { it.sendRumble(milliseconds, amplitude) }
+    }
+
     /** Called by the encoder thread for each encoded frame. */
     fun sendFrame(data: ByteArray, isConfig: Boolean, isKey: Boolean, ptsUs: Long) {
         if (isConfig) lastConfig = data
@@ -309,6 +317,20 @@ class GamePadStreamServer(
             }
         }
 
+        /** The game's vibration, for the device's motor ([milliseconds] 0: stop). */
+        fun sendRumble(milliseconds: Int, amplitude: Int) {
+            val body = synchronized(this) {
+                ByteBuffer.allocate(1 + 4 + 4 + 1).order(ByteOrder.LITTLE_ENDIAN)
+                    .put(T_RUMBLE.toByte())
+                    .putInt((++sendCounter).toInt())
+                    .putInt(milliseconds)
+                    .put(amplitude.coerceIn(0, 255).toByte())
+                    .array()
+            }
+            send(body + mac(keys.video, body), important = true)
+        }
+
+        @Synchronized
         private fun videoMessage(data: ByteArray, flags: Int, ptsUs: Long): ByteArray {
             val body = ByteBuffer.allocate(1 + 4 + 1 + 8 + data.size).order(ByteOrder.LITTLE_ENDIAN)
                 .put(T_VIDEO.toByte())
@@ -351,6 +373,15 @@ class GamePadStreamServer(
                         if (counter <= lastTouchCounter) continue
                         lastTouchCounter = counter
                         encoder?.requestKeyFrame()
+                    }
+
+                    T_MOTION -> {
+                        if (m.size != 1 + 4 + 24 + 8 || !checkMac(m)) continue
+                        val b = ByteBuffer.wrap(m).order(ByteOrder.LITTLE_ENDIAN)
+                        val counter = b.getInt(1).toLong() and 0xFFFFFFFFL
+                        if (counter <= lastTouchCounter) continue
+                        lastTouchCounter = counter
+                        listener.onMotion(FloatArray(6) { b.getFloat(5 + 4 * it) })
                     }
 
                     T_INPUT -> {
@@ -418,6 +449,8 @@ class GamePadStreamServer(
         const val T_PING = 8
         const val T_BYE = 9
         const val T_INPUT = 10
+        const val T_MOTION = 11
+        const val T_RUMBLE = 12
 
         const val MAX_PLAYERS = 8
 

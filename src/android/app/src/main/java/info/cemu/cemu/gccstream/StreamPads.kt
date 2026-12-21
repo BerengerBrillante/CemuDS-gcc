@@ -32,6 +32,24 @@ object StreamPads {
     private var slotCreated = false
     private var connectedCount = 0
 
+    /**
+     * While a device is connected it is the "device" controller (motion and vibration): the
+     * console's own sensors and motor are left out, the device's are used (see
+     * DeviceMotionHandler and DeviceControllerCallbacks).
+     */
+    @Volatile
+    var isDeviceRemote = false
+        private set
+    private var previousDeviceIndex = -1
+
+    /** Where the game's vibration goes while [isDeviceRemote] (set by the emulation screen). */
+    @Volatile
+    var rumbleSink: ((milliseconds: Int, amplitude: Int) -> Unit)? = null
+
+    /** Whether the console's own sensors were on (to put back when the device leaves). */
+    @Volatile
+    var isLocalMotionActive = false
+
     /** The controllers to give Cemu (the stream needs none of its own). */
     fun allControllerInfos(): Array<NativeInput.ControllerInfo> =
         listGameControllers().map { it.toControllerInfo() }.toTypedArray()
@@ -56,6 +74,12 @@ object StreamPads {
     fun connect(player: Int) {
         connectedCount++
         if (slot < 0) slot = pickSlot()
+        if (slot >= 0 && !isDeviceRemote) {
+            previousDeviceIndex = NativeInput.getDeviceControllerIndex()
+            NativeInput.setDeviceControllerIndex(slot)
+            NativeInput.setDeviceMotionEnabled(true)
+            isDeviceRemote = true
+        }
         Log.i(TAG, "stream device -> controller ${slot + 1} (shared: ${!slotCreated})")
     }
 
@@ -64,6 +88,11 @@ object StreamPads {
         releaseAll()
         connectedCount = (connectedCount - 1).coerceAtLeast(0)
         if (connectedCount > 0) return
+        if (isDeviceRemote) {
+            isDeviceRemote = false
+            if (previousDeviceIndex >= 0) NativeInput.setDeviceControllerIndex(previousDeviceIndex)
+            NativeInput.setDeviceMotionEnabled(isLocalMotionActive)
+        }
         if (slotCreated && slot >= 0) {
             NativeInput.setControllerType(slot, NativeInput.EmulatedControllerType.DISABLED)
         }
@@ -80,6 +109,20 @@ object StreamPads {
             VPADButton.UP, VPADButton.DOWN, VPADButton.LEFT, VPADButton.RIGHT,
         ).forEach { NativeInput.onOverlayButton(s, it, false) }
         STICK_IDS.forEach { NativeInput.onOverlayAxis(s, it, 0f) }
+    }
+
+    /** Motion of the device, stamped with this console's clock (the one Cemu expects). */
+    fun onMotion(v: FloatArray) {
+        if (!isDeviceRemote) return
+        NativeInput.onDeviceMotion(android.os.SystemClock.elapsedRealtimeNanos(), v[0], v[1], v[2], v[3], v[4], v[5])
+    }
+
+    /** True when the vibration went to the device (then the console's motor stays still). */
+    fun vibrate(milliseconds: Int, amplitude: Int): Boolean {
+        if (!isDeviceRemote) return false
+        val sink = rumbleSink ?: return false
+        sink(milliseconds, amplitude)
+        return true
     }
 
     @Suppress("UNUSED_PARAMETER")
