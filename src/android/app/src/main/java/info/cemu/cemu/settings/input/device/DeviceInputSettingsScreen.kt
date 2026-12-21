@@ -24,6 +24,7 @@ import info.cemu.cemu.common.android.context.getDeviceVibrator
 import info.cemu.cemu.common.ui.components.ScreenContent
 import info.cemu.cemu.common.ui.components.SingleSelection
 import info.cemu.cemu.common.ui.components.Slider
+import info.cemu.cemu.common.ui.components.settingFrame
 import info.cemu.cemu.common.ui.localization.tr
 import info.cemu.cemu.nativeinterface.NativeInput
 
@@ -101,44 +102,34 @@ fun DeviceInputSettingsScreen(navigateBack: () -> Unit) {
     }
 }
 
-/**
- * CemuDS-gcc, in each player's page: motion and vibration are on for every controller that has
- * them (each one's strength is in "Controller settings"). The player who has this console's own
- * gyroscope and motor (player 1 by default) also gets the strength of the console's vibration.
- */
+/** CemuDS-gcc, in each player's page: motion and vibration are on by default. */
 @Composable
-fun DeviceMotionSection(controllerIndex: Int, controllerType: Int) {
+fun MotionInfoFrame(controllerType: Int, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.Column(
+        modifier = modifier.settingFrame().padding(8.dp),
+    ) {
+        Text(
+            modifier = Modifier.padding(vertical = 8.dp),
+            text = tr("Motion and vibration"),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            modifier = Modifier.padding(vertical = 8.dp),
+            text = if (controllerType == NativeInput.EmulatedControllerType.VPAD)
+                tr("On by default for every controller of this player that has them.")
+            else tr("Motion needs the Wii U GamePad type; vibration is on."),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+/** The vibration of this console itself, for the player who has its gyroscope and motor. */
+@Composable
+fun ConsoleRumbleSlider() {
     DisposableEffect(Unit) {
         onDispose { NativeInput.saveInputs() }
     }
     val context = LocalContext.current
-    val vibrator = remember { context.getDeviceVibrator() }
-    val isMine = remember { NativeInput.getDeviceControllerIndex() == controllerIndex }
-
-    Text(
-        modifier = Modifier.padding(8.dp),
-        text = tr("Motion and vibration"),
-        style = MaterialTheme.typography.titleMedium,
-    )
-    Text(
-        modifier = Modifier.padding(horizontal = 8.dp),
-        text = tr("On by default for every controller of this player that has them."),
-        style = MaterialTheme.typography.bodySmall,
-    )
-    if (controllerType != NativeInput.EmulatedControllerType.VPAD) {
-        Row(
-            modifier = Modifier.padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(painter = painterResource(R.drawable.ic_warning), contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = tr("To use motion input, the controller type must be set to Wii U GamePad"),
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
-    if (!isMine) return
     Slider(
         label = tr("This console's rumble"),
         initialValue = { (NativeInput.getDeviceRumble() * 100f).toInt() },
@@ -147,13 +138,8 @@ fun DeviceMotionSection(controllerIndex: Int, controllerType: Int) {
         valueTo = 100,
         labelFormatter = { "$it%" },
         onValueChange = {
-            val rumble = it / 100f
-            NativeInput.setDeviceRumble(rumble)
-            val amplitude = (255 * rumble).toInt()
-            vibrator.cancel()
-            if (amplitude in 1..255) {
-                vibrator.vibrate(VibrationEffect.createOneShot(500L, amplitude))
-            }
+            NativeInput.setDeviceRumble(it / 100f)
+            info.cemu.cemu.emulation.input.Rumble.test(context, null, it)
         },
     )
 }

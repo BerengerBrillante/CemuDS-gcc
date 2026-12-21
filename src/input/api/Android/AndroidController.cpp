@@ -23,10 +23,7 @@ bool AndroidController::has_rumble()
 
 void AndroidController::start_rumble()
 {
-	if (is_connected() && !has_rumble())
-	{
-		return;
-	}
+	// CemuDS-gcc: a controller without a motor (Gaming Control Center pads) makes the console vibrate.
 
 	if (m_settings.rumble <= 0 || m_settings.rumble > 1)
 	{
@@ -41,10 +38,6 @@ void AndroidController::start_rumble()
 
 void AndroidController::stop_rumble()
 {
-	if (is_connected() && !has_rumble())
-	{
-		return;
-	}
 
 	if (m_settings.rumble <= 0)
 	{

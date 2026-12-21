@@ -118,8 +118,30 @@ object GccVirtualPads {
      * mapping at all. A disabled player is first made a Wii U GamePad (players 1 and 2) or a
      * Pro Controller (players 3 to 8). Players that already have a mapping are left alone.
      */
+    /** Once per player and pad: vibration at 50 % and motion on, when the saved profile had them off. */
+    private fun ensureRumble(player: Int, device: InputDevice) {
+        val prefs = prefs ?: return
+        val descriptor = stableDescriptor(device)
+        val key = "rumble_default_${player}_$descriptor"
+        if (prefs.getBoolean(key, false)) return
+        val settings = NativeInput.getControllerSettings(player, descriptor, device.name) ?: return
+        if (settings.rumble <= 0f || !settings.motion) {
+            NativeInput.setControllerSettings(
+                player, descriptor, device.name,
+                settings.copy(rumble = if (settings.rumble <= 0f) 0.5f else settings.rumble, motion = true),
+            )
+        }
+        prefs.edit().putBoolean(key, true).apply()
+    }
+
     fun bindPlayers(controllers: List<InputDevice>) {
         if (!isEnabled()) return
+        controllers.forEach { device ->
+            val player = playerOf(device.name) ?: return@forEach
+            if (player < NativeInput.MAX_CONTROLLERS && !NativeInput.isControllerDisabled(player)) {
+                ensureRumble(player, device)
+            }
+        }
         var changed = false
         controllers.forEach { device ->
             val player = playerOf(device.name) ?: return@forEach
@@ -134,6 +156,7 @@ object GccVirtualPads {
                 return@forEach
             }
             InputMapper.mapAllInputs(device.id, player)
+            ensureRumble(player, device)
             Log.i(TAG, "player ${player + 1} -> ${device.name}")
             changed = true
         }

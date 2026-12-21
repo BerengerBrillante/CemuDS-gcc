@@ -120,6 +120,7 @@ class EmulationActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        EmulationSessionState.onSessionStarted(this)
         inputManager = InputDelegateManager(this)
 
         setupHotkeys()
@@ -158,6 +159,11 @@ class EmulationActivity : AppCompatActivity() {
         info.cemu.cemu.emulation.input.MicBlow.start(this)
     }
 
+    override fun onDestroy() {
+        EmulationSessionState.onSessionStopped(this)
+        super.onDestroy()
+    }
+
     private fun setupHotkeys() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -177,6 +183,7 @@ class EmulationActivity : AppCompatActivity() {
     }
 
     private fun onQuit() {
+        EmulationSessionState.syncSavesToCustomRoot(this)
         finish()
         exitProcess(0)
     }

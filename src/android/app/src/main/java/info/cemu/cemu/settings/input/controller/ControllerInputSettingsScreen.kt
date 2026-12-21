@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -122,68 +124,92 @@ fun ControllerInputSettingsScreen(
         appBarText = tr("Controller {0}", controllerIndex + 1),
         navigateBack = navigateBack,
     ) {
-        // CemuDS-gcc: the controller type on the left, motion and vibration on the right.
-        info.cemu.cemu.common.ui.components.SettingsColumns(left = {
-        SingleSelection(
-            isChoiceEnabled = viewModel::isControllerTypeAllowed,
-            label = tr("Emulated controller"),
-            initialChoice = { controllerType },
-            choices = listOf(
-                EmulatedControllerType.DISABLED,
-                EmulatedControllerType.VPAD,
-                EmulatedControllerType.PRO,
-                EmulatedControllerType.CLASSIC,
-                EmulatedControllerType.WIIMOTE
-            ),
-            choiceToString = { controllerTypeToString(it) },
-            onChoiceChanged = viewModel::setControllerType
-        )
-        if (controllerType != EmulatedControllerType.DISABLED) {
-            // CemuDS-gcc: the real controller this player uses; "Setup all inputs" maps it.
-            SingleSelection(
-                label = tr("Controller"),
-                choice = activeController?.controller,
-                choices = controllers,
-                choiceToString = { it?.name ?: tr("No controllers available") },
-                onChoiceChanged = { viewModel.setActiveController(it) },
-            )
-        }
-        }, right = {
-            if (controllerType != EmulatedControllerType.DISABLED) {
-                info.cemu.cemu.settings.input.device.DeviceMotionSection(controllerIndex, controllerType)
+        // CemuDS-gcc: two rows of two frames, the same height side by side.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        @Composable
+        fun PairRow(left: @Composable (Modifier) -> Unit, right: @Composable (Modifier) -> Unit) {
+            Row(modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+                left(Modifier.weight(1f).fillMaxHeight())
+                right(Modifier.weight(1f).fillMaxHeight())
             }
-        })
-
-        if (controllerType == EmulatedControllerType.DISABLED) {
+        }
+        val isEnabled = controllerType != EmulatedControllerType.DISABLED
+        PairRow(
+            left = { m ->
+                SingleSelection(
+                    modifier = m,
+                    isChoiceEnabled = viewModel::isControllerTypeAllowed,
+                    label = tr("Emulated controller"),
+                    initialChoice = { controllerType },
+                    choices = listOf(
+                        EmulatedControllerType.DISABLED,
+                        EmulatedControllerType.VPAD,
+                        EmulatedControllerType.PRO,
+                        EmulatedControllerType.CLASSIC,
+                        EmulatedControllerType.WIIMOTE
+                    ),
+                    choiceToString = { controllerTypeToString(it) },
+                    onChoiceChanged = viewModel::setControllerType
+                )
+            },
+            right = { m ->
+                if (isEnabled) info.cemu.cemu.settings.input.device.MotionInfoFrame(controllerType, m)
+                else Spacer(m)
+            },
+        )
+        if (!isEnabled) {
             return@ScreenContent
         }
+        PairRow(
+            left = { m ->
+                // The real controller this player uses; "Setup all inputs" maps it.
+                SingleSelection(
+                    modifier = m,
+                    label = tr("Controller"),
+                    choice = activeController?.controller,
+                    choices = controllers,
+                    choiceToString = { it?.name ?: tr("No controllers available") },
+                    onChoiceChanged = { viewModel.setActiveController(it) },
+                )
+            },
+            right = { m ->
+                val active = activeController
+                if (active == null) Spacer(m) else Slider(
+                    modifier = m,
+                    label = if (active.controller.hasRumble) tr("Rumble")
+                        else tr("Rumble (no motor in this controller: the console vibrates)"),
+                    value = (active.settings.rumble * 100f).fastRoundToInt(),
+                    valueFrom = 0,
+                    steps = 19,
+                    valueTo = 100,
+                    labelFormatter = { "$it%" },
+                    onValueChange = {
+                        viewModel.setControllerSettings(active.controller, active.settings.copy(rumble = it / 100f))
+                        info.cemu.cemu.emulation.input.Rumble.test(context, active.controller.id, it)
+                    },
+                )
+            },
+        )
+        if (NativeInput.getDeviceControllerIndex() == controllerIndex) {
+            info.cemu.cemu.settings.input.device.ConsoleRumbleSlider()
+        }
 
-        Row(
-            modifier = Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(onClick = {
-                val chosen = activeController?.controller
-                if (chosen == null) {
-                    snackbarHostState.showMessage(coroutineScope, tr("No controllers available"))
-                } else {
-                    viewModel.mapAllInputs(chosen.id)
-                    snackbarHostState.showMessage(coroutineScope, tr("{0}: all inputs set", chosen.name))
+        // "Setup all inputs" on the line of the first title ("Buttons").
+        androidx.compose.runtime.CompositionLocalProvider(
+            info.cemu.cemu.settings.input.controller.emulatedcontroller.LocalFirstGroupAction provides {
+                Button(onClick = {
+                    val chosen = activeController?.controller
+                    if (chosen == null) {
+                        snackbarHostState.showMessage(coroutineScope, tr("No controllers available"))
+                    } else {
+                        viewModel.mapAllInputs(chosen.id)
+                        snackbarHostState.showMessage(coroutineScope, tr("{0}: all inputs set", chosen.name))
+                    }
+                }) {
+                    Text(tr("Setup all inputs"))
                 }
-            }) {
-                Text(tr("Setup all inputs"))
             }
-        }
-
-        activeController?.let { (_, settings) ->
-            fun update(newSettings: NativeInput.ControllerSettings) {
-                activeController?.controller?.let { viewModel.setControllerSettings(it, newSettings) }
-            }
-            AxisGroup(tr("Axis"), settings.axis) { update(settings.copy(axis = it)) }
-            AxisGroup(tr("Rotation"), settings.rotation) { update(settings.copy(rotation = it)) }
-            AxisGroup(tr("Trigger"), settings.trigger) { update(settings.copy(trigger = it)) }
-        }
-
-
+        ) {
         when (controllerType) {
             EmulatedControllerType.VPAD -> VPADInputs(
                 controllerIndex = controllerIndex,
@@ -209,6 +235,17 @@ fun ControllerInputSettingsScreen(
                 onInputLongClick = ::onInputLongClick,
                 controlsMapping = controls,
             )
+        }
+        }
+
+        // The fine settings of the chosen controller, after the buttons.
+        activeController?.let { (_, settings) ->
+            fun update(newSettings: NativeInput.ControllerSettings) {
+                activeController?.controller?.let { viewModel.setControllerSettings(it, newSettings) }
+            }
+            AxisGroup(tr("Axis"), settings.axis) { update(settings.copy(axis = it)) }
+            AxisGroup(tr("Rotation"), settings.rotation) { update(settings.copy(rotation = it)) }
+            AxisGroup(tr("Trigger"), settings.trigger) { update(settings.copy(trigger = it)) }
         }
     }
 
@@ -373,10 +410,16 @@ private fun AxisGroup(
     values: NativeInput.AxisSetting,
     onValuesChanged: (NativeInput.AxisSetting) -> Unit
 ) {
-    Header(label)
+    Text(
+        modifier = Modifier.padding(start = 8.dp, top = 8.dp),
+        text = label,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+    )
     info.cemu.cemu.common.ui.components.SettingsColumns(left = {
     Slider(
         label = tr("Deadzone"),
+        compact = true,
         value = (values.deadzone * 100f).fastRoundToInt(),
         valueFrom = 0,
         valueTo = 100,
@@ -386,6 +429,7 @@ private fun AxisGroup(
     }, right = {
     Slider(
         label = tr("Range"),
+        compact = true,
         value = (values.range * 100f).fastRoundToInt(),
         valueFrom = 50,
         valueTo = 200,
