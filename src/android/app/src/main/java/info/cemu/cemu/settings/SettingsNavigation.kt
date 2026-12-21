@@ -80,6 +80,9 @@ private object SettingsRoutes {
 
     @Serializable
     object ControlsRoute
+
+    @Serializable
+    object GamePadRoute
 }
 
 fun NavGraphBuilder.settingsNavigation(
@@ -104,6 +107,7 @@ fun NavGraphBuilder.settingsNavigation(
                     goToAdvanced = { navController.navigate(SettingsRoutes.AdvancedRoute) },
                     goToDevices = { navController.navigate(SettingsRoutes.DevicesRoute) },
                     goToControls = { navController.navigate(SettingsRoutes.ControlsRoute) },
+                    goToGamePad = { navController.navigate(SettingsRoutes.GamePadRoute) },
                 )
         composable<SettingsRoutes.SettingsHomeScreenRoute> {
             SettingsHomeScreen(actions = actions, navigateBack = { navController.popBackStack() })
@@ -113,6 +117,9 @@ fun NavGraphBuilder.settingsNavigation(
         }
         composable<SettingsRoutes.DevicesRoute> {
             EmulatedDevicesScreen(actions = actions, navigateBack = { navController.popBackStack() })
+        }
+        composable<SettingsRoutes.GamePadRoute> {
+            info.cemu.cemu.settings.general.GamePadSettingsScreen(navigateBack = { navController.popBackStack() })
         }
         composable<SettingsRoutes.ControlsRoute> {
             ControlsScreen(actions = actions, navigateBack = { navController.popBackStack() })
@@ -125,9 +132,6 @@ fun NavGraphBuilder.settingsNavigation(
         composable<SettingsRoutes.GraphicsSettingsScreenRoute> {
             GraphicsSettingsScreen(
                 navigateBack = { navController.popBackStack() },
-                goToCustomDriversSettings = {
-                    navController.navigate(SettingsRoutes.CustomDriversScreenRoute)
-                }
             )
         }
         composable<SettingsRoutes.CustomDriversScreenRoute> {

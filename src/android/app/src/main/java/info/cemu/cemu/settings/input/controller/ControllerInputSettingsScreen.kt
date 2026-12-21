@@ -258,7 +258,7 @@ private fun ControllerSettingsDialog(
                 }
                 Text(
                     text = tr("Controller settings"),
-                    fontSize = 18.sp,
+                    style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 )
             }
 
@@ -383,7 +383,7 @@ private fun ControllerSelectDialog(
                     start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp
                 ),
                 text = tr("Select a controller"),
-                fontSize = 24.sp,
+                style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
             Column(
@@ -461,14 +461,14 @@ private fun InputBindingPopup(
                 ) {
                     Text(
                         text = tr("Input binding"),
-                        fontSize = 20.sp,
+                        style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
                     Text(
                         text = tr("Trigger an input to bind it to {0}", buttonName),
-                        fontSize = 16.sp,
+                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
 

@@ -18,19 +18,13 @@ private val ScalingFilterChoices = listOf(
 )
 
 @Composable
-fun GraphicsSettingsScreen(navigateBack: () -> Unit, goToCustomDriversSettings: () -> Unit) {
-    val supportsLoadingCustomDrivers = remember { NativeEmulation.supportsLoadingCustomDriver() }
+fun GraphicsSettingsScreen(navigateBack: () -> Unit) {
 
     ScreenContent(
         appBarText = tr("Graphics settings"),
         navigateBack = navigateBack,
     ) {
-        if (supportsLoadingCustomDrivers) {
-            Button(
-                label = tr("Custom drivers"),
-                onClick = goToCustomDriversSettings
-            )
-        }
+        // CemuDS-gcc: the GPU drivers have their own entry in the settings menu.
         Toggle(
             label = tr("Async shader compile"),
             description = tr("Enables async shader and pipeline compilation. Reduces stutter at the cost of objects not rendering for a short time.\nVulkan only"),

@@ -13,7 +13,7 @@ fun Header(text: String?, modifier: Modifier = Modifier) {
     Text(
         modifier = modifier.padding(horizontal = 8.dp, vertical = 16.dp),
         text = text ?: "",
-        fontSize = 24.sp,
+        style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
     )
 }

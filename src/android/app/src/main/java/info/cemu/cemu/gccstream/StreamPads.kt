@@ -74,6 +74,11 @@ object StreamPads {
     fun connect(player: Int) {
         connectedCount++
         if (slot < 0) slot = pickSlot()
+        // A GamePad plugged in by streaming: its sound on, at 50 %, unless the user already set it.
+        if (!info.cemu.cemu.nativeinterface.NativeSettings.getAudioDeviceEnabled(false)) {
+            info.cemu.cemu.nativeinterface.NativeSettings.setAudioDeviceEnabled(true, false)
+            info.cemu.cemu.nativeinterface.NativeSettings.setAudioDeviceVolume(50, false)
+        }
         if (slot >= 0 && !isDeviceRemote) {
             previousDeviceIndex = NativeInput.getDeviceControllerIndex()
             NativeInput.setDeviceControllerIndex(slot)

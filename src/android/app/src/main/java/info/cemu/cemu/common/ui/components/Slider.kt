@@ -56,13 +56,13 @@ fun Slider(
             modifier = Modifier.padding(bottom = 8.dp),
             text = label,
             fontWeight = FontWeight.Medium,
-            fontSize = 16.sp,
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
         )
         Text(
             modifier = Modifier.padding(top = 8.dp),
             text = labelFormatter(sliderValue.roundToInt()),
             fontWeight = FontWeight.Light,
-            fontSize = 14.sp,
+            style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
         )
         MaterialSlider(
             valueRange = valueFrom.toFloat()..valueTo.toFloat(),

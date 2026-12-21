@@ -39,7 +39,7 @@ fun GenericDialog(
             Text(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
                 text = title,
-                fontSize = 24.sp,
+                style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
             )
 
             content()

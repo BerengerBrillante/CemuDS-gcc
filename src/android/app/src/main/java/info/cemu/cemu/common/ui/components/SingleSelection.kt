@@ -116,12 +116,12 @@ fun <T> SingleSelection(
                 text = label,
                 modifier = Modifier.padding(vertical = 8.dp),
                 fontWeight = FontWeight.Medium,
-                fontSize = 20.sp,
+                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
             )
             Text(
                 text = choiceToString(choice),
                 modifier = Modifier.padding(vertical = 8.dp),
-                fontSize = 16.sp,
+                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
             )
         }
     }
@@ -167,7 +167,7 @@ private fun <T> SelectDialog(
                     bottom = 8.dp
                 ),
                 text = label,
-                fontSize = 24.sp,
+                style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
             )
             Column(
                 modifier = Modifier

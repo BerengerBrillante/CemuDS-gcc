@@ -207,7 +207,7 @@ private fun DriverListItem(
                 text = driverLabel,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontSize = 18.sp,
+                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
             labelExtraContent()
@@ -236,13 +236,13 @@ private fun DriverMetadataInfo(metadata: DriverMetadata) {
 private fun <T> DriverMetadataInfo(label: String, info: T) {
     Text(
         modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 2.dp),
-        fontSize = 16.sp,
+        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.Medium,
         text = label
     )
     Text(
         modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 2.dp),
-        fontSize = 14.sp,
+        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
         text = info.toString(),
     )
 }

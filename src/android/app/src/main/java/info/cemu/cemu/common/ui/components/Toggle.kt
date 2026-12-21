@@ -44,12 +44,12 @@ fun Toggle(
             Text(
                 text = label,
                 fontWeight = FontWeight.Medium,
-                fontSize = 20.sp,
+                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
             )
             if (description != null) {
                 Text(
                     text = description,
-                    fontSize = 14.sp,
+                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }

@@ -52,6 +52,13 @@ class GeneralSettingsViewModel(
         info.cemu.cemu.gccstream.GamePadStreamSettings.setStreamOut(
             gamePadPosition == GamePadPosition.STREAM_OUT
         )
+        // Streamed out: the GamePad's sound on, at 50 %, unless the user already set it.
+        if (gamePadPosition == GamePadPosition.STREAM_OUT &&
+            !info.cemu.cemu.nativeinterface.NativeSettings.getAudioDeviceEnabled(false)
+        ) {
+            info.cemu.cemu.nativeinterface.NativeSettings.setAudioDeviceEnabled(true, false)
+            info.cemu.cemu.nativeinterface.NativeSettings.setAudioDeviceVolume(50, false)
+        }
         viewModelScope.launch {
             dataStore.updateData {
                 it.copy(

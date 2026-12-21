@@ -33,7 +33,7 @@ fun Button(label: String, description: String? = null, onClick: () -> Unit = {})
             Text(
                 modifier = Modifier,
                 text = label,
-                fontSize = 20.sp,
+                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
             )
             if (description != null) {
@@ -41,7 +41,7 @@ fun Button(label: String, description: String? = null, onClick: () -> Unit = {})
                     modifier = Modifier.padding(top = 8.dp),
                     color = LocalContentColor.current.copy(alpha = 0.6f),
                     text = description,
-                    fontSize = 14.sp,
+                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                 )
             }

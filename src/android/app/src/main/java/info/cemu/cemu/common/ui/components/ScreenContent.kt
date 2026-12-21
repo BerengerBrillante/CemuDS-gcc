@@ -62,7 +62,7 @@ fun DefaultAppBarTitle(appBarText: String) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         text = appBarText,
-        fontSize = 18.sp,
+        style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
     )
 }
 
