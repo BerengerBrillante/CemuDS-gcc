@@ -11,7 +11,6 @@ import info.cemu.cemu.common.ui.components.Button
 import info.cemu.cemu.common.ui.components.ScreenContent
 import info.cemu.cemu.common.ui.components.SingleSelection
 import info.cemu.cemu.common.ui.localization.tr
-import info.cemu.cemu.gccstream.StreamOutSettings
 import info.cemu.cemu.nativeinterface.NativeSettings
 
 @Composable
@@ -26,7 +25,7 @@ fun GeneralSettingsScreen(
     val guiSettings by viewModel.guiSettings.collectAsState()
 
     ScreenContent(
-        appBarText = tr("General settings"),
+        appBarText = tr("Wii U settings"),
         navigateBack = navigateBack,
     ) {
         Button(
@@ -62,20 +61,10 @@ fun GeneralSettingsScreen(
             ),
         )
 
-        SingleSelection(
-            label = tr("GamePad position"),
-            choice = emulationSettings.gamePadPosition,
-            onChoiceChanged = { viewModel.setGamePadPosition(it) },
-            choiceToString = { gamePadPositionToString(it) },
-            choices = GamePadPosition.entries,
-        )
-        if (emulationSettings.gamePadPosition == GamePadPosition.STREAM_OUT) {
-            StreamOutSettings()
-        }
     }
 }
 
-private fun gamePadPositionToString(position: GamePadPosition) = when (position) {
+fun gamePadPositionToString(position: GamePadPosition) = when (position) {
     GamePadPosition.ABOVE -> tr("Above")
     GamePadPosition.BELOW -> tr("Below")
     GamePadPosition.LEFT -> tr("Left")

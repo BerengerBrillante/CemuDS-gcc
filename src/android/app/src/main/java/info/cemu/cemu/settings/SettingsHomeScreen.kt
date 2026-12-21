@@ -5,6 +5,11 @@ package info.cemu.cemu.settings
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -58,6 +63,7 @@ class SettingsHomeActions(
     val goToAdvanced: () -> Unit = {},
     val goToDevices: () -> Unit = {},
     val goToControls: () -> Unit = {},
+    val goToGamePad: () -> Unit = {},
 )
 
 @Composable
@@ -74,25 +80,34 @@ fun SettingsHomeScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
     val gccDrivers = remember { GccDrivers.isAvailable(context) }
 
     ScreenContent(appBarText = tr("Settings"), navigateBack = navigateBack) {
-        Entry(R.drawable.ic_settings, tr("Advanced settings"), tr("General, graphics, audio, overlay, account"), actions.goToAdvanced)
-        Entry(R.drawable.ic_box, tr("Emulated devices"), tr("Wii U GamePad, Skylander Portal, Infinity Base, Dimensions Toypad…"), actions.goToDevices)
-        Entry(R.drawable.ic_controller, tr("Controls"), tr("Players 1 to 8, Gaming Control Center controllers"), actions.goToControls)
-        Entry(
-            R.drawable.ic_build, tr("GPU driver manager"),
-            if (gccDrivers) tr("Install other GPU drivers, straight from Gaming Control Center's DRIVERs folder")
-            else tr("Install other GPU drivers"),
-            actions.goToCustomDrivers, extra = driver,
+        TwoColumns(
+            { Entry(R.drawable.ic_settings, tr("Advanced settings"), tr("Wii U, graphics, audio, overlay, account"), actions.goToAdvanced, modifier = it) },
+            { Entry(R.drawable.ic_box, tr("Emulated devices"), tr("Wii U GamePad, Skylander Portal, Infinity Base, Dimensions Toypad…"), actions.goToDevices, modifier = it) },
+            { Entry(R.drawable.ic_controller, tr("Controls"), tr("Players 1 to 8, Gaming Control Center controllers"), actions.goToControls, modifier = it) },
+            {
+                Entry(
+                    R.drawable.ic_build, tr("GPU driver manager"),
+                    if (gccDrivers) tr("Install other GPU drivers, straight from Gaming Control Center's DRIVERs folder")
+                    else tr("Install other GPU drivers"),
+                    actions.goToCustomDrivers, extra = driver, modifier = it,
+                )
+            },
+            { Entry(R.drawable.ic_package_2, tr("Graphic packs"), tr("Resolution, FPS and other game patches"), actions.goToGraphicPacks, modifier = it) },
+            { Entry(R.drawable.ic_lists, tr("Title manager"), tr("Installed games, updates, DLC and saves"), actions.goToTitleManager, modifier = it) },
+            {
+                Entry(R.drawable.ic_download, tr("Share log file"), tr("Share Cemu's log to debug issues"), onClick = {
+                    if (!logFileExists()) message = tr("Log file doesn't exist")
+                    else if (!tryShareLogFile(context)) message = tr("Failed to open log file")
+                }, modifier = it)
+            },
+            {
+                Entry(R.drawable.ic_box, tr("Open Cemu folder"), tr("Cemu's files in the file manager"), onClick = {
+                    if (!tryOpenCemuFolder(context)) message = tr("Failed to open Cemu folder")
+                }, modifier = it)
+            },
         )
-        Entry(R.drawable.ic_package_2, tr("Graphic packs"), tr("Resolution, FPS and other game patches"), actions.goToGraphicPacks)
-        Entry(R.drawable.ic_lists, tr("Title manager"), tr("Installed games, updates, DLC and saves"), actions.goToTitleManager)
-        Entry(R.drawable.ic_download, tr("Share log file"), tr("Share Cemu's log to debug issues"), onClick = {
-            if (!logFileExists()) message = tr("Log file doesn't exist")
-            else if (!tryShareLogFile(context)) message = tr("Failed to open log file")
-        })
-        Entry(R.drawable.ic_box, tr("Open Cemu folder"), tr("Cemu's files in the file manager"), onClick = {
-            if (!tryOpenCemuFolder(context)) message = tr("Failed to open Cemu folder")
-        })
-        Entry(R.drawable.ic_question_mark, tr("About Cemu"), tr("Version, credits and licences"), actions.goToAboutCemu)
+        // About stays on the whole width.
+        Entry(R.drawable.ic_question_mark, tr("About Cemu"), tr("Version, credits and licences"), actions.goToAboutCemu, modifier = Modifier.padding(horizontal = 4.dp))
         message?.let { Text(it, modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) }
     }
 }
@@ -100,57 +115,69 @@ fun SettingsHomeScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
 @Composable
 fun AdvancedSettingsScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
     ScreenContent(appBarText = tr("Advanced settings"), navigateBack = navigateBack) {
-        Entry(R.drawable.ic_settings, tr("General settings"), tr("Game paths, language, GamePad position"), actions.goToGeneralSettings)
-        Entry(R.drawable.ic_package_2, tr("Graphics settings"), tr("Graphic API, resolution, upscaling, VSync"), actions.goToGraphicsSettings)
-        Entry(R.drawable.ic_box, tr("Audio settings"), tr("Volume, channels, latency"), actions.goToAudioSettings)
-        Entry(R.drawable.ic_lists, tr("Overlay settings"), tr("FPS, CPU and GPU information on screen"), actions.goToOverlaySettings)
-        Entry(R.drawable.ic_check_circle, tr("Account settings"), tr("Online accounts"), actions.goToAccountSettings)
+        TwoColumns(
+            { Entry(R.drawable.ic_settings, tr("Wii U settings"), tr("Game paths, language, console language"), actions.goToGeneralSettings, modifier = it) },
+            { Entry(R.drawable.ic_package_2, tr("Graphics settings"), tr("Graphic API, resolution, upscaling, VSync"), actions.goToGraphicsSettings, modifier = it) },
+            { Entry(R.drawable.ic_box, tr("Audio settings"), tr("TV and GamePad: volume, channels, latency"), actions.goToAudioSettings, modifier = it) },
+            { Entry(R.drawable.ic_lists, tr("Overlay settings"), tr("FPS, CPU and GPU information on screen"), actions.goToOverlaySettings, modifier = it) },
+            { Entry(R.drawable.ic_check_circle, tr("Account settings"), tr("Online accounts"), actions.goToAccountSettings, modifier = it) },
+        )
     }
 }
 
 @Composable
 fun EmulatedDevicesScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
     ScreenContent(appBarText = tr("Emulated devices"), navigateBack = navigateBack) {
-        Entry(R.drawable.ic_controller, tr("Wii U GamePad"), tr("Its screen next to the TV, or streamed to another device (General settings, GamePad position)"), actions.goToGeneralSettings)
-        DeviceToggle(tr("Skylander Portal"), NativeSettings::isEmulateSkylanderPortalEnabled, NativeSettings::setEmulateSkylanderPortalEnabled)
-        DeviceToggle(tr("Infinity Base"), NativeSettings::isEmulateInfinityBaseEnabled, NativeSettings::setEmulateInfinityBaseEnabled)
-        DeviceToggle(tr("Dimensions Toypad"), NativeSettings::isEmulateDimensionsToypadEnabled, NativeSettings::setEmulateDimensionsToypadEnabled)
-        Entry(R.drawable.ic_box, tr("Balance Board"), tr("Not available yet in Cemu for Android"), onClick = null)
-        Entry(R.drawable.ic_box, tr("Dolphin Bar"), tr("Not available yet in Cemu for Android"), onClick = null)
+        TwoColumns(
+            { Entry(R.drawable.ic_controller, tr("Wii U GamePad"), tr("Its screen next to the TV, or streamed to another device"), actions.goToGamePad, modifier = it) },
+            { DeviceToggle(tr("Skylander Portal"), NativeSettings::isEmulateSkylanderPortalEnabled, NativeSettings::setEmulateSkylanderPortalEnabled, it) },
+            { DeviceToggle(tr("Infinity Base"), NativeSettings::isEmulateInfinityBaseEnabled, NativeSettings::setEmulateInfinityBaseEnabled, it) },
+            { DeviceToggle(tr("Dimensions Toypad"), NativeSettings::isEmulateDimensionsToypadEnabled, NativeSettings::setEmulateDimensionsToypadEnabled, it) },
+            { Entry(R.drawable.ic_box, tr("Balance Board"), tr("Not available yet in Cemu for Android"), onClick = null, modifier = it) },
+            { Entry(R.drawable.ic_box, tr("Dolphin Bar"), tr("Not available yet in Cemu for Android"), onClick = null, modifier = it) },
+        )
     }
 }
 
 @Composable
 fun ControlsScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
-    ScreenContent(appBarText = tr("Controls"), navigateBack = navigateBack) {
-        for (index in 0 until NativeInput.MAX_CONTROLLERS) {
+    var gcc by remember { mutableStateOf(GccVirtualPads.isEnabled()) }
+    val players: Array<@Composable (Modifier) -> Unit> = Array(NativeInput.MAX_CONTROLLERS) { index ->
+        { m: Modifier ->
             val type = if (NativeInput.isControllerDisabled(index)) NativeInput.EmulatedControllerType.DISABLED
             else NativeInput.getControllerType(index)
             Entry(R.drawable.ic_controller, tr("Player {0}", (index + 1).toString()), controllerTypeToString(type), onClick = {
                 actions.goToControllerSettings(index)
-            })
+            }, modifier = m)
         }
-        var gcc by remember { mutableStateOf(GccVirtualPads.isEnabled()) }
-        SwitchEntry(
-            R.drawable.ic_controller,
-            tr("Gaming Control Center controllers"),
-            tr("Virtual-P1 to Virtual-P8 always go to players 1 to 8 (same as on Eden and Dolphin)."),
-            gcc,
-        ) {
-            gcc = it
-            GccVirtualPads.setEnabled(it)
-        }
-        Entry(R.drawable.ic_settings, tr("Other input settings"), tr("Hotkeys, on-screen controls, this device's motion and vibration"), actions.goToInputSettings)
+    }
+    ScreenContent(appBarText = tr("Controls"), navigateBack = navigateBack) {
+        TwoColumns(
+            *players,
+            {
+                SwitchEntry(
+                    R.drawable.ic_controller,
+                    tr("Gaming Control Center controllers"),
+                    tr("Virtual-P1 to Virtual-P8 always go to players 1 to 8 (same as on Eden and Dolphin)."),
+                    gcc,
+                    it,
+                ) { value ->
+                    gcc = value
+                    GccVirtualPads.setEnabled(value)
+                }
+            },
+            { Entry(R.drawable.ic_settings, tr("Other input settings"), tr("Hotkeys, on-screen controls, this device's motion and vibration"), actions.goToInputSettings, modifier = it) },
+        )
     }
 }
 
 @Composable
-private fun Entry(icon: Int, title: String, description: String, onClick: (() -> Unit)?, extra: String? = null) {
+private fun Entry(icon: Int, title: String, description: String, onClick: (() -> Unit)?, extra: String? = null, modifier: Modifier = Modifier) {
     val click = onClick?.let { dropUnlessResumed(block = it) }
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         shape = RoundedCornerShape(12.dp),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .alpha(if (onClick == null) 0.5f else 1f),
@@ -158,7 +185,7 @@ private fun Entry(icon: Int, title: String, description: String, onClick: (() ->
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .then(if (click != null) Modifier.clickable(onClick = click) else Modifier)
                 .padding(16.dp),
         ) {
@@ -173,15 +200,15 @@ private fun Entry(icon: Int, title: String, description: String, onClick: (() ->
 }
 
 @Composable
-private fun SwitchEntry(icon: Int, title: String, description: String, checked: Boolean, onChanged: (Boolean) -> Unit) {
+private fun SwitchEntry(icon: Int, title: String, description: String, checked: Boolean, modifier: Modifier = Modifier, onChanged: (Boolean) -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().clickable { onChanged(!checked) }.padding(16.dp),
+            modifier = Modifier.fillMaxSize().clickable { onChanged(!checked) }.padding(16.dp),
         ) {
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(28.dp))
             Column(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
@@ -194,11 +221,22 @@ private fun SwitchEntry(icon: Int, title: String, description: String, checked: 
 }
 
 @Composable
-private fun DeviceToggle(title: String, get: () -> Boolean, set: (Boolean) -> Unit) {
+private fun DeviceToggle(title: String, get: () -> Boolean, set: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     var checked by remember { mutableStateOf(get()) }
-    SwitchEntry(R.drawable.ic_box, title, tr("Emulated USB device"), checked) {
+    SwitchEntry(R.drawable.ic_box, title, tr("Emulated USB device"), checked, modifier) {
         checked = it
         set(it)
     }
 }
 
+
+/** Entries two by two, the same height on a row (CemuDS-gcc settings menus). */
+@Composable
+private fun TwoColumns(vararg items: @Composable (Modifier) -> Unit) {
+    items.toList().chunked(2).forEach { pair ->
+        Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 4.dp)) {
+            pair.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
+            if (pair.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
+}

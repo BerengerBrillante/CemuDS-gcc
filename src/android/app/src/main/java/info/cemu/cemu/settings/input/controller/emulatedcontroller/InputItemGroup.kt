@@ -52,11 +52,11 @@ fun InputItem(
     ) {
         Text(
             text = buttonName,
-            fontSize = 18.sp,
+            style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
         )
         Text(
             text = mapping ?: "",
-            fontSize = 16.sp
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium
         )
     }
 }
