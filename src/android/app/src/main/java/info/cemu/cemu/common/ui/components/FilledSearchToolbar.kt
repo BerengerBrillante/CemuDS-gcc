@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,6 +51,7 @@ fun FilledSearchToolbar(
     hint: String,
     onValueChange: (String) -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
+    appName: String? = null,
 ) {
     var searchBarActive by remember { mutableStateOf(false) }
 
@@ -62,14 +63,25 @@ fun FilledSearchToolbar(
     TopAppBar(
         actions = actions,
         title = {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            // CemuDS-gcc: the app's name on the left of the search.
+            if (appName != null) {
+                Text(
+                    text = appName,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    modifier = Modifier.padding(end = 8.dp),
+                )
+            }
             Card(
                 onClick = { searchBarActive = true },
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 ),
-                // Narrow, so the buttons after it share the line (CemuDS-gcc).
+                // A fixed width (CemuDS-gcc): it does not change size while typing, and the
+                // buttons after it share the line.
                 modifier = Modifier
-                    .widthIn(max = 360.dp)
+                    .width(360.dp)
                     .height(IntrinsicSize.Min)
                     .padding(8.dp),
                 shape = RoundedCornerShape(24.dp),
@@ -107,6 +119,7 @@ fun FilledSearchToolbar(
                     }
                 }
             }
+          }
         },
     )
 }

@@ -97,7 +97,12 @@ private fun MainNav() {
             goToGraphicPacks = { navController.navigate(GraphicPacksRoute) },
             goToAboutCemu = { navController.navigate(AboutCemuRoute) },
         )
-        settingsNavigation(navController)
+        settingsNavigation(
+            navController,
+            goToGraphicPacks = { navController.navigate(GraphicPacksRoute) },
+            goToTitleManager = { navController.navigate(TitleManagerRoute) },
+            goToAboutCemu = { navController.navigate(AboutCemuRoute) },
+        )
         titleManagerNavigation(navController)
         graphicPacksNavigation(navController)
         aboutCemuNavigation(navController)
