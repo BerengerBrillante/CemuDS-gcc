@@ -21,6 +21,11 @@
         android:required="true"
         android:version="0x401000" />
 
+    <queries>
+        <!-- CemuDS-gcc: Gaming Control Center's GPU drivers folder -->
+        <package android:name="com.gamingcontrolcenter" />
+    </queries>
+
     <application
         android:name=".CemuApplication"
         android:allowBackup="true"

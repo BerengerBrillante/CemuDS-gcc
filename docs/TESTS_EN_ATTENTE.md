@@ -25,8 +25,14 @@
   Si rien ne vibre : Input settings → Device → Rumble ne doit pas être à 0 sur la console émettrice.
 - [ ] **Lenteur** : image du stream ramenée à 848 × 480 (le vrai GamePad fait 854 × 480) au lieu de 1280 × 720,
   3 Mb/s. À comparer, jeu avec et sans Stream out. Shaders manquants : à revoir après ce changement.
-- [ ] **Liste des jeux** : un seul GamePad, sur la ligne de la recherche (réduite) ; titres centrés ;
-  bouton « grille » → « Show game titles ».
+- [ ] **Première ligne** : « CemuDS », recherche à largeur fixe (ne bouge plus en tapant), GamePad + « Connect »,
+  séparateur, affichage, tri, réglages. (Vérifié en capture sur la Thor.)
+- [ ] **Tri** : favoris en premier (case), alphabétique / joué en dernier / ajouté récemment (date du fichier du jeu).
+- [ ] **4 affichages** : grille, titre sur l'image, carrousel, liste à 2 colonnes avec détails. (Vérifiés en capture.)
+- [ ] **Page Réglages façon Eden** : paramètres avancés, appareils émulés (Skylander, Infinity, Dimensions en
+  interrupteurs ; Balance Board et Dolphin Bar grisés, pas dans Cemu Android), joueurs 1 à 8, manettes GCC,
+  pilotes GPU (nom du pilote actif ; bouton « From GCC » qui ouvre le sélecteur dans GamingControlCenter/DRIVERs),
+  Graphic packs, Title manager, partage du log, dossier Cemu, À propos.
 - [ ] **Latence du stream** sur Thor → Odin, Thor → Retroid.
 
 ## Validés le 21/12

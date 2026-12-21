@@ -105,7 +105,7 @@ fun GamesListScreen(
     val gameSearchQuery by gamesListViewModel.filterText.collectAsStateWithLifecycle()
     val games by gamesListViewModel.games.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var showTitles by remember { mutableStateOf(GameListDisplay.showTitles(context)) }
+    var display by remember { mutableStateOf(GameListDisplay.load(context)) }
 
     val state = rememberPullToRefreshState()
 
@@ -124,47 +124,16 @@ fun GamesListScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             FilledSearchToolbar(
+                appName = "CemuDS",
                 actions = {
-                    // Same line as the search: receive the GamePad of another console.
-                    IconButton(
-                        modifier = Modifier.size(width = 64.dp, height = 48.dp),
-                        onClick = { context.startActivity(GamePadReceiverActivity.intent(context, 0)) },
-                    ) {
-                        GamePadIcon()
-                    }
-                    DisplayOptionsButton(showTitles = showTitles, onShowTitlesChanged = {
-                        showTitles = it
-                        GameListDisplay.setShowTitles(context, it)
-                    })
-                    GameListToolBarActionsMenu(
+                    GameListActions(
+                        display = display,
+                        onDisplayChanged = {
+                            display = it
+                            it.save(context)
+                        },
+                        onConnect = { context.startActivity(GamePadReceiverActivity.intent(context, 0)) },
                         goToSettings = goToSettings,
-                        goToTitleManager = goToTitleManager,
-                        goToGraphicPacks = goToGraphicPacks,
-                        goToAboutCemu = goToAboutCemu,
-                        openCemuFolder = {
-                            if (!tryOpenCemuFolder(context)) {
-                                snackbarHostState.showMessage(
-                                    coroutineScope,
-                                    tr("Failed to open Cemu folder")
-                                )
-                            }
-                        },
-                        shareLogFile = {
-                            if (!logFileExists()) {
-                                snackbarHostState.showMessage(
-                                    coroutineScope,
-                                    tr("Log file doesn't exist")
-                                )
-                                return@GameListToolBarActionsMenu
-                            }
-
-                            if (!tryShareLogFile(context)) {
-                                snackbarHostState.showMessage(
-                                    coroutineScope,
-                                    tr("Failed to open log file")
-                                )
-                            }
-                        },
                     )
                 },
                 hint = tr("Search games"),
@@ -191,8 +160,8 @@ fun GamesListScreen(
                 ),
         ) {
             GameList(
-                games = games,
-                showTitles = showTitles,
+                games = remember(games, display) { sortGames(games, display) },
+                display = display,
                 setFavorite = gamesListViewModel::setGameTitleFavorite,
                 deleteShaderCaches = {
                     gamesListViewModel.removeShadersForGame(it)
@@ -225,7 +194,7 @@ fun GamesListScreen(
 @Composable
 private fun GameList(
     games: List<Game>,
-    showTitles: Boolean,
+    display: GameListDisplay,
     startGame: (Game) -> Unit,
     goToGameDetails: (Game) -> Unit,
     goToGameEditProfile: (Game) -> Unit,
@@ -233,107 +202,38 @@ private fun GameList(
     createShortcut: (Game) -> Unit,
     deleteShaderCaches: (Game) -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Like Dolphin: a grid of cards, the art on top and the title under it.
-        LazyVerticalGrid(
-            modifier = Modifier
-                .padding(horizontal = 8.dp)
-                .fillMaxSize(),
-            columns = GridCells.Adaptive(132.dp),
+    GameListLayout(games, display) { game, modifier, content ->
+        var contextMenuExpanded by rememberSaveable { mutableStateOf(false) }
+        var showDeleteShaderConfirmationDialog by remember { mutableStateOf(false) }
+        Box(
+            modifier = modifier
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                .combinedClickable(
+                    onClick = { startGame(game) },
+                    onLongClick = { contextMenuExpanded = true },
+                ),
         ) {
-            items(items = games, key = { it.path }) { game ->
-                var showDeleteShaderConfirmationDialog by remember { mutableStateOf(false) }
-                GameCard(
-                    modifier = Modifier.animateItem(),
-                    game = game,
-                    showTitle = showTitles,
-                    onStartGame = startGame,
-                    onIsFavoriteChanged = { isFavorite ->
-                        setFavorite(game, isFavorite)
-                    },
-                    onEditGameProfile = {
-                        goToGameEditProfile(game)
-                    },
-                    onRemoveShaderCaches = { showDeleteShaderConfirmationDialog = true },
-                    onAboutTitle = {
-                        goToGameDetails(game)
-                    },
-                    onCreateShortcut = {
-                        createShortcut(game)
-                    },
-                )
-
-                if (showDeleteShaderConfirmationDialog) {
-                    ShaderCachesConfirmationDialog(
-                        gameName = game.name ?: "",
-                        onDismissRequest = { showDeleteShaderConfirmationDialog = false },
-                        onConfirm = {
-                            deleteShaderCaches(game)
-                            showDeleteShaderConfirmationDialog = false
-                        },
-                    )
-                }
-            }
+            content()
+            GameContextMenu(
+                expanded = contextMenuExpanded,
+                onDismissRequest = { contextMenuExpanded = false },
+                game = game,
+                onIsFavoriteChanged = { setFavorite(game, it) },
+                onEditGameProfile = { goToGameEditProfile(game) },
+                onRemoveShaderCaches = { showDeleteShaderConfirmationDialog = true },
+                onAboutTitle = { goToGameDetails(game) },
+                onCreateShortcut = { createShortcut(game) },
+            )
         }
-    }
-}
-
-/** Display options of the game list (later: carousel, number of columns). */
-private object GameListDisplay {
-    private fun prefs(context: Context) =
-        context.getSharedPreferences("gcc_game_list", Context.MODE_PRIVATE)
-
-    fun showTitles(context: Context) = prefs(context).getBoolean("show_titles", true)
-    fun setShowTitles(context: Context, value: Boolean) =
-        prefs(context).edit().putBoolean("show_titles", value).apply()
-}
-
-@Composable
-private fun DisplayOptionsButton(showTitles: Boolean, onShowTitlesChanged: (Boolean) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(painterResource(R.drawable.ic_grid_view), contentDescription = tr("Display"))
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(tr("Show game titles")) },
-                trailingIcon = {
-                    androidx.compose.material3.Checkbox(checked = showTitles, onCheckedChange = null)
+        if (showDeleteShaderConfirmationDialog) {
+            ShaderCachesConfirmationDialog(
+                gameName = game.name ?: "",
+                onDismissRequest = { showDeleteShaderConfirmationDialog = false },
+                onConfirm = {
+                    deleteShaderCaches(game)
+                    showDeleteShaderConfirmationDialog = false
                 },
-                onClick = { onShowTitlesChanged(!showTitles) },
             )
-        }
-    }
-}
-
-/** A Wii U GamePad seen from the front. */
-@Composable
-private fun GamePadIcon() {
-    val body = MaterialTheme.colorScheme.onSurface
-    val screen = MaterialTheme.colorScheme.primary
-    val label = tr("Play with the GamePad of another console")
-    Box(
-        modifier = Modifier
-            .size(width = 60.dp, height = 36.dp)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            drawRoundRect(color = body, cornerRadius = CornerRadius(h * 0.35f), style = Stroke(width = 2.dp.toPx()))
-            drawRoundRect(
-                color = screen,
-                topLeft = Offset(w * 0.27f, h * 0.18f),
-                size = Size(w * 0.46f, h * 0.64f),
-                cornerRadius = CornerRadius(2.dp.toPx()),
-            )
-            // Sticks and buttons, left and right of the screen.
-            drawCircle(color = body, radius = h * 0.09f, center = Offset(w * 0.14f, h * 0.35f))
-            drawCircle(color = body, radius = h * 0.09f, center = Offset(w * 0.86f, h * 0.35f))
-            drawCircle(color = body, radius = h * 0.06f, center = Offset(w * 0.14f, h * 0.68f))
-            drawCircle(color = body, radius = h * 0.06f, center = Offset(w * 0.86f, h * 0.68f))
         }
     }
 }
@@ -351,75 +251,6 @@ private fun ShaderCachesConfirmationDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = { TextButton(onClick = onConfirm) { Text(tr("Yes")) } },
     )
-}
-
-@Composable
-private fun GameCard(
-    onStartGame: (Game) -> Unit,
-    onIsFavoriteChanged: (Boolean) -> Unit,
-    onEditGameProfile: () -> Unit,
-    onRemoveShaderCaches: () -> Unit,
-    onAboutTitle: () -> Unit,
-    onCreateShortcut: () -> Unit,
-    game: Game,
-    showTitle: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    var contextMenuExpanded by rememberSaveable { mutableStateOf(false) }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .combinedClickable(
-                onClick = { onStartGame(game) },
-                onLongClick = {
-                    contextMenuExpanded = true
-                },
-            )
-            .padding(horizontal = 4.dp, vertical = 8.dp),
-    ) {
-        Box {
-            GameIcon(
-                game = game,
-                modifier = Modifier.size(115.dp),
-            )
-            if (game.isFavorite) {
-                Icon(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(4.dp)
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                    painter = painterResource(R.drawable.ic_favorite),
-                    tint = MaterialTheme.colorScheme.primary,
-                    contentDescription = null
-                )
-            }
-        }
-        if (showTitle) {
-            Text(
-                modifier = Modifier
-                    .width(115.dp)
-                    .padding(top = 8.dp),
-                text = game.name ?: "",
-                style = MaterialTheme.typography.titleSmall,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                maxLines = 2,
-                minLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        GameContextMenu(
-            expanded = contextMenuExpanded,
-            onDismissRequest = { contextMenuExpanded = false },
-            game = game,
-            onIsFavoriteChanged = onIsFavoriteChanged,
-            onEditGameProfile = onEditGameProfile,
-            onRemoveShaderCaches = onRemoveShaderCaches,
-            onAboutTitle = onAboutTitle,
-            onCreateShortcut = onCreateShortcut,
-        )
-    }
 }
 
 @Composable
@@ -481,75 +312,13 @@ private fun GameContextMenu(
     }
 }
 
-@Composable
-private fun GameListToolBarActionsMenu(
-    openCemuFolder: () -> Unit,
-    shareLogFile: () -> Unit,
-    goToSettings: () -> Unit,
-    goToTitleManager: () -> Unit,
-    goToGraphicPacks: () -> Unit,
-    goToAboutCemu: () -> Unit,
-) {
-    var expandMenu by remember { mutableStateOf(false) }
-
-    @Composable
-    fun DropdownMenuItem(onClick: () -> Unit, text: String) {
-        MaterialDropdownMenuItem(
-            onClick = {
-                onClick()
-                expandMenu = false
-            },
-            text = { Text(text) },
-        )
-    }
-    IconButton(
-        modifier = Modifier.padding(end = 8.dp),
-        onClick = { expandMenu = true },
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_more_vert),
-            contentDescription = null
-        )
-    }
-
-    DropdownMenu(
-        expanded = expandMenu,
-        onDismissRequest = { expandMenu = false }
-    ) {
-        DropdownMenuItem(
-            onClick = goToSettings,
-            text = tr("Settings")
-        )
-        DropdownMenuItem(
-            onClick = goToGraphicPacks,
-            text = tr("Graphic packs")
-        )
-        DropdownMenuItem(
-            onClick = goToTitleManager,
-            text = tr("Title manager")
-        )
-        DropdownMenuItem(
-            onClick = openCemuFolder,
-            text = tr("Open Cemu folder")
-        )
-        DropdownMenuItem(
-            onClick = shareLogFile,
-            text = tr("Share log file"),
-        )
-        DropdownMenuItem(
-            onClick = goToAboutCemu,
-            text = tr("About Cemu"),
-        )
-    }
-}
-
 private const val LOG_FILE_NAME = "log.txt"
 
-private fun logFileExists(): Boolean {
+fun logFileExists(): Boolean {
     return File(NativeActiveSettings.getUserDataPath()).resolve(LOG_FILE_NAME).isFile
 }
 
-private fun tryShareLogFile(context: Context): Boolean {
+fun tryShareLogFile(context: Context): Boolean {
     try {
         val fileUri = DocumentsContract.buildDocumentUri(
             DocumentsProvider.AUTHORITY,
@@ -571,7 +340,7 @@ private fun tryShareLogFile(context: Context): Boolean {
     }
 }
 
-private fun tryOpenCemuFolder(context: Context): Boolean {
+fun tryOpenCemuFolder(context: Context): Boolean {
     try {
         val intent = Intent(Intent.ACTION_VIEW)
             .addCategory(Intent.CATEGORY_DEFAULT)

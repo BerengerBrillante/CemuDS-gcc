@@ -56,9 +56,8 @@ fun CustomDriversScreen(
     val isDriverInstallInProgress by customDriversViewModel.isDriverInstallInProgress.collectAsState()
     val context = LocalContext.current
 
-    val customDriversInstallLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri == null) return@rememberLauncherForActivityResult
+    val onDriverPicked: (android.net.Uri?) -> Unit = onPicked@{ uri ->
+            if (uri == null) return@onPicked
 
             customDriversViewModel.installDriver(context, uri) { installStatus ->
                 val message = when (installStatus) {
@@ -73,12 +72,25 @@ fun CustomDriversScreen(
                 }
             }
         }
+    val customDriversInstallLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), onDriverPicked)
+    // CemuDS-gcc: the picker opened straight in Gaming Control Center's DRIVERs folder.
+    val gccDriversLauncher =
+        rememberLauncherForActivityResult(info.cemu.cemu.common.customdrivers.GccDrivers.OpenDriverInGcc(), onDriverPicked)
+    val hasGccDrivers = androidx.compose.runtime.remember {
+        info.cemu.cemu.common.customdrivers.GccDrivers.isAvailable(context)
+    }
 
     ScreenContentLazy(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         appBarText = tr("Custom drivers"),
         navigateBack = navigateBack,
         actions = {
+            if (hasGccDrivers) {
+                androidx.compose.material3.TextButton(onClick = { gccDriversLauncher.launch(arrayOf("application/zip")) }) {
+                    androidx.compose.material3.Text(tr("From GCC"))
+                }
+            }
             IconButton(onClick = { customDriversInstallLauncher.launch(arrayOf("application/zip")) }) {
                 Icon(
                     painter = painterResource(R.drawable.ic_add),
