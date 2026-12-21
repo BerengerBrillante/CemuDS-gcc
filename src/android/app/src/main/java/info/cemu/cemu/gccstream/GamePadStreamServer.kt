@@ -1,0 +1,397 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package info.cemu.cemu.gccstream
+
+import android.os.Build
+import android.util.Log
+import java.io.DataInputStream
+import java.io.EOFException
+import java.io.OutputStream
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.SocketException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.security.MessageDigest
+import java.security.SecureRandom
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
+
+/**
+ * Sends the GamePad screen to one device running Gaming Control Center, and takes its touches
+ * back. Protocol: docs/GCC_GAMEPAD_STREAM.md (TCP 27016 for the session, UDP 27016 to be found).
+ *
+ * Nothing is sent before pairing (SPAKE2, same code math as Gaming Control Center's phone
+ * controller), unless the mode without code was chosen on purpose.
+ */
+class GamePadStreamServer(
+    private val listener: Listener,
+) {
+    interface Listener {
+        /** A device is paired: start encoding, return the encoder (or null if it failed). */
+        fun onDeviceReady(): GamePadEncoder?
+
+        /** The device left: stop encoding. */
+        fun onDeviceGone()
+
+        /** Touch on the stream image, x and y from 0 to 1. action: 0 down, 1 move, 2 up. */
+        fun onTouch(action: Int, x: Float, y: Float)
+    }
+
+    @Volatile
+    private var running = false
+    private var server: ServerSocket? = null
+    private var discovery: DatagramSocket? = null
+    private val random = SecureRandom()
+
+    private val lock = Any()
+    private var session: Session? = null
+
+    /** Failed proofs per address: (count, time of the first one). */
+    private val failures = HashMap<InetAddress, Pair<Int, Long>>()
+
+    fun start() {
+        if (running) return
+        running = true
+        Thread(::acceptLoop, "GamePadStream-accept").start()
+        Thread(::discoveryLoop, "GamePadStream-discovery").start()
+    }
+
+    fun stop() {
+        running = false
+        try { server?.close() } catch (_: Exception) {}
+        try { discovery?.close() } catch (_: Exception) {}
+        synchronized(lock) { session?.close(); session = null }
+    }
+
+    // ---- Discovery: "GCCV?" -> "GCCV!" mode, name ----
+
+    private fun discoveryLoop() {
+        try {
+            val socket = DatagramSocket(null).apply {
+                reuseAddress = true
+                broadcast = true
+                bind(InetSocketAddress(PORT))
+            }
+            discovery = socket
+            val buf = ByteArray(64)
+            while (running) {
+                val packet = DatagramPacket(buf, buf.size)
+                socket.receive(packet)
+                if (packet.length < 5 || String(buf, 0, 5, Charsets.US_ASCII) != "GCCV?") continue
+                // Like Gaming Control Center's PONG: the model only in the mode without code.
+                val name = if (GamePadStreamSettings.isWithoutCode()) Build.MODEL else "Cemu"
+                val reply = "GCCV!".toByteArray(Charsets.US_ASCII) +
+                    byteArrayOf(VERSION.toByte(), if (GamePadStreamSettings.isWithoutCode()) 0 else 1) +
+                    name.take(40).toByteArray(Charsets.UTF_8)
+                socket.send(DatagramPacket(reply, reply.size, packet.socketAddress))
+            }
+        } catch (e: Exception) {
+            if (running) Log.w(TAG, "discovery stopped: ${e.message}")
+        }
+    }
+
+    // ---- Session ----
+
+    private fun acceptLoop() {
+        try {
+            val socket = ServerSocket().apply {
+                reuseAddress = true
+                bind(InetSocketAddress(PORT))
+            }
+            server = socket
+            while (running) {
+                val client = socket.accept()
+                Thread({ handshake(client) }, "GamePadStream-client").start()
+            }
+        } catch (e: Exception) {
+            if (running) Log.w(TAG, "server stopped: ${e.message}")
+        }
+    }
+
+    private fun isBlocked(address: InetAddress): Boolean {
+        synchronized(failures) {
+            val (count, since) = failures[address] ?: return false
+            if (System.currentTimeMillis() - since > BLOCK_MS) {
+                failures.remove(address)
+                return false
+            }
+            return count >= MAX_FAILURES
+        }
+    }
+
+    private fun countFailure(address: InetAddress) {
+        synchronized(failures) {
+            if (failures.size >= 16 && address !in failures) return
+            val (count, since) = failures[address] ?: (0 to System.currentTimeMillis())
+            failures[address] = (count + 1) to since
+        }
+    }
+
+    private fun handshake(socket: Socket) {
+        val address = socket.inetAddress
+        try {
+            socket.tcpNoDelay = true
+            socket.soTimeout = HANDSHAKE_TIMEOUT_MS
+            if (isBlocked(address)) {
+                socket.close()
+                return
+            }
+            val input = DataInputStream(socket.getInputStream())
+            val output = socket.getOutputStream()
+
+            val hello = readMessage(input)
+            if (hello.size < 8 || hello[0].toInt() != T_HELLO ||
+                String(hello, 1, 4, Charsets.US_ASCII) != "GCCV" || hello[5].toInt() != VERSION
+            ) {
+                socket.close()
+                return
+            }
+
+            val keys: Keys
+            val proof: ByteArray
+            if (GamePadStreamSettings.isWithoutCode()) {
+                keys = Keys(null, null)
+                proof = ByteArray(16)
+            } else {
+                val code = GamePadStreamSettings.code()
+                val alea = ByteArray(64).also { random.nextBytes(it) }
+                val (y, pB) = PhonePake.messageB(code, alea)
+                writeMessage(output, byteArrayOf(T_PAKE_B.toByte()) + pB)
+                val a = readMessage(input)
+                if (a.size != 1 + 32 + 16 || a[0].toInt() != T_PAKE_A) {
+                    socket.close()
+                    return
+                }
+                val pA = a.copyOfRange(1, 33)
+                val cA = a.copyOfRange(33, 49)
+                val k = PhonePake.secretB(y, code, pA)
+                val cles = k?.let { PhonePake.cles(PURPOSE_STREAM, pA, pB, it) }
+                if (cles == null || !MessageDigest.isEqual(cles.cA, cA)) {
+                    countFailure(address)
+                    Log.i(TAG, "wrong pairing proof from $address")
+                    socket.close()
+                    return
+                }
+                keys = Keys(hmac(cles.kmac, "video"), hmac(cles.kmac, "touch"))
+                proof = cles.cB
+            }
+
+            socket.soTimeout = SILENCE_TIMEOUT_MS
+            val newSession = Session(socket, output, keys)
+            synchronized(lock) {
+                // One device at a time: the last one paired takes the screen (a device that lost
+                // its Wi-Fi for a moment comes back without waiting).
+                session?.close()
+                session = newSession
+            }
+            val encoder = listener.onDeviceReady()
+            if (encoder == null) {
+                newSession.close()
+                return
+            }
+            newSession.encoder = encoder
+            val welcome = ByteBuffer.allocate(1 + 1 + 16 + 4).order(ByteOrder.LITTLE_ENDIAN)
+                .put(T_WELCOME.toByte())
+                .put(if (keys.video == null) 0 else 1)
+                .put(proof)
+                .putShort(encoder.width.toShort())
+                .putShort(encoder.height.toShort())
+                .array()
+            newSession.send(welcome, important = true)
+            newSession.startWriter()
+            encoder.requestKeyFrame()
+            Log.i(TAG, "streaming the GamePad screen to $address")
+            newSession.readLoop(input)
+        } catch (e: Exception) {
+            if (e !is SocketException && e !is EOFException) Log.w(TAG, "session ended: ${e.message}")
+        } finally {
+            try { socket.close() } catch (_: Exception) {}
+            var wasCurrent = false
+            synchronized(lock) {
+                if (session?.socket === socket) {
+                    session = null
+                    wasCurrent = true
+                }
+            }
+            if (wasCurrent) listener.onDeviceGone()
+        }
+    }
+
+    /** Called by the encoder thread for each encoded frame. */
+    fun sendFrame(data: ByteArray, isConfig: Boolean, isKey: Boolean, ptsUs: Long) {
+        val current = synchronized(lock) { session } ?: return
+        current.sendVideo(data, isConfig, isKey, ptsUs)
+    }
+
+    private class Keys(val video: ByteArray?, val touch: ByteArray?)
+
+    private inner class Session(val socket: Socket, val output: OutputStream, val keys: Keys) {
+        @Volatile
+        var encoder: GamePadEncoder? = null
+        private var sendCounter = 0L
+        private var lastTouchCounter = 0L
+        private var config: ByteArray? = null
+        private val queue = ArrayBlockingQueue<ByteArray>(QUEUE_FRAMES)
+        @Volatile
+        private var closed = false
+        private var waitingKeyFrame = false
+
+        fun startWriter() {
+            Thread({
+                try {
+                    while (!closed) {
+                        val message = queue.poll(200, TimeUnit.MILLISECONDS) ?: continue
+                        writeMessage(output, message)
+                    }
+                } catch (_: Exception) {
+                    close()
+                }
+            }, "GamePadStream-writer").start()
+        }
+
+        fun sendVideo(data: ByteArray, isConfig: Boolean, isKey: Boolean, ptsUs: Long) {
+            if (isConfig) config = data
+            // After a dropped frame, only a key frame can be decoded again.
+            if (waitingKeyFrame && !isKey && !isConfig) return
+            if (isKey) {
+                waitingKeyFrame = false
+                // The decoder needs the configuration before a key frame.
+                config?.let { if (!isConfig) send(videoMessage(it, FLAG_CONFIG, ptsUs), important = true) }
+            }
+            val flags = (if (isConfig) FLAG_CONFIG else 0) or (if (isKey) FLAG_KEY else 0)
+            if (!send(videoMessage(data, flags, ptsUs), important = isConfig)) {
+                // Too slow a Wi-Fi: drop until the next key frame instead of falling behind.
+                waitingKeyFrame = true
+                queue.clear()
+                encoder?.requestKeyFrame()
+            }
+        }
+
+        private fun videoMessage(data: ByteArray, flags: Int, ptsUs: Long): ByteArray {
+            val body = ByteBuffer.allocate(1 + 4 + 1 + 8 + data.size).order(ByteOrder.LITTLE_ENDIAN)
+                .put(T_VIDEO.toByte())
+                .putInt((++sendCounter).toInt())
+                .put(flags.toByte())
+                .putLong(ptsUs)
+                .put(data)
+                .array()
+            return body + mac(keys.video, body)
+        }
+
+        fun send(message: ByteArray, important: Boolean): Boolean {
+            if (closed) return false
+            if (queue.offer(message)) return true
+            if (!important) return false
+            queue.clear()
+            return queue.offer(message)
+        }
+
+        fun readLoop(input: DataInputStream) {
+            while (!closed) {
+                val m = readMessage(input)
+                if (m.isEmpty()) continue
+                when (m[0].toInt()) {
+                    T_TOUCH -> {
+                        if (m.size != 1 + 4 + 1 + 2 + 2 + 8 || !checkMac(m)) continue
+                        val b = ByteBuffer.wrap(m).order(ByteOrder.LITTLE_ENDIAN)
+                        val counter = b.getInt(1).toLong() and 0xFFFFFFFFL
+                        if (counter <= lastTouchCounter) continue
+                        lastTouchCounter = counter
+                        val action = m[5].toInt()
+                        val x = (b.getShort(6).toInt() and 0xFFFF) / 65535f
+                        val y = (b.getShort(8).toInt() and 0xFFFF) / 65535f
+                        if (action in 0..2) listener.onTouch(action, x, y)
+                    }
+
+                    T_KEYFRAME -> {
+                        if (m.size != 1 + 4 + 8 || !checkMac(m)) continue
+                        val counter = ByteBuffer.wrap(m).order(ByteOrder.LITTLE_ENDIAN).getInt(1).toLong() and 0xFFFFFFFFL
+                        if (counter <= lastTouchCounter) continue
+                        lastTouchCounter = counter
+                        encoder?.requestKeyFrame()
+                    }
+
+                    T_PING -> Unit // keeps the session alive
+                    T_BYE -> return
+                }
+            }
+        }
+
+        private fun checkMac(m: ByteArray): Boolean {
+            val key = keys.touch ?: return true
+            val n = m.size - 8
+            return MessageDigest.isEqual(hmac(key, m.copyOf(n)).copyOf(8), m.copyOfRange(n, m.size))
+        }
+
+        fun close() {
+            if (closed) return
+            closed = true
+            try { socket.close() } catch (_: Exception) {}
+        }
+    }
+
+    private fun mac(key: ByteArray?, body: ByteArray): ByteArray =
+        if (key == null) ByteArray(8) else hmac(key, body).copyOf(8)
+
+    companion object {
+        private const val TAG = "GamePadStream"
+        const val PORT = 27016
+        const val VERSION = 1
+
+        const val T_HELLO = 1
+        const val T_PAKE_B = 2
+        const val T_PAKE_A = 3
+        const val T_WELCOME = 4
+        const val T_VIDEO = 5
+        const val T_TOUCH = 6
+        const val T_KEYFRAME = 7
+        const val T_PING = 8
+        const val T_BYE = 9
+
+        const val FLAG_CONFIG = 1
+        const val FLAG_KEY = 2
+
+        /** SPAKE2 purpose byte: 0 and 1 are Gaming Control Center's join and forget. */
+        const val PURPOSE_STREAM = 2
+
+        private const val MAX_FAILURES = 5
+        private const val BLOCK_MS = 60_000L
+        private const val HANDSHAKE_TIMEOUT_MS = 5_000
+        private const val SILENCE_TIMEOUT_MS = 3_000
+        private const val QUEUE_FRAMES = 6
+        private const val MAX_INCOMING = 1024
+
+        private fun hmac(key: ByteArray, text: String): ByteArray =
+            hmac(key, text.toByteArray(Charsets.US_ASCII))
+
+        private fun hmac(key: ByteArray, data: ByteArray): ByteArray =
+            Mac.getInstance("HmacSHA256").run {
+                init(SecretKeySpec(key, "HmacSHA256"))
+                doFinal(data)
+            }
+
+        /** Message: length (4, little-endian) then the body. */
+        private fun readMessage(input: DataInputStream): ByteArray {
+            val header = ByteArray(4)
+            input.readFully(header)
+            val length = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN).int
+            if (length < 0 || length > MAX_INCOMING) throw SocketException("message too long")
+            return ByteArray(length).also { input.readFully(it) }
+        }
+
+        private fun writeMessage(output: OutputStream, body: ByteArray) {
+            val header = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(body.size).array()
+            synchronized(output) {
+                output.write(header + body)
+                output.flush()
+            }
+        }
+    }
+}

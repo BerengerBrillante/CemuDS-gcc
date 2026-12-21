@@ -1,6 +1,12 @@
 package info.cemu.cemu.emulation
 
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.view.Surface
 import android.view.SurfaceHolder
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import androidx.datastore.core.DataStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -19,8 +25,12 @@ import info.cemu.cemu.common.settings.AppSettingsStore
 import info.cemu.cemu.common.settings.InputOverlayRect
 import info.cemu.cemu.common.settings.InputOverlaySettings
 import info.cemu.cemu.common.settings.OverlayInputConfig
+import info.cemu.cemu.gccstream.GamePadEncoder
+import info.cemu.cemu.gccstream.GamePadStreamServer
+import info.cemu.cemu.gccstream.GamePadStreamSettings
 import info.cemu.cemu.nativeinterface.NativeEmulation
 import info.cemu.cemu.nativeinterface.NativeEmulation.PrepareTitleResult
+import info.cemu.cemu.nativeinterface.NativeInput
 import info.cemu.cemu.nativeinterface.NativeException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -147,6 +157,8 @@ class EmulationViewModel(
             width: Int,
             height: Int,
         ) {
+            // The GamePad window is the stream's while a device watches it.
+            if (!isMainCanvas && padEncoder != null) return
             try {
                 NativeEmulation.setSurfaceSize(width, height, isMainCanvas)
 
@@ -169,12 +181,19 @@ class EmulationViewModel(
                 }
 
                 destroyedSurfaces.set(isMainCanvas, false)
+
+                // Back from the background: the stream gets its GamePad window again.
+                val encoder = padEncoder
+                if (isMainCanvas && encoder != null && !setSurfaces.get(isMain = false)) {
+                    attachPadSurface(encoder.inputSurface, encoder.width, encoder.height)
+                }
             } catch (exception: NativeException) {
                 _emulationError.value = NativeError.SurfaceCreationError(exception.message!!)
             }
         }
 
         override fun surfaceDestroyed(surfaceHolder: SurfaceHolder) {
+            if (!isMainCanvas && padEncoder != null) return
             if (setSurfaces.get(isMain = false)) {
                 NativeEmulation.clearPadSurface()
                 setSurfaces.set(isMain = false, false)
@@ -188,6 +207,117 @@ class EmulationViewModel(
                 destroyedSurfaces.set(isMain = true, true)
             }
         }
+    }
+
+    // ---- "Show the second screen on it" (Gaming Control Center) ----
+
+    private val _isPadStreaming = MutableStateFlow(false)
+
+    /** While the GamePad screen goes to another device, it is not shown here. */
+    val isPadStreaming = _isPadStreaming.asStateFlow()
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var padEncoder: GamePadEncoder? = null
+    private var padStreamServer: GamePadStreamServer? = null
+
+    /** Runs [block] on the main thread (where the surface callbacks run) and waits for it. */
+    private fun <T> onMain(block: () -> T): T? {
+        if (Looper.myLooper() == Looper.getMainLooper()) return block()
+        var result: T? = null
+        val done = CountDownLatch(1)
+        mainHandler.post {
+            try {
+                result = block()
+            } finally {
+                done.countDown()
+            }
+        }
+        done.await(5, TimeUnit.SECONDS)
+        return result
+    }
+
+    /** Gives Cemu [surface] as its GamePad window, as the on-screen pad view does. */
+    private fun attachPadSurface(surface: Surface, width: Int, height: Int) {
+        if (setSurfaces.get(isMain = false)) {
+            NativeEmulation.clearPadSurface()
+            setSurfaces.set(isMain = false, false)
+        }
+        NativeEmulation.setSurfaceSize(width, height, false)
+        NativeEmulation.setSurface(surface, false)
+        setSurfaces.set(isMain = false, true)
+        if (setSurfaces.get(isMain = true) && !destroyedSurfaces.get(isMain = true)) {
+            NativeEmulation.initializeSurface(isMainCanvas = false)
+        }
+        destroyedSurfaces.set(isMain = false, false)
+    }
+
+    private fun detachPadSurface() {
+        if (setSurfaces.get(isMain = false)) {
+            NativeEmulation.clearPadSurface()
+            setSurfaces.set(isMain = false, false)
+            destroyedSurfaces.set(isMain = false, true)
+        }
+    }
+
+    private fun startPadStream() {
+        if (padStreamServer != null || !GamePadStreamSettings.anyEnabled()) return
+        val listener = object : GamePadStreamServer.Listener {
+            override fun onDeviceReady(): GamePadEncoder? = onMain {
+                stopPadEncoder()
+                val server = padStreamServer ?: return@onMain null
+                try {
+                    val encoder = GamePadEncoder(
+                        GamePadStreamSettings.WIDTH,
+                        GamePadStreamSettings.HEIGHT,
+                        GamePadStreamSettings.BIT_RATE,
+                        GamePadStreamSettings.FRAME_RATE,
+                        server::sendFrame,
+                    )
+                    padEncoder = encoder
+                    // The on-screen pad view goes away (and gives back the pad window).
+                    _isPadStreaming.value = true
+                    attachPadSurface(encoder.inputSurface, encoder.width, encoder.height)
+                    encoder
+                } catch (e: Exception) {
+                    Log.w("GamePadStream", "encoder failed: ${e.message}")
+                    stopPadEncoder()
+                    null
+                }
+            }
+
+            override fun onDeviceGone() {
+                onMain { stopPadEncoder() }
+            }
+
+            override fun onTouch(action: Int, x: Float, y: Float) {
+                val encoder = padEncoder ?: return
+                val px = (x * encoder.width).toInt()
+                val py = (y * encoder.height).toInt()
+                when (action) {
+                    0 -> NativeInput.onTouchDown(px, py, false)
+                    1 -> NativeInput.onTouchMove(px, py, false)
+                    else -> NativeInput.onTouchUp(px, py, false)
+                }
+            }
+        }
+        padStreamServer = GamePadStreamServer(listener).also { it.start() }
+    }
+
+    private fun stopPadEncoder() {
+        val encoder = padEncoder
+        padEncoder = null
+        if (encoder != null) {
+            detachPadSurface()
+            encoder.release()
+        }
+        _isPadStreaming.value = false
+    }
+
+    override fun onCleared() {
+        padStreamServer?.stop()
+        padStreamServer = null
+        stopPadEncoder()
+        super.onCleared()
     }
 
     val mainHolderCallback: SurfaceHolder.Callback = CanvasSurfaceHolderCallback(true)
@@ -237,6 +367,7 @@ class EmulationViewModel(
                 .onError { _emulationError.value = it }
 
             _isEmulationInitialized.value = true
+            startPadStream()
         }
     }
 
