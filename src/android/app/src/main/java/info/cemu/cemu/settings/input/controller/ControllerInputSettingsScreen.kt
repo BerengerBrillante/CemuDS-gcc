@@ -63,6 +63,7 @@ import info.cemu.cemu.common.ui.components.SingleSelection
 import info.cemu.cemu.common.ui.components.Slider
 import info.cemu.cemu.common.ui.components.Toggle
 import info.cemu.cemu.gccstream.GamePadStreamSettings
+import info.cemu.cemu.gccstream.PlayWithoutWifiSection
 import info.cemu.cemu.common.ui.extensions.showMessage
 import info.cemu.cemu.common.ui.localization.controllerTypeToString
 import info.cemu.cemu.common.ui.localization.tr
@@ -524,6 +525,7 @@ private fun GamePadStreamOptions(controllerIndex: Int) {
             GamePadStreamSettings.setWithoutCode(it)
         },
     )
+    PlayWithoutWifiSection()
     if (isWithoutCode) return
 
     Row(

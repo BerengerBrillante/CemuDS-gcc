@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package info.cemu.cemu.gccstream
+
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
+import info.cemu.cemu.common.ui.localization.tr
+import info.cemu.cemu.gccstream.WifiDirect.qrText
+
+/** Runs [action] once the Wi-Fi Direct permission is granted (asking for it if needed). */
+@Composable
+private fun rememberWithWifiDirectPermission(onRefused: () -> Unit, action: () -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) action() else onRefused()
+    }
+    return {
+        if (ContextCompat.checkSelfPermission(context, WifiDirect.permission) == PackageManager.PERMISSION_GRANTED) {
+            action()
+        } else {
+            launcher.launch(WifiDirect.permission)
+        }
+    }
+}
+
+/**
+ * On the console that runs the game: make a network for playing where there is no Wi-Fi. Shows
+ * how to join it without a camera (by name from CemuDS-gcc, or the network name and password),
+ * the QR code for phones, and this console's addresses to type by hand.
+ */
+@Composable
+fun PlayWithoutWifiSection() {
+    val context = LocalContext.current
+    val network by WifiDirect.network.collectAsState()
+    val error by WifiDirect.error.collectAsState()
+    var refused by remember { mutableStateOf(false) }
+    val create = rememberWithWifiDirectPermission(onRefused = { refused = true }) {
+        refused = false
+        WifiDirect.createNetwork(context)
+    }
+
+    Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(tr("No Wi-Fi around?"), style = MaterialTheme.typography.titleMedium)
+        val current = network
+        if (current == null) {
+            Text(tr("This console can make its own network. The other devices join it from their \"WiiU GamePad\" icons, by this console's name."))
+            Button(onClick = create) { Text(tr("Create a network to play")) }
+        } else {
+            Text(tr("Network: {0}", current.name), style = MaterialTheme.typography.titleLarge)
+            Text(tr("Password: {0}", current.password), style = MaterialTheme.typography.titleLarge)
+            Text(tr("CemuDS-gcc finds this console by itself. Another device can also join this network in its Wi-Fi settings, or by scanning this code."))
+            QrCode(current.qrText(), Modifier.size(180.dp))
+            Button(onClick = { WifiDirect.stopNetwork(context) }) { Text(tr("Stop the network")) }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (refused) Text(tr("Permission refused: the network cannot be made."), color = MaterialTheme.colorScheme.error)
+        val addresses = WifiDirect.localAddresses()
+        if (addresses.isNotEmpty()) {
+            Text(tr("This console's address: {0}", addresses.joinToString(", ")))
+        }
+    }
+}
+
+/** On the device that plays: the consoles nearby over Wi-Fi Direct, a tap to join one. */
+@Composable
+fun WifiDirectConsoles() {
+    val context = LocalContext.current
+    val peers by WifiDirect.peers.collectAsState()
+    var looking by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val look = rememberWithWifiDirectPermission(onRefused = { message = tr("Permission refused.") }) {
+        looking = true
+        WifiDirect.startLookingForConsoles(context)
+    }
+    DisposableEffect(Unit) {
+        onDispose { WifiDirect.stopLookingForConsoles(context) }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(tr("No Wi-Fi around?"), style = MaterialTheme.typography.titleMedium)
+        if (!looking) {
+            Button(onClick = look) { Text(tr("Look for consoles nearby (Wi-Fi Direct)")) }
+        } else {
+            if (peers.isEmpty()) Text(tr("Looking… On the console: controller settings, \"Create a network to play\"."))
+            peers.forEach { device ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            message = tr("Joining {0}…", device.deviceName)
+                            WifiDirect.join(context, device) { error -> message = error }
+                        }
+                        .padding(12.dp),
+                ) {
+                    Text(device.deviceName, style = MaterialTheme.typography.titleLarge)
+                }
+            }
+        }
+        message?.let { Text(it) }
+    }
+}
+
+@Composable
+private fun QrCode(text: String, modifier: Modifier) {
+    val bitmap = remember(text) { qrBitmap(text) }
+    Image(
+        bitmap = bitmap,
+        contentDescription = null,
+        filterQuality = FilterQuality.None,
+        modifier = modifier.background(Color.White).padding(8.dp),
+    )
+}
+
+private fun qrBitmap(text: String): ImageBitmap {
+    val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0)
+    val bitmap = Bitmap.createBitmap(matrix.width, matrix.height, Bitmap.Config.ARGB_8888)
+    for (x in 0 until matrix.width) {
+        for (y in 0 until matrix.height) {
+            bitmap.setPixel(x, y, if (matrix[x, y]) AndroidColor.BLACK else AndroidColor.WHITE)
+        }
+    }
+    return bitmap.asImageBitmap()
+}

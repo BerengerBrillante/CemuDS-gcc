@@ -20,7 +20,10 @@ kotlinx-gettext = "0.7.0"
 kotlinx-serialization-json = "1.11.0"
 ktor = "3.4.3"
 
+zxing-core = "3.5.3"
+
 [libraries]
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing-core" }
 aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidx-activity-compose" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }

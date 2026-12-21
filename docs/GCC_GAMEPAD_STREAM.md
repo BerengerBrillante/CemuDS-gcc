@@ -77,3 +77,17 @@ pas affichée sur la console.
 - Les boutons à l'écran sur l'appareil qui reçoit. Pour l'instant, il faut une manette physique ;
   sans elle, seul le tactile marche.
 - Le mouvement (gyroscope) de l'appareil qui reçoit.
+
+## Sans WiFi (Wi-Fi Direct)
+
+- **Sur la console qui émet**, dans les réglages du contrôleur, le bouton « Create a network to play »
+  crée un groupe Wi-Fi Direct (`WifiDirect.kt`). Il affiche le nom du réseau, son mot de passe, un QR code
+  et les adresses de la console.
+- **Sur l'appareil qui reçoit**, « Look for consoles nearby » liste les appareils Wi-Fi Direct
+  proches. Un appui rejoint la console, et Android peut demander une confirmation. Pas besoin de caméra
+  ni de mot de passe.
+- **La recherche** demande aussi directement à 192.168.49.1 (la console qui a fait le groupe), aux
+  passerelles des réseaux en cours (la console qui fait un point d'accès) et à une adresse tapée à la
+  main. Certains points d'accès ne laissent pas passer le message envoyé à tout le réseau.
+- **Les permissions** demandées sont `NEARBY_WIFI_DEVICES` (Android 13 et plus, sans localisation) ou
+  `ACCESS_FINE_LOCATION` (Android 12 et avant), seulement au moment d'utiliser Wi-Fi Direct.
