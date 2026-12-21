@@ -3,6 +3,7 @@ package info.cemu.cemu.emulation.input
 import android.view.KeyEvent
 import android.view.MotionEvent
 import info.cemu.cemu.common.android.inputevent.isFromPhysicalController
+import info.cemu.cemu.common.input.GccVirtualPads
 import info.cemu.cemu.nativeinterface.NativeInput
 
 object InputHandler {
@@ -14,7 +15,7 @@ object InputHandler {
         val device = event.device
 
         NativeInput.onControllerKey(
-            device.descriptor,
+            GccVirtualPads.stableDescriptor(device),
             event.keyCode,
             event.action == KeyEvent.ACTION_DOWN
         )
@@ -32,7 +33,7 @@ object InputHandler {
         for (motionRange in device.motionRanges) {
             val axisValue = event.getAxisValue(motionRange.axis, actionPointerIndex)
             val axis = motionRange.axis
-            NativeInput.onControllerAxis(device.descriptor, axis, axisValue)
+            NativeInput.onControllerAxis(GccVirtualPads.stableDescriptor(device), axis, axisValue)
         }
 
         return true

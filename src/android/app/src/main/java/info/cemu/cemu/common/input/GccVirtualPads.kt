@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package info.cemu.cemu.common.input
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.util.Log
+import android.view.InputDevice
+import info.cemu.cemu.nativeinterface.NativeInput
+import info.cemu.cemu.settings.input.controller.InputMapper
+
+/**
+ * Controllers created by Gaming Control Center are called "Virtual-P1" to "Virtual-P8": the
+ * number is the player they belong to. Android can give the same pad a new descriptor after a
+ * reconnection, and Cemu saves its mappings by descriptor, so a mapping made for "Virtual-P2"
+ * was lost every time Gaming Control Center recreated the pad. Their name is reliable.
+ *
+ * When enabled (default):
+ *  - "Virtual-Pn" is known to Cemu under a fixed id ([stableDescriptor]), so its mappings,
+ *    motion and vibration settings survive reconnections;
+ *  - player n gets "Virtual-Pn" with the default mapping, only if player n has no mapping at
+ *    all ([bindPlayers]): a mapping made by the user is never changed.
+ *  - copies of these pads published by some handheld firmwares (AYN, Retroid) are ignored.
+ */
+object GccVirtualPads {
+    private const val TAG = "GccVirtualPads"
+    private const val PREFS = "gcc_virtual_pads"
+    private const val KEY_ENABLED = "auto_assign"
+    private const val STABLE_PREFIX = "gcc-virtual-p"
+    private val NAME = Regex("^Virtual-P([1-8])$")
+
+    private var prefs: SharedPreferences? = null
+
+    fun init(context: Context) {
+        prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    }
+
+    fun isEnabled(): Boolean = prefs?.getBoolean(KEY_ENABLED, true) ?: true
+
+    fun setEnabled(enabled: Boolean) {
+        prefs?.edit()?.putBoolean(KEY_ENABLED, enabled)?.apply()
+    }
+
+    /** Player index (0-7) a controller name belongs to, or null if it is not a GCC pad. */
+    fun playerOf(name: String?): Int? =
+        NAME.matchEntire(name ?: "")?.groupValues?.get(1)?.toInt()?.minus(1)
+
+    /** The id Cemu knows this controller by: fixed for GCC pads, the descriptor otherwise. */
+    fun stableDescriptor(device: InputDevice): String {
+        if (!isEnabled()) return device.descriptor
+        val player = playerOf(device.name) ?: return device.descriptor
+        return "$STABLE_PREFIX${player + 1}"
+    }
+
+    /** Handheld makers whose firmware is known to republish virtual pads: AYN, Retroid. */
+    private val HANDHELD_VENDOR_IDS = setOf(0x2020, 0x2022)
+
+    /**
+     * A copy of a "Virtual-Pn" pad that a handheld's firmware publishes: same name, the
+     * handheld's own vendor id. It is one only if a gamepad with the same name and another
+     * vendor is there too (the firmware also gives its vendor id to the first USB device, which
+     * can be the real pad). Never the pad to use.
+     */
+    fun isFirmwareCopy(device: InputDevice): Boolean {
+        val name = device.name ?: return false
+        if (playerOf(name) == null) return false
+        val vendor = device.vendorId
+        if (vendor == 0 || !isHandheldVendor(vendor)) return false
+        return otherDevices(device).any {
+            it.vendorId != vendor && isGamepad(it) && it.name == name
+        }
+    }
+
+    private fun isHandheldVendor(vendor: Int): Boolean =
+        vendor in HANDHELD_VENDOR_IDS || otherDevices(null).any {
+            !it.isExternal && !it.isVirtual && it.vendorId == vendor &&
+                playerOf(it.name) == null && isGamepad(it)
+        }
+
+    private fun otherDevices(device: InputDevice?): List<InputDevice> =
+        InputDevice.getDeviceIds()
+            .filter { it != device?.id }
+            .mapNotNull { InputDevice.getDevice(it) }
+
+    private fun isGamepad(device: InputDevice) =
+        device.sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
+
+    /**
+     * Gives player n the pad "Virtual-Pn" with the default mapping, when player n has no
+     * mapping at all. A disabled player is first made a Wii U GamePad (players 1 and 2) or a
+     * Pro Controller (players 3 to 8). Players that already have a mapping are left alone.
+     */
+    fun bindPlayers(controllers: List<InputDevice>) {
+        if (!isEnabled()) return
+        var changed = false
+        controllers.forEach { device ->
+            val player = playerOf(device.name) ?: return@forEach
+            if (player >= NativeInput.MAX_CONTROLLERS) return@forEach
+            if (NativeInput.isControllerDisabled(player)) {
+                val type = if (player < NativeInput.MAX_VPAD_CONTROLLERS)
+                    NativeInput.EmulatedControllerType.VPAD
+                else
+                    NativeInput.EmulatedControllerType.PRO
+                NativeInput.setControllerType(player, type)
+            } else if (NativeInput.getControllerMappings(player).isNotEmpty()) {
+                return@forEach
+            }
+            InputMapper.mapAllInputs(device.id, player)
+            Log.i(TAG, "player ${player + 1} -> ${device.name}")
+            changed = true
+        }
+        if (changed) NativeInput.saveInputs()
+    }
+}

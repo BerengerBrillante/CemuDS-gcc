@@ -6,6 +6,7 @@ import android.os.VibrationEffect
 import android.view.InputDevice
 import info.cemu.cemu.common.android.inputdevice.listGameControllers
 import info.cemu.cemu.common.android.inputdevice.tryUseVibrator
+import info.cemu.cemu.common.input.GccVirtualPads
 import info.cemu.cemu.common.input.InputDeviceListener
 import info.cemu.cemu.nativeinterface.NativeInput
 
@@ -17,7 +18,7 @@ class ControllerCallbacks(private val context: Context) : NativeInput.Controller
 
     private fun refreshControllers() {
         synchronized(inputs) {
-            inputs = listGameControllers().associateBy { it.descriptor }
+            inputs = listGameControllers().associateBy { GccVirtualPads.stableDescriptor(it) }
         }
     }
 

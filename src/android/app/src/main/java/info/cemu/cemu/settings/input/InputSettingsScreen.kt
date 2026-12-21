@@ -5,6 +5,8 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.dropUnlessResumed
 import info.cemu.cemu.common.ui.components.Button
 import info.cemu.cemu.common.ui.components.ScreenContent
+import info.cemu.cemu.common.ui.components.Toggle
+import info.cemu.cemu.common.input.GccVirtualPads
 import info.cemu.cemu.common.ui.localization.controllerTypeToString
 import info.cemu.cemu.common.ui.localization.tr
 import info.cemu.cemu.nativeinterface.NativeInput
@@ -35,6 +37,12 @@ fun InputSettingsScreen(
         Button(
             label = tr("Hotkey settings"),
             onClick = dropUnlessResumed { goToHotkeySettings() },
+        )
+        Toggle(
+            label = tr("Gaming Control Center controllers"),
+            description = tr("Virtual-P1 to Virtual-P8 always stay the same controller for Cemu, and go to players 1 to 8 when those players have no mapping yet."),
+            initialCheckedState = { GccVirtualPads.isEnabled() },
+            onCheckedChanged = { GccVirtualPads.setEnabled(it) },
         )
         controllers.forEach { (controllerIndex, controllerEmulatedType) ->
             Button(
