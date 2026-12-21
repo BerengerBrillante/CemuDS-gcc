@@ -93,6 +93,9 @@ fun EmulationScreen(
     val sideMenuState by viewModel.sideMenuState.collectAsState()
     val gamePadPosition by viewModel.gamePadPosition.collectAsState()
     val isPadStreaming by viewModel.isPadStreaming.collectAsState()
+    LaunchedEffect(Unit) {
+        setMotionSensorEnabled(viewModel.sideMenuState.value.isMotionEnabled)
+    }
     val isInputOverlayVisible by viewModel.isInputOverlayVisible.collectAsState()
     val inputOverlaySettings by viewModel.inputOverlaySettings.collectAsState()
 

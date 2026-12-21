@@ -16,7 +16,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -209,49 +219,50 @@ private fun GameList(
     createShortcut: (Game) -> Unit,
     deleteShaderCaches: (Game) -> Unit,
 ) {
-    LazyVerticalGrid(
-        modifier = Modifier
-            .padding(8.dp)
-            .fillMaxSize(),
-        columns = GridCells.Adaptive(620.dp),
-    ) {
-        items(items = games, key = { it.path }) { game ->
-            var showDeleteShaderConfirmationDialog by remember { mutableStateOf(false) }
-            GameListItem(
-                modifier = Modifier.animateItem(),
-                game = game,
-                onStartGame = startGame,
-                onIsFavoriteChanged = { isFavorite ->
-                    setFavorite(game, isFavorite)
-                },
-                onEditGameProfile = {
-                    goToGameEditProfile(game)
-                },
-                onRemoveShaderCaches = { showDeleteShaderConfirmationDialog = true },
-                onAboutTitle = {
-                    goToGameDetails(game)
-                },
-                onCreateShortcut = {
-                    createShortcut(game)
-                },
-            )
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Always on top, like Dolphin's platform tabs: play as a player of another console
+        // that streams its GamePad screen ("Show the second screen on it").
+        StreamPlayersRow()
 
-            if (showDeleteShaderConfirmationDialog) {
-                ShaderCachesConfirmationDialog(
-                    gameName = game.name ?: "",
-                    onDismissRequest = { showDeleteShaderConfirmationDialog = false },
-                    onConfirm = {
-                        deleteShaderCaches(game)
-                        showDeleteShaderConfirmationDialog = false
+        // Like Dolphin: a grid of cards, the art on top and the title under it.
+        LazyVerticalGrid(
+            modifier = Modifier
+                .padding(horizontal = 8.dp)
+                .fillMaxSize(),
+            columns = GridCells.Adaptive(132.dp),
+        ) {
+            items(items = games, key = { it.path }) { game ->
+                var showDeleteShaderConfirmationDialog by remember { mutableStateOf(false) }
+                GameCard(
+                    modifier = Modifier.animateItem(),
+                    game = game,
+                    onStartGame = startGame,
+                    onIsFavoriteChanged = { isFavorite ->
+                        setFavorite(game, isFavorite)
+                    },
+                    onEditGameProfile = {
+                        goToGameEditProfile(game)
+                    },
+                    onRemoveShaderCaches = { showDeleteShaderConfirmationDialog = true },
+                    onAboutTitle = {
+                        goToGameDetails(game)
+                    },
+                    onCreateShortcut = {
+                        createShortcut(game)
                     },
                 )
-            }
-        }
 
-        // The device can also play on another console, as one of its players: the console
-        // streams its GamePad screen ("Show the second screen on it" in its controller settings).
-        items(count = STREAM_PLAYERS, key = { "gcc-stream-player-$it" }) { player ->
-            StreamPlayerItem(player)
+                if (showDeleteShaderConfirmationDialog) {
+                    ShaderCachesConfirmationDialog(
+                        gameName = game.name ?: "",
+                        onDismissRequest = { showDeleteShaderConfirmationDialog = false },
+                        onConfirm = {
+                            deleteShaderCaches(game)
+                            showDeleteShaderConfirmationDialog = false
+                        },
+                    )
+                }
+            }
         }
     }
 }
@@ -259,27 +270,60 @@ private fun GameList(
 private const val STREAM_PLAYERS = 4
 
 @Composable
-private fun StreamPlayerItem(player: Int) {
+private fun StreamPlayersRow() {
     val context = LocalContext.current
     Row(
-        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .clickable { context.startActivity(GamePadReceiverActivity.intent(context, player)) }
-            .padding(8.dp)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_controller),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(60.dp),
-        )
+        repeat(STREAM_PLAYERS) { player ->
+            IconButton(
+                modifier = Modifier.size(width = 72.dp, height = 48.dp),
+                onClick = { context.startActivity(GamePadReceiverActivity.intent(context, player)) },
+            ) {
+                GamePadNumberIcon(number = player + 1)
+            }
+        }
+    }
+}
+
+/** A Wii U GamePad seen from the front, with the player number on its screen. */
+@Composable
+private fun GamePadNumberIcon(number: Int) {
+    val body = MaterialTheme.colorScheme.onSurface
+    val screen = MaterialTheme.colorScheme.primary
+    val label = tr("WiiU GamePad Player {0}", number)
+    Box(
+        modifier = Modifier
+            .size(width = 60.dp, height = 36.dp)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            drawRoundRect(color = body, cornerRadius = CornerRadius(h * 0.35f), style = Stroke(width = 2.dp.toPx()))
+            drawRoundRect(
+                color = screen,
+                topLeft = Offset(w * 0.27f, h * 0.18f),
+                size = Size(w * 0.46f, h * 0.64f),
+                cornerRadius = CornerRadius(2.dp.toPx()),
+            )
+            // Sticks and buttons, left and right of the screen.
+            drawCircle(color = body, radius = h * 0.09f, center = Offset(w * 0.14f, h * 0.35f))
+            drawCircle(color = body, radius = h * 0.09f, center = Offset(w * 0.86f, h * 0.35f))
+            drawCircle(color = body, radius = h * 0.06f, center = Offset(w * 0.14f, h * 0.68f))
+            drawCircle(color = body, radius = h * 0.06f, center = Offset(w * 0.86f, h * 0.68f))
+        }
         Text(
-            modifier = Modifier.padding(horizontal = 8.dp),
-            text = tr("WiiU GamePad Player {0}", player + 1),
-            fontSize = 24.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            text = number.toString(),
+            color = MaterialTheme.colorScheme.onPrimary,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
         )
     }
 }
@@ -300,7 +344,7 @@ private fun ShaderCachesConfirmationDialog(
 }
 
 @Composable
-private fun GameListItem(
+private fun GameCard(
     onStartGame: (Game) -> Unit,
     onIsFavoriteChanged: (Boolean) -> Unit,
     onEditGameProfile: () -> Unit,
@@ -311,8 +355,8 @@ private fun GameListItem(
     modifier: Modifier = Modifier,
 ) {
     var contextMenuExpanded by rememberSaveable { mutableStateOf(false) }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .combinedClickable(
                 onClick = { onStartGame(game) },
@@ -320,19 +364,18 @@ private fun GameListItem(
                     contextMenuExpanded = true
                 },
             )
-            .padding(8.dp)
-            .fillMaxWidth(),
+            .padding(horizontal = 4.dp, vertical = 8.dp),
     ) {
         Box {
             GameIcon(
                 game = game,
-                modifier = Modifier.size(60.dp),
+                modifier = Modifier.size(115.dp),
             )
             if (game.isFavorite) {
                 Icon(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(2.dp)
+                        .padding(4.dp)
                         .size(24.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
@@ -343,10 +386,13 @@ private fun GameListItem(
             }
         }
         Text(
-            modifier = Modifier.padding(horizontal = 8.dp),
+            modifier = Modifier
+                .width(115.dp)
+                .padding(top = 8.dp),
             text = game.name ?: "",
-            fontSize = 24.sp,
-            maxLines = 1,
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 2,
+            minLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         GameContextMenu(

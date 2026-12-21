@@ -87,7 +87,14 @@ class EmulationViewModel(
     private val _emulationError = MutableStateFlow<NativeError?>(null)
     val emulationError = _emulationError.asStateFlow()
 
-    private val _sideMenuState = MutableStateFlow(SideMenuState())
+    // Motion is on by default when a player is a Wii U GamePad (it has a gyroscope).
+    private val _sideMenuState = MutableStateFlow(
+        SideMenuState(
+            isMotionEnabled = (0 until NativeInput.MAX_CONTROLLERS).any {
+                NativeInput.getControllerType(it) == NativeInput.EmulatedControllerType.VPAD
+            }
+        )
+    )
     val sideMenuState = _sideMenuState.asStateFlow()
 
     val isInputOverlayVisible =

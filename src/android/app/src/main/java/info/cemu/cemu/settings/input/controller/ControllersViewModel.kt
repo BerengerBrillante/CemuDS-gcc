@@ -65,6 +65,16 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
             return
         _controllerType.value = controllerType
         NativeInput.setControllerType(controllerIndex, controllerType)
+        // A Wii U GamePad has a gyroscope and an accelerometer: by default it gets the device's,
+        // unless they already go to another Wii U GamePad.
+        if (controllerType == NativeInput.EmulatedControllerType.VPAD) {
+            val motionPlayer = NativeInput.getDeviceControllerIndex()
+            if (motionPlayer != controllerIndex &&
+                NativeInput.getControllerType(motionPlayer) != NativeInput.EmulatedControllerType.VPAD
+            ) {
+                NativeInput.setDeviceControllerIndex(controllerIndex)
+            }
+        }
         refreshControllerData()
     }
 
