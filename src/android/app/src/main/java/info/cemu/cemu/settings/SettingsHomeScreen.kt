@@ -83,7 +83,7 @@ fun SettingsHomeScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
         TwoColumns(
             { Entry(R.drawable.ic_settings, tr("Advanced settings"), tr("Wii U, graphics, audio, overlay, account"), actions.goToAdvanced, modifier = it) },
             { Entry(R.drawable.ic_box, tr("Emulated devices"), tr("Wii U GamePad, Skylander Portal, Infinity Base, Dimensions Toypad…"), actions.goToDevices, modifier = it) },
-            { Entry(R.drawable.ic_controller, tr("Controls"), tr("Players 1 to 8, Gaming Control Center controllers"), actions.goToControls, modifier = it) },
+            { Entry(R.drawable.ic_controller, tr("Controls"), tr("Players 1 to 8 (with motion and vibration), Gaming Control Center controllers"), actions.goToControls, modifier = it) },
             {
                 Entry(
                     R.drawable.ic_build, tr("GPU driver manager"),
@@ -166,7 +166,7 @@ fun ControlsScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
                     GccVirtualPads.setEnabled(value)
                 }
             },
-            { Entry(R.drawable.ic_settings, tr("Other input settings"), tr("Hotkeys, on-screen controls, this device's motion and vibration"), actions.goToInputSettings, modifier = it) },
+            { Entry(R.drawable.ic_settings, tr("Other input settings"), tr("Hotkeys, on-screen controls"), actions.goToInputSettings, modifier = it) },
         )
     }
 }

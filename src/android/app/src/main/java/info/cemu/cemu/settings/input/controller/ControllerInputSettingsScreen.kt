@@ -139,6 +139,8 @@ fun ControllerInputSettingsScreen(
             return@ScreenContent
         }
 
+        info.cemu.cemu.settings.input.device.DeviceMotionSection(controllerIndex, controllerType)
+
         Row(
             modifier = Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
