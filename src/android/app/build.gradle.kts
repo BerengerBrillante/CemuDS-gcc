@@ -49,7 +49,8 @@ android {
         minSdk = 30
         targetSdk = 35
         versionName = getVersionName()
-        versionCode = 1
+        // CemuDS-gcc: the CI run number, so every published APK updates the previous one.
+        versionCode = System.getenv("CEMUDS_VERSION_CODE")?.toIntOrNull() ?: 1
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
