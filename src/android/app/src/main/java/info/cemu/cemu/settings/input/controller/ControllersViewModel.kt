@@ -95,7 +95,11 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
                 hasRumble = it.hasRumble(),
             )
         }
-        setActiveController(inputControllers.firstOrNull())
+        // CemuDS-gcc: this player's GCC pad (Virtual-Pn) first, else the first controller.
+        setActiveController(
+            inputControllers.firstOrNull { GccVirtualPads.playerOf(it.name) == controllerIndex }
+                ?: inputControllers.firstOrNull()
+        )
         _controllers.value = inputControllers
 
         NativeInput.setControllers(info.cemu.cemu.gccstream.StreamPads.allControllerInfos())

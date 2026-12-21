@@ -19,8 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 
-/** CemuDS-gcc: when true, each setting (toggle, choice, slider) draws in its own frame. */
-val LocalFramedSettings = compositionLocalOf { false }
+/** CemuDS-gcc: each setting (toggle, choice, slider) draws in its own frame, unless set to false. */
+val LocalFramedSettings = compositionLocalOf { true }
 
 /** Puts each setting of [content] in its own frame. */
 @Composable

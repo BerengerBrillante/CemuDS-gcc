@@ -314,7 +314,7 @@ private fun EmulationSideMenuContent(
     )
 
     CheckboxItem(
-        label = tr("Replace TV with PAD"),
+        label = tr("Replace TV with PAD (or double tap with two fingers)"),
         checked = sideMenuState.isTVReplacedWithPad,
         onCheckedChange = { updateState(sideMenuState.copy(isTVReplacedWithPad = it)) },
     )
