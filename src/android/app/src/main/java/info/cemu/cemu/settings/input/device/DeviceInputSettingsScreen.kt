@@ -122,7 +122,7 @@ fun DeviceMotionSection(controllerIndex: Int, controllerType: Int) {
     )
     Text(
         modifier = Modifier.padding(horizontal = 8.dp),
-        text = tr("On for every controller of this player that has them. Their strength: Controller settings."),
+        text = tr("On by default for every controller of this player that has them."),
         style = MaterialTheme.typography.bodySmall,
     )
     if (controllerType != NativeInput.EmulatedControllerType.VPAD) {

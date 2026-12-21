@@ -82,7 +82,7 @@ fun VPADInputs(
     MicBlowToggle()
     Toggle(
         label = tr("Toggle screen"),
-        description = tr("Makes the \"show screen\" button toggle between the TV and gamepad screens"),
+        description = tr("Makes the \"show screen\" button toggle between the TV and gamepad screens. A double tap with two fingers on the game always switches them too."),
         initialCheckedState = { NativeInput.getVPADScreenToggle(controllerIndex) },
         onCheckedChanged = { NativeInput.setVPADScreenToggle(controllerIndex, it) }
     )

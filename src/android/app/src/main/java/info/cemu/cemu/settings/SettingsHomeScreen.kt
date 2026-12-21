@@ -159,7 +159,7 @@ fun ControlsScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
                 SwitchEntry(
                     R.drawable.ic_controller,
                     tr("Gaming Control Center controllers"),
-                    tr("Virtual-P1 to Virtual-P8 always go to players 1 to 8 (same as on Eden and Dolphin)."),
+                    tr("Virtual-P1 to Virtual-P8 always go to players 1 to 8."),
                     gcc,
                     it,
                 ) { value ->

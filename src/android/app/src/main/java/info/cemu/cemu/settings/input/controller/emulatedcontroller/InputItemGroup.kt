@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import info.cemu.cemu.common.ui.components.Header
+import info.cemu.cemu.common.ui.components.settingFrame
 
 @Composable
 fun InputItemsGroup(
@@ -46,6 +47,7 @@ fun InputItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .settingFrame()
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,

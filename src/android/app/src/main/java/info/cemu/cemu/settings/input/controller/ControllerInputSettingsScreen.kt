@@ -107,6 +107,8 @@ fun ControllerInputSettingsScreen(
         viewModel.clearButtonMapping(buttonId)
     }
 
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refreshAvailableControllers() }
+
     fun refreshControllers(onControllersAvailable: () -> Unit) {
         if (viewModel.refreshAvailableControllers()) {
             onControllersAvailable()
@@ -136,6 +138,16 @@ fun ControllerInputSettingsScreen(
             choiceToString = { controllerTypeToString(it) },
             onChoiceChanged = viewModel::setControllerType
         )
+        if (controllerType != EmulatedControllerType.DISABLED) {
+            // CemuDS-gcc: the real controller this player uses; "Setup all inputs" maps it.
+            SingleSelection(
+                label = tr("Controller"),
+                choice = activeController?.controller,
+                choices = controllers,
+                choiceToString = { it?.name ?: tr("No controllers available") },
+                onChoiceChanged = { viewModel.setActiveController(it) },
+            )
+        }
         }, right = {
             if (controllerType != EmulatedControllerType.DISABLED) {
                 info.cemu.cemu.settings.input.device.DeviceMotionSection(controllerIndex, controllerType)
@@ -150,16 +162,25 @@ fun ControllerInputSettingsScreen(
             modifier = Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(onClick = {
-                refreshControllers { showMapAllInputsDialog = true }
+                val chosen = activeController?.controller
+                if (chosen == null) {
+                    snackbarHostState.showMessage(coroutineScope, tr("No controllers available"))
+                } else {
+                    viewModel.mapAllInputs(chosen.id)
+                    snackbarHostState.showMessage(coroutineScope, tr("{0}: all inputs set", chosen.name))
+                }
             }) {
                 Text(tr("Setup all inputs"))
             }
+        }
 
-            Button(onClick = {
-                refreshControllers { showControllerSettingsDialog = true }
-            }) {
-                Text(tr("Controller settings"))
+        activeController?.let { (_, settings) ->
+            fun update(newSettings: NativeInput.ControllerSettings) {
+                activeController?.controller?.let { viewModel.setControllerSettings(it, newSettings) }
             }
+            AxisGroup(tr("Axis"), settings.axis) { update(settings.copy(axis = it)) }
+            AxisGroup(tr("Rotation"), settings.rotation) { update(settings.copy(rotation = it)) }
+            AxisGroup(tr("Trigger"), settings.trigger) { update(settings.copy(trigger = it)) }
         }
 
 
@@ -353,6 +374,7 @@ private fun AxisGroup(
     onValuesChanged: (NativeInput.AxisSetting) -> Unit
 ) {
     Header(label)
+    info.cemu.cemu.common.ui.components.SettingsColumns(left = {
     Slider(
         label = tr("Deadzone"),
         value = (values.deadzone * 100f).fastRoundToInt(),
@@ -361,6 +383,7 @@ private fun AxisGroup(
         labelFormatter = { "$it%" },
         onValueChange = { onValuesChanged(values.copy(deadzone = it / 100f)) },
     )
+    }, right = {
     Slider(
         label = tr("Range"),
         value = (values.range * 100f).fastRoundToInt(),
@@ -369,6 +392,7 @@ private fun AxisGroup(
         labelFormatter = { "$it%" },
         onValueChange = { onValuesChanged(values.copy(range = it / 100f)) },
     )
+    })
 }
 
 @Composable

@@ -45,7 +45,8 @@ android {
     compileSdk = 36
     ndkVersion = "29.0.14206865"
     defaultConfig {
-        applicationId = "info.cemu.cemu"
+        // CemuDS-gcc: its own package, so it lives next to the official Cemu.
+        applicationId = "info.cemu.cemuds"
         minSdk = 30
         targetSdk = 35
         versionName = getVersionName()
