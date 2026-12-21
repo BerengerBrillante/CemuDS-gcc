@@ -92,6 +92,7 @@ fun EmulationScreen(
     val isEmulationInitialized by viewModel.isEmulationInitialized.collectAsState()
     val sideMenuState by viewModel.sideMenuState.collectAsState()
     val gamePadPosition by viewModel.gamePadPosition.collectAsState()
+    val isPadStreaming by viewModel.isPadStreaming.collectAsState()
     val isInputOverlayVisible by viewModel.isInputOverlayVisible.collectAsState()
     val inputOverlaySettings by viewModel.inputOverlaySettings.collectAsState()
 
@@ -182,6 +183,7 @@ fun EmulationScreen(
             gamePadPosition = gamePadPosition,
             mainHolderCallback = viewModel.mainHolderCallback,
             padHolderCallback = viewModel.padHolderCallback,
+            isPadStreaming = isPadStreaming,
             onInitializeEmulation = viewModel::initializeEmulation,
         )
 
@@ -394,6 +396,7 @@ private fun EmulationSurfaces(
     gamePadPosition: GamePadPosition?,
     mainHolderCallback: SurfaceHolder.Callback,
     padHolderCallback: SurfaceHolder.Callback,
+    isPadStreaming: Boolean,
     onInitializeEmulation: () -> Unit
 ) {
     if (gamePadPosition == null) {
@@ -402,7 +405,8 @@ private fun EmulationSurfaces(
 
     val isVertical = gamePadPosition.isVertical()
     val appearsAfterTV = gamePadPosition.appearsAfterTV()
-    val isPadVisible = sideMenuState.isPadVisible
+    // While the GamePad screen is streamed to another device, it is not shown here.
+    val isPadVisible = sideMenuState.isPadVisible && !isPadStreaming
 
     @Composable
     fun MainSurface(modifier: Modifier) {
