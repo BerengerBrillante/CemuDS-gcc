@@ -100,3 +100,63 @@ fun DeviceInputSettingsScreen(navigateBack: () -> Unit) {
         )
     }
 }
+
+/**
+ * CemuDS-gcc, in each player's page: this console's own gyroscope and motor ("device" controller
+ * of Cemu) for this player, and the strength of its vibration. One player at a time has them.
+ */
+@Composable
+fun DeviceMotionSection(controllerIndex: Int, controllerType: Int) {
+    DisposableEffect(Unit) {
+        onDispose { NativeInput.saveInputs() }
+    }
+    val context = LocalContext.current
+    val vibrator = remember { context.getDeviceVibrator() }
+    var owner by remember { mutableIntStateOf(NativeInput.getDeviceControllerIndex()) }
+    val isMine = owner == controllerIndex
+
+    info.cemu.cemu.common.ui.components.Toggle(
+        label = tr("This console's motion and vibration"),
+        description = if (isMine) tr("Its gyroscope and its motor go to this player.")
+        else tr("Now with player {0}. Turn on to give them to this player.", (owner + 1).toString()),
+        checked = isMine,
+        onCheckedChanged = {
+            if (it) {
+                NativeInput.setDeviceControllerIndex(controllerIndex)
+                owner = controllerIndex
+            }
+        },
+    )
+    if (!isMine) return
+
+    if (controllerType != NativeInput.EmulatedControllerType.VPAD) {
+        Row(
+            modifier = Modifier.padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(painter = painterResource(R.drawable.ic_warning), contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = tr("To use motion input, the controller type must be set to Wii U GamePad"),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+    Slider(
+        label = tr("Rumble"),
+        initialValue = { (NativeInput.getDeviceRumble() * 100f).toInt() },
+        steps = 19,
+        valueFrom = 0,
+        valueTo = 100,
+        labelFormatter = { "$it%" },
+        onValueChange = {
+            val rumble = it / 100f
+            NativeInput.setDeviceRumble(rumble)
+            val amplitude = (255 * rumble).toInt()
+            vibrator.cancel()
+            if (amplitude in 1..255) {
+                vibrator.vibrate(VibrationEffect.createOneShot(500L, amplitude))
+            }
+        },
+    )
+}

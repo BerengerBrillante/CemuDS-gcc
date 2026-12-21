@@ -19,9 +19,6 @@ fun InputSettingsScreen(
     goToHostInputSettings: () -> Unit,
     goToHotkeySettings: () -> Unit,
 ) {
-    val controllers = remember {
-        (0..<NativeInput.MAX_CONTROLLERS).map { it to NativeInput.getControllerType(it) }
-    }
     ScreenContent(
         appBarText = tr("Input settings"),
         navigateBack = navigateBack,
@@ -31,28 +28,9 @@ fun InputSettingsScreen(
             onClick = dropUnlessResumed { goToInputOverlaySettings() },
         )
         Button(
-            label = tr("Device settings"),
-            onClick = dropUnlessResumed { goToHostInputSettings() },
-        )
-        Button(
             label = tr("Hotkey settings"),
             onClick = dropUnlessResumed { goToHotkeySettings() },
         )
-        Toggle(
-            label = tr("Gaming Control Center controllers"),
-            description = tr("Virtual-P1 to Virtual-P8 always stay the same controller for Cemu, and go to players 1 to 8 when those players have no mapping yet."),
-            initialCheckedState = { GccVirtualPads.isEnabled() },
-            onCheckedChanged = { GccVirtualPads.setEnabled(it) },
-        )
-        controllers.forEach { (controllerIndex, controllerEmulatedType) ->
-            Button(
-                label = tr("Controller {0}", controllerIndex + 1),
-                description = tr(
-                    "Emulated controller: {0}",
-                    controllerTypeToString(controllerEmulatedType),
-                ),
-                onClick = dropUnlessResumed { goToControllerSettings(controllerIndex) },
-            )
-        }
+        // CemuDS-gcc: players, GCC controllers and this console's motion are in Settings, Controls.
     }
 }
