@@ -27,3 +27,12 @@ Ce fichier ne garde que ce qui est propre à CemuDS-gcc.
 - **Aucun flux sans appairage**, sauf le mode sans code choisi exprès.
 - **Noms des manettes** : si l'utilisateur a renommé quelque chose, on ne touche pas à son nom.
 - Licence MPL-2.0 : en-tête MPL sur chaque nouveau fichier.
+
+## Construire et publier (GitHub Actions)
+
+- Workflow : `.github/workflows/build_cemuds_gcc.yml`. Les workflows de Cemu sont gardés en `.yml.disabled`.
+- Chaque envoi sur `android-port` construit l'APK signé ; il est dans les artefacts du run (page Actions).
+- Un tag `vX.Y` (ex. `git tag v0.2` puis `git push origin v0.2`) publie en plus une release GitHub : Obtainium la suit.
+- Le `versionCode` est le numéro du run, pour que chaque APK mette à jour le précédent.
+- Clé de signature : `R:\Android\keys\cemudsgcc.keystore` (mot de passe dans `cemudsgcc.properties`). À sauvegarder : la perdre empêche toute mise à jour.
+- Secrets du dépôt : `ANDROID_STORE_FILE_BASE64` (contenu de `cemudsgcc.keystore.base64.txt`), `ANDROID_KEY_STORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`cemudsgcc`).

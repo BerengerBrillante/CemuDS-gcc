@@ -1,0 +1,106 @@
+# CemuDS-gcc: builds the signed APK.
+# - Every push to android-port: the APK is in the run's artifacts (Actions page), to test.
+# - A tag like v0.2: the APK is also published as a GitHub release (Obtainium finds it there).
+name: Build CemuDS-gcc APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - android-port
+    tags:
+      - "v*"
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  VCPKG_ROOT: "${{github.workspace}}/dependencies/vcpkg"
+  VCPKG_BINARY_SOURCES: "clear;nuget,GitHub,readwrite"
+  VCPKG_FORCE_DOWNLOADED_BINARIES: true
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          submodules: "recursive"
+          fetch-depth: 0
+
+      - name: Install system dependencies
+        run: |
+          sudo apt update -qq
+          sudo apt install -y gettext mono-complete
+
+      - name: Uncompile message catalogs
+        run: |
+          for mo_file in bin/resources/*/cemu.mo
+          do
+            language_code=$(basename $(dirname $mo_file))
+            po_file=src/android/app/src/main/assets/translations/$language_code/cemu.po
+            mkdir -p $(dirname $po_file)
+            msgunfmt $mo_file -o $po_file || echo "Failed to uncompile $mo_file"
+          done
+
+      - name: Setup vcpkg binary cache
+        uses: ./.github/actions/set-up-vcpkg-binary-cache-action
+        with:
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "EMULATOR_VERSION_MAJOR=${version%%.*}" >> $GITHUB_ENV
+          minor="${version#*.}"; echo "EMULATOR_VERSION_MINOR=${minor%%.*}" >> $GITHUB_ENV
+
+      - name: Build
+        env:
+          ANDROID_STORE_FILE_BASE64: ${{ secrets.ANDROID_STORE_FILE_BASE64 }}
+          ANDROID_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEY_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CEMUDS_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_X64
+          cd ./src/android
+          if [[ -z "$ANDROID_STORE_FILE_BASE64" ]]; then
+            echo "::error::The signing key is missing from the repository secrets."
+            exit 1
+          fi
+          base64 --decode <<< "${ANDROID_STORE_FILE_BASE64}" > store.jks
+          export ANDROID_STORE_FILE=$(pwd)/store.jks
+          ./gradlew assembleRelease
+          rm store.jks
+
+      - name: Name the APK
+        run: |
+          mkdir upload
+          name="CemuDS-gcc-${GITHUB_REF_NAME//\//-}-${{ github.run_number }}"
+          mv ./src/android/app/build/outputs/apk/release/*.apk "upload/$name.apk"
+
+      - name: Keep the APK on the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: CemuDS-gcc-apk
+          path: upload/*.apk
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: CemuDS-gcc ${{ github.ref_name }}
+          files: upload/*.apk
+          body: |
+            CemuDS-gcc ${{ github.ref_name }}: Cemu for Android, with Gaming Control Center controllers and the Wii U GamePad streamed to another device.
+            Code written with the help of Claude (Anthropic).
