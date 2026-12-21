@@ -71,6 +71,15 @@ private object SettingsRoutes {
 
     @Serializable
     object AccountSettingsScreenRoute
+
+    @Serializable
+    object AdvancedRoute
+
+    @Serializable
+    object DevicesRoute
+
+    @Serializable
+    object ControlsRoute
 }
 
 fun NavGraphBuilder.settingsNavigation(
@@ -80,10 +89,7 @@ fun NavGraphBuilder.settingsNavigation(
     goToAboutCemu: () -> Unit = {},
 ) {
     navigation<SettingsRoute>(startDestination = SettingsRoutes.SettingsHomeScreenRoute) {
-        composable<SettingsRoutes.SettingsHomeScreenRoute> {
-            SettingsHomeScreen(
-                navigateBack = { navController.popBackStack() },
-                actions = SettingsHomeActions(
+        val actions = SettingsHomeActions(
                     goToGeneralSettings = { navController.navigate(SettingsRoutes.GeneralSettings) },
                     goToInputSettings = { navController.navigate(SettingsRoutes.InputSettingsRoute) },
                     goToGraphicsSettings = { navController.navigate(SettingsRoutes.GraphicsSettingsScreenRoute) },
@@ -95,8 +101,21 @@ fun NavGraphBuilder.settingsNavigation(
                     goToGraphicPacks = goToGraphicPacks,
                     goToTitleManager = goToTitleManager,
                     goToAboutCemu = goToAboutCemu,
-                ),
-            )
+                    goToAdvanced = { navController.navigate(SettingsRoutes.AdvancedRoute) },
+                    goToDevices = { navController.navigate(SettingsRoutes.DevicesRoute) },
+                    goToControls = { navController.navigate(SettingsRoutes.ControlsRoute) },
+                )
+        composable<SettingsRoutes.SettingsHomeScreenRoute> {
+            SettingsHomeScreen(actions = actions, navigateBack = { navController.popBackStack() })
+        }
+        composable<SettingsRoutes.AdvancedRoute> {
+            AdvancedSettingsScreen(actions = actions, navigateBack = { navController.popBackStack() })
+        }
+        composable<SettingsRoutes.DevicesRoute> {
+            EmulatedDevicesScreen(actions = actions, navigateBack = { navController.popBackStack() })
+        }
+        composable<SettingsRoutes.ControlsRoute> {
+            ControlsScreen(actions = actions, navigateBack = { navController.popBackStack() })
         }
         composable<SettingsRoutes.AudioSettingsScreenRoute> {
             AudioSettingsScreen(
