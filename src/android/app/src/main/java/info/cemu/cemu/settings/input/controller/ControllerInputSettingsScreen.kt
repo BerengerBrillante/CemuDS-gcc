@@ -62,8 +62,6 @@ import info.cemu.cemu.common.ui.components.ScreenContent
 import info.cemu.cemu.common.ui.components.SingleSelection
 import info.cemu.cemu.common.ui.components.Slider
 import info.cemu.cemu.common.ui.components.Toggle
-import info.cemu.cemu.gccstream.GamePadStreamSettings
-import info.cemu.cemu.gccstream.PlayWithoutWifiSection
 import info.cemu.cemu.common.ui.extensions.showMessage
 import info.cemu.cemu.common.ui.localization.controllerTypeToString
 import info.cemu.cemu.common.ui.localization.tr
@@ -139,10 +137,6 @@ fun ControllerInputSettingsScreen(
 
         if (controllerType == EmulatedControllerType.DISABLED) {
             return@ScreenContent
-        }
-
-        if (controllerType == EmulatedControllerType.VPAD) {
-            GamePadStreamOptions(controllerIndex)
         }
 
         Row(
@@ -490,52 +484,6 @@ private fun InputBindingPopup(
                     }
                 }
             }
-        }
-    }
-}
-
-/**
- * Gaming Control Center: the GamePad screen goes to another device, which also sends its
- * touches back. Paired with this console's code (shown here), unless the mode without code is
- * chosen.
- */
-@Composable
-private fun GamePadStreamOptions(controllerIndex: Int) {
-    var isEnabled by rememberSaveable { mutableStateOf(GamePadStreamSettings.isEnabled(controllerIndex)) }
-    var isWithoutCode by rememberSaveable { mutableStateOf(GamePadStreamSettings.isWithoutCode()) }
-    var code by rememberSaveable { mutableStateOf(GamePadStreamSettings.code()) }
-
-    Toggle(
-        label = tr("Show the second screen on it"),
-        description = tr("Streams the GamePad screen to a device running Gaming Control Center (Unusual controllers, Wii U GamePad). Takes effect when a game starts."),
-        checked = isEnabled,
-        onCheckedChanged = {
-            isEnabled = it
-            GamePadStreamSettings.setEnabled(controllerIndex, it)
-        },
-    )
-    if (!isEnabled) return
-
-    Toggle(
-        label = tr("Without pairing code"),
-        description = tr("Anybody on this Wi-Fi can then watch the screen and touch it."),
-        checked = isWithoutCode,
-        onCheckedChanged = {
-            isWithoutCode = it
-            GamePadStreamSettings.setWithoutCode(it)
-        },
-    )
-    PlayWithoutWifiSection()
-    if (isWithoutCode) return
-
-    Row(
-        modifier = Modifier.padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(tr("Pairing code: {0}", code.toString()), style = MaterialTheme.typography.titleMedium)
-        Button(onClick = { code = GamePadStreamSettings.newCode() }) {
-            Text(tr("New code"))
         }
     }
 }

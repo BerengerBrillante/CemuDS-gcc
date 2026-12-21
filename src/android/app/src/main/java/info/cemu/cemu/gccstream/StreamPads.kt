@@ -3,94 +3,143 @@
 package info.cemu.cemu.gccstream
 
 import android.util.Log
+import android.view.KeyEvent
+import android.view.MotionEvent
 import info.cemu.cemu.common.android.inputdevice.listGameControllers
 import info.cemu.cemu.common.android.inputdevice.toControllerInfo
 import info.cemu.cemu.nativeinterface.NativeInput
-import info.cemu.cemu.settings.input.controller.InputMapper
+import info.cemu.cemu.nativeinterface.NativeInput.VPADButton
 
 /**
- * On the console that runs the game: the controllers of the devices that play through the
- * GamePad stream. The device of player n is a controller called "gcc-stream-pn", which Cemu
- * maps like any Android controller (so its mapping can be changed in Controller n).
+ * On the console that runs the game (GamePad position = Stream out): the device that receives the
+ * stream is the Wii U GamePad.
  *
- * The device sends its buttons as Android key codes and its sticks as Android axes, already in a
- * standard layout (see GamePadReceiver): player n gets a default mapping for it only when player n
- * has no mapping yet. A mapping made by the user is never changed.
+ * Its buttons go straight into the emulated GamePad, the way the on-screen buttons do, so the
+ * user's own controllers and mappings are never changed:
+ * - if one of the first two players is already a Wii U GamePad, the device shares it (the
+ *   console's controller and the device both drive it);
+ * - otherwise the first free GamePad slot becomes a Wii U GamePad while the device is connected,
+ *   and goes back to "disabled" when it leaves.
+ *
+ * The device sends a standard layout (see GamePadReceiver): Android key codes and axes.
  */
 object StreamPads {
     private const val TAG = "StreamPads"
-    private val connected = sortedSetOf<Int>()
 
-    fun descriptor(player: Int) = "gcc-stream-p${player + 1}"
-    private fun name(player: Int) = "GamePad stream P${player + 1}"
+    /** Emulated controller the device drives, or -1. */
+    @Volatile private var slot = -1
+    /** Whether [slot] was free and set to GamePad for the device (to undo when it leaves). */
+    private var slotCreated = false
+    private var connectedCount = 0
 
-    private fun infos(): List<NativeInput.ControllerInfo> = synchronized(connected) {
-        connected.map {
-            NativeInput.ControllerInfo(
-                id = -100 - it,
-                descriptor = descriptor(it),
-                name = name(it),
-                hasRumble = false,
-                hasMotion = false,
-            )
-        }
-    }
-
-    /** The controllers to give Cemu: the Android ones and the stream ones. */
+    /** The controllers to give Cemu (the stream needs none of its own). */
     fun allControllerInfos(): Array<NativeInput.ControllerInfo> =
-        (listGameControllers().map { it.toControllerInfo() } + infos()).toTypedArray()
+        listGameControllers().map { it.toControllerInfo() }.toTypedArray()
 
-    private fun refresh() = NativeInput.setControllers(allControllerInfos())
-
-    fun connect(player: Int) {
-        if (player !in 0 until NativeInput.MAX_CONTROLLERS) return
-        synchronized(connected) { connected.add(player) }
-        refresh()
-        if (NativeInput.isControllerDisabled(player)) {
-            val type = if (player < NativeInput.MAX_VPAD_CONTROLLERS)
-                NativeInput.EmulatedControllerType.VPAD
-            else
-                NativeInput.EmulatedControllerType.PRO
-            NativeInput.setControllerType(player, type)
-        } else if (NativeInput.getControllerMappings(player).isNotEmpty()) {
-            return
+    private fun pickSlot(): Int {
+        for (i in 0 until NativeInput.MAX_VPAD_CONTROLLERS) {
+            if (!NativeInput.isControllerDisabled(i) &&
+                NativeInput.getControllerType(i) == NativeInput.EmulatedControllerType.VPAD
+            ) return i
         }
-        InputMapper.mapStandardInputs(descriptor(player), name(player), player)
-        NativeInput.saveInputs()
-        Log.i(TAG, "player ${player + 1} -> ${name(player)}")
+        for (i in 0 until NativeInput.MAX_VPAD_CONTROLLERS) {
+            if (NativeInput.isControllerDisabled(i)) {
+                NativeInput.setControllerType(i, NativeInput.EmulatedControllerType.VPAD)
+                slotCreated = true
+                return i
+            }
+        }
+        return -1
     }
 
+    @Suppress("UNUSED_PARAMETER")
+    fun connect(player: Int) {
+        connectedCount++
+        if (slot < 0) slot = pickSlot()
+        Log.i(TAG, "stream device -> controller ${slot + 1} (shared: ${!slotCreated})")
+    }
+
+    @Suppress("UNUSED_PARAMETER")
     fun disconnect(player: Int) {
-        // Nothing stays held: the buttons and sticks go back to rest first.
-        val d = descriptor(player)
-        HELD_KEYS.forEach { NativeInput.onControllerKey(d, it, false) }
-        STANDARD_AXES.forEach { NativeInput.onControllerAxis(d, it, 0f) }
-        synchronized(connected) { connected.remove(player) }
-        refresh()
+        releaseAll()
+        connectedCount = (connectedCount - 1).coerceAtLeast(0)
+        if (connectedCount > 0) return
+        if (slotCreated && slot >= 0) {
+            NativeInput.setControllerType(slot, NativeInput.EmulatedControllerType.DISABLED)
+        }
+        slot = -1
+        slotCreated = false
     }
 
-    fun onKey(player: Int, keyCode: Int, isPressed: Boolean) =
-        NativeInput.onControllerKey(descriptor(player), keyCode, isPressed)
+    private fun releaseAll() {
+        val s = slot
+        if (s < 0) return
+        KEY_TO_BUTTON.values.forEach { NativeInput.onOverlayButton(s, it, false) }
+        listOf(
+            VPADButton.ZL, VPADButton.ZR,
+            VPADButton.UP, VPADButton.DOWN, VPADButton.LEFT, VPADButton.RIGHT,
+        ).forEach { NativeInput.onOverlayButton(s, it, false) }
+        STICK_IDS.forEach { NativeInput.onOverlayAxis(s, it, 0f) }
+    }
 
-    fun onAxis(player: Int, axis: Int, value: Float) =
-        NativeInput.onControllerAxis(descriptor(player), axis, value)
+    @Suppress("UNUSED_PARAMETER")
+    fun onKey(player: Int, keyCode: Int, isPressed: Boolean) {
+        val s = slot
+        if (s < 0) return
+        val button = KEY_TO_BUTTON[keyCode] ?: return
+        NativeInput.onOverlayButton(s, button, isPressed)
+    }
 
-    private val HELD_KEYS = intArrayOf(
-        android.view.KeyEvent.KEYCODE_BUTTON_A, android.view.KeyEvent.KEYCODE_BUTTON_B,
-        android.view.KeyEvent.KEYCODE_BUTTON_X, android.view.KeyEvent.KEYCODE_BUTTON_Y,
-        android.view.KeyEvent.KEYCODE_BUTTON_L1, android.view.KeyEvent.KEYCODE_BUTTON_R1,
-        android.view.KeyEvent.KEYCODE_BUTTON_START, android.view.KeyEvent.KEYCODE_BUTTON_SELECT,
-        android.view.KeyEvent.KEYCODE_BUTTON_THUMBL, android.view.KeyEvent.KEYCODE_BUTTON_THUMBR,
+    @Suppress("UNUSED_PARAMETER")
+    fun onAxis(player: Int, axis: Int, value: Float) {
+        val s = slot
+        if (s < 0) return
+        fun split(negative: Int, positive: Int) {
+            NativeInput.onOverlayAxis(s, negative, (-value).coerceIn(0f, 1f))
+            NativeInput.onOverlayAxis(s, positive, value.coerceIn(0f, 1f))
+        }
+        fun buttons(negative: Int, positive: Int) {
+            NativeInput.onOverlayButton(s, negative, value < -0.5f)
+            NativeInput.onOverlayButton(s, positive, value > 0.5f)
+        }
+        when (axis) {
+            MotionEvent.AXIS_X -> split(VPADButton.STICKL_LEFT, VPADButton.STICKL_RIGHT)
+            MotionEvent.AXIS_Y -> split(VPADButton.STICKL_UP, VPADButton.STICKL_DOWN)
+            MotionEvent.AXIS_Z -> split(VPADButton.STICKR_LEFT, VPADButton.STICKR_RIGHT)
+            MotionEvent.AXIS_RZ -> split(VPADButton.STICKR_UP, VPADButton.STICKR_DOWN)
+            MotionEvent.AXIS_LTRIGGER -> NativeInput.onOverlayButton(s, VPADButton.ZL, value > 0.5f)
+            MotionEvent.AXIS_RTRIGGER -> NativeInput.onOverlayButton(s, VPADButton.ZR, value > 0.5f)
+            MotionEvent.AXIS_HAT_X -> buttons(VPADButton.LEFT, VPADButton.RIGHT)
+            MotionEvent.AXIS_HAT_Y -> buttons(VPADButton.UP, VPADButton.DOWN)
+        }
+    }
+
+    private val KEY_TO_BUTTON = mapOf(
+        KeyEvent.KEYCODE_BUTTON_A to VPADButton.A,
+        KeyEvent.KEYCODE_BUTTON_B to VPADButton.B,
+        KeyEvent.KEYCODE_BUTTON_X to VPADButton.X,
+        KeyEvent.KEYCODE_BUTTON_Y to VPADButton.Y,
+        KeyEvent.KEYCODE_BUTTON_L1 to VPADButton.L,
+        KeyEvent.KEYCODE_BUTTON_R1 to VPADButton.R,
+        KeyEvent.KEYCODE_BUTTON_START to VPADButton.PLUS,
+        KeyEvent.KEYCODE_BUTTON_SELECT to VPADButton.MINUS,
+        KeyEvent.KEYCODE_BUTTON_THUMBL to VPADButton.STICKL,
+        KeyEvent.KEYCODE_BUTTON_THUMBR to VPADButton.STICKR,
     )
 
-    /** Axes of the standard layout, in the order of the INPUT message. */
-    val STANDARD_AXES = intArrayOf(
-        android.view.MotionEvent.AXIS_X, android.view.MotionEvent.AXIS_Y,
-        android.view.MotionEvent.AXIS_Z, android.view.MotionEvent.AXIS_RZ,
-        android.view.MotionEvent.AXIS_LTRIGGER, android.view.MotionEvent.AXIS_RTRIGGER,
-        android.view.MotionEvent.AXIS_HAT_X, android.view.MotionEvent.AXIS_HAT_Y,
+    private val STICK_IDS = intArrayOf(
+        VPADButton.STICKL_UP, VPADButton.STICKL_DOWN, VPADButton.STICKL_LEFT, VPADButton.STICKL_RIGHT,
+        VPADButton.STICKR_UP, VPADButton.STICKR_DOWN, VPADButton.STICKR_LEFT, VPADButton.STICKR_RIGHT,
     )
 
     /** Buttons of the standard layout, one bit each in the INPUT message (bit i = key i). */
-    val STANDARD_KEYS = HELD_KEYS
+    val STANDARD_KEYS = KEY_TO_BUTTON.keys.toIntArray()
+
+    /** Axes of the standard layout, in the order of the INPUT message. */
+    val STANDARD_AXES = intArrayOf(
+        MotionEvent.AXIS_X, MotionEvent.AXIS_Y,
+        MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ,
+        MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_RTRIGGER,
+        MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y,
+    )
 }

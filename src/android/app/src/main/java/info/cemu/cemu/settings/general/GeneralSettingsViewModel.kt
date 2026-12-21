@@ -49,6 +49,9 @@ class GeneralSettingsViewModel(
     }
 
     fun setGamePadPosition(gamePadPosition: GamePadPosition) {
+        info.cemu.cemu.gccstream.GamePadStreamSettings.setStreamOut(
+            gamePadPosition == GamePadPosition.STREAM_OUT
+        )
         viewModelScope.launch {
             dataStore.updateData {
                 it.copy(

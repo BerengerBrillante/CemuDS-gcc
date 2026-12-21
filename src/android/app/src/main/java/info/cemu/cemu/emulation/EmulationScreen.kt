@@ -409,7 +409,8 @@ private fun EmulationSurfaces(
     val isVertical = gamePadPosition.isVertical()
     val appearsAfterTV = gamePadPosition.appearsAfterTV()
     // While the GamePad screen is streamed to another device, it is not shown here.
-    val isPadVisible = sideMenuState.isPadVisible && !isPadStreaming
+    val isPadVisible = sideMenuState.isPadVisible && !isPadStreaming &&
+        gamePadPosition != GamePadPosition.STREAM_OUT
 
     @Composable
     fun MainSurface(modifier: Modifier) {

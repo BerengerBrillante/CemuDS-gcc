@@ -11,6 +11,7 @@ import info.cemu.cemu.common.ui.components.Button
 import info.cemu.cemu.common.ui.components.ScreenContent
 import info.cemu.cemu.common.ui.components.SingleSelection
 import info.cemu.cemu.common.ui.localization.tr
+import info.cemu.cemu.gccstream.StreamOutSettings
 import info.cemu.cemu.nativeinterface.NativeSettings
 
 @Composable
@@ -68,6 +69,9 @@ fun GeneralSettingsScreen(
             choiceToString = { gamePadPositionToString(it) },
             choices = GamePadPosition.entries,
         )
+        if (emulationSettings.gamePadPosition == GamePadPosition.STREAM_OUT) {
+            StreamOutSettings()
+        }
     }
 }
 
@@ -76,6 +80,7 @@ private fun gamePadPositionToString(position: GamePadPosition) = when (position)
     GamePadPosition.BELOW -> tr("Below")
     GamePadPosition.LEFT -> tr("Left")
     GamePadPosition.RIGHT -> tr("Right")
+    GamePadPosition.STREAM_OUT -> tr("Stream out (another device)")
 }
 
 private fun consoleLanguageToString(channels: Int): String = when (channels) {
