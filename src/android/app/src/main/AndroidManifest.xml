@@ -56,6 +56,14 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".gccstream.GamePadReceiverActivity"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:screenOrientation="userLandscape"
+            tools:ignore="DiscouragedApi" />
+
         <provider
             android:name=".provider.DocumentsProvider"
             android:authorities="${applicationId}.provider"

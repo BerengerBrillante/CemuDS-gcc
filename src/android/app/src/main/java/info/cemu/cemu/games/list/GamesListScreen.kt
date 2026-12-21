@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -64,6 +65,7 @@ import info.cemu.cemu.common.ui.components.FilledSearchToolbar
 import info.cemu.cemu.common.ui.extensions.showMessage
 import info.cemu.cemu.common.ui.localization.tr
 import info.cemu.cemu.games.GameIcon
+import info.cemu.cemu.gccstream.GamePadReceiverActivity
 import info.cemu.cemu.nativeinterface.NativeActiveSettings
 import info.cemu.cemu.nativeinterface.NativeGameTitles
 import info.cemu.cemu.nativeinterface.NativeGameTitles.Game
@@ -245,6 +247,40 @@ private fun GameList(
                 )
             }
         }
+
+        // The device can also play on another console, as one of its players: the console
+        // streams its GamePad screen ("Show the second screen on it" in its controller settings).
+        items(count = STREAM_PLAYERS, key = { "gcc-stream-player-$it" }) { player ->
+            StreamPlayerItem(player)
+        }
+    }
+}
+
+private const val STREAM_PLAYERS = 4
+
+@Composable
+private fun StreamPlayerItem(player: Int) {
+    val context = LocalContext.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clickable { context.startActivity(GamePadReceiverActivity.intent(context, player)) }
+            .padding(8.dp)
+            .fillMaxWidth(),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_controller),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(60.dp),
+        )
+        Text(
+            modifier = Modifier.padding(horizontal = 8.dp),
+            text = tr("WiiU GamePad Player {0}", player + 1),
+            fontSize = 24.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

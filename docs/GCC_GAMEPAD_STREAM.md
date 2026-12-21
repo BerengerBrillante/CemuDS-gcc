@@ -1,8 +1,8 @@
 # Écran du GamePad vers un appareil GCC — protocole
 
 > CemuDS-gcc, 21/12/2026. Ce texte décrit ce que fait le code (`gccstream/`). S'il ne dit pas la
-> même chose que le code, c'est le code qui fait foi. Le côté qui reçoit est l'app Gaming Control
-> Center (page « Manettes inhabituelles », section « Wii U GamePad »).
+> même chose que le code, c'est le code qui fait foi. Les deux côtés sont dans CemuDS-gcc : GCC
+> n'est pas nécessaire.
 
 ## Rôles
 
@@ -10,9 +10,12 @@
   Controller N, quand le contrôleur est un « Wii U GamePad » : « Show the second screen on it ».
   Elle affiche aussi le **code d'appairage** de CemuDS. Ce n'est pas celui de GCC, que les autres
   apps ne peuvent pas lire.
-- **L'appareil qui reçoit** affiche le flux et renvoie son tactile. Ses **boutons ne passent pas par
-  ce protocole** : ils passent par la manette WiFi de GCC (UDP 27015), qui arrive dans Cemu en
-  `Virtual-Pn`.
+- **L'appareil qui reçoit** fait aussi tourner CemuDS-gcc. Dans sa liste de jeux, les entrées
+  « WiiU GamePad Player 1 » à « Player 4 » ouvrent la réception pour ce joueur
+  (`GamePadReceiverActivity`). Il affiche le flux et renvoie son tactile **et sa manette**.
+- Sur la console qui émet, la manette du joueur n s'appelle `gcc-stream-pn`
+  (« GamePad stream Pn »). Le joueur n la reçoit avec le mapping par défaut **seulement s'il n'a
+  encore aucun mapping**. On peut la remapper dans Controller n comme une autre manette.
 
 ## Découverte (UDP 27016)
 
@@ -27,7 +30,7 @@ corps donne le type. La console refuse un message entrant de plus de 1024 octets
 
 | type | sens | corps après le type |
 |---|---|---|
-| 1 HELLO | app → console | `GCCV` ‖ version 1 ‖ but (0) ‖ cadran (0) |
+| 1 HELLO | app → console | `GCCV` ‖ version 1 ‖ but (0) ‖ joueur (0 à 7) |
 | 2 PAKE_B | console → app | pB (32) |
 | 3 PAKE_A | app → console | pA (32) ‖ cA (16) |
 | 4 WELCOME | console → app | mode (1/0) ‖ cB (16, des zéros sans code) ‖ largeur (2) ‖ hauteur (2) |
@@ -36,6 +39,7 @@ corps donne le type. La console refuse un message entrant de plus de 1024 octets
 | 7 KEYFRAME | app → console | compteur (4) ‖ MAC (8) : demande une image clé |
 | 8 PING | app → console | rien : garde la session (silence de plus de 3 s = fin) |
 | 9 BYE | app → console | rien |
+| 10 INPUT | app → console | compteur (4) ‖ boutons (4) ‖ 8 axes (2 chacun, −32767…32767) ‖ MAC (8) |
 
 - **Appairage** : SPAKE2, avec exactement les calculs de `docs/PAIRING_PROTOCOL.md` de GCC (même `w`, mêmes M
   et N, même dérivation). La seule différence est l'octet de but, **2** (« flux GamePad »). Une clé
@@ -45,8 +49,15 @@ corps donne le type. La console refuse un message entrant de plus de 1024 octets
   `HMAC(kmac, "video")`, celle du tactile et des demandes est `HMAC(kmac, "touch")`. Le compteur est
   strictement croissant dans chaque sens. Sans code, le MAC vaut des zéros et n'est pas vérifié.
 - **Limite d'essais** : 5 preuves fausses bloquent l'adresse 60 s (16 adresses suivies au plus).
-- **Un seul appareil à la fois** : le dernier appairé prend l'écran, ce qui laisse revenir sans attendre
-  un appareil qui a perdu le WiFi.
+- **Un appareil par joueur** : pour un même joueur, le dernier appairé prend la place, ce qui laisse
+  revenir sans attendre un appareil qui a perdu le WiFi. Tant que les cadrans n'existent pas, tous
+  reçoivent l'image entière.
+- **Manette (INPUT)** : c'est un état complet, envoyé à chaque changement. Bit i des boutons =
+  A, B, X, Y, L1, R1, Start, Select, L3, R3 (dans cet ordre). Les axes : stick gauche X, Y ; stick
+  droit X, Y ; gâchettes gauche, droite (0…1) ; croix X, Y. Le récepteur ramène sa manette à ce
+  format : RX/RY deviennent le stick droit, BRAKE/GAS et les boutons L2/R2 les gâchettes, les
+  touches de la croix la croix. La console ne transmet à Cemu que ce qui a changé, et relâche
+  tout quand l'appareil part.
 - **Coordonnées du tactile** : de 0 à 65535 sur l'image du flux. La console les ramène sur l'écran
   du GamePad.
 - **Wi-Fi trop lent** : quand la file d'envoi est pleine, la console jette les images jusqu'à la
@@ -63,3 +74,6 @@ pas affichée sur la console.
 
 - Les cadrans (étape 5) et le choix de l'image TV (cahier des charges, 2.3).
 - Le chiffrement. Comme pour la manette de GCC, l'image est signée mais pas chiffrée.
+- Les boutons à l'écran sur l'appareil qui reçoit. Pour l'instant, il faut une manette physique ;
+  sans elle, seul le tactile marche.
+- Le mouvement (gyroscope) de l'appareil qui reçoit.

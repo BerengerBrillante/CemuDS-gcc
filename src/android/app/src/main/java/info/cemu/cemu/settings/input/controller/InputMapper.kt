@@ -147,6 +147,49 @@ object InputMapper {
             }
         }
 
+        mapInputs(
+            controllerIndex,
+            controllerType,
+            GccVirtualPads.stableDescriptor(device),
+            device.name,
+            inputs,
+        )
+    }
+
+    /**
+     * Default mapping for a controller that sends a standard layout (a device playing through
+     * the GamePad stream, see gccstream/StreamPads): buttons A/B/X/Y, L1/R1, Start/Select,
+     * stick clicks, sticks on X/Y and Z/RZ, triggers on LTRIGGER/RTRIGGER, directions on the hat.
+     */
+    fun mapStandardInputs(descriptor: String, name: String, controllerIndex: Int) {
+        if (NativeInput.isControllerDisabled(controllerIndex)) {
+            return
+        }
+        val standardButtons = setOf(
+            ButtonInputMapping.BUTTON_A, ButtonInputMapping.BUTTON_B,
+            ButtonInputMapping.BUTTON_X, ButtonInputMapping.BUTTON_Y,
+            ButtonInputMapping.BUTTON_L1, ButtonInputMapping.BUTTON_R1,
+            ButtonInputMapping.BUTTON_START, ButtonInputMapping.BUTTON_SELECT,
+            ButtonInputMapping.BUTTON_THUMBL, ButtonInputMapping.BUTTON_THUMBR,
+        )
+        val standardAxes = setOf(
+            MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ,
+            MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_RTRIGGER,
+            MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y,
+        )
+        val inputs = mutableMapOf<InputMapping, Boolean>()
+        standardButtons.forEach { inputs[it] = true }
+        AxisInputMapping.entries.filter { it.axisCode in standardAxes }.forEach { inputs[it] = true }
+        mapInputs(controllerIndex, NativeInput.getControllerType(controllerIndex), descriptor, name, inputs)
+    }
+
+    private fun mapInputs(
+        controllerIndex: Int,
+        controllerType: Int,
+        descriptor: String,
+        name: String,
+        inputs: MutableMap<InputMapping, Boolean>,
+    ) {
         val buttons = getNativeButtonsForControllerType(controllerType)
 
         for (button in buttons) {
@@ -163,8 +206,8 @@ object InputMapper {
                 mapKeyCodeToMappingId(
                     controllerIndex,
                     buttonId,
-                    GccVirtualPads.stableDescriptor(device),
-                    device.name,
+                    descriptor,
+                    name,
                     mapping.keyCode
                 )
             }
@@ -173,8 +216,8 @@ object InputMapper {
                 mapAxisCodeToMappingId(
                     controllerIndex,
                     buttonId,
-                    GccVirtualPads.stableDescriptor(device),
-                    device.name,
+                    descriptor,
+                    name,
                     mapping.axisCode,
                     mapping.isPositive,
                 )

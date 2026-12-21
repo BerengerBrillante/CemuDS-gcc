@@ -88,7 +88,7 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
         setActiveController(inputControllers.firstOrNull())
         _controllers.value = inputControllers
 
-        NativeInput.setControllers(gameControllers.map { it.toControllerInfo() }.toTypedArray())
+        NativeInput.setControllers(info.cemu.cemu.gccstream.StreamPads.allControllerInfos())
 
         return gameControllers.isNotEmpty()
     }

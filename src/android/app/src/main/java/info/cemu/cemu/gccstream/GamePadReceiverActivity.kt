@@ -1,0 +1,312 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package info.cemu.cemu.gccstream
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.view.InputDevice
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import info.cemu.cemu.common.ui.components.ActivityContent
+import info.cemu.cemu.common.ui.localization.tr
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * "WiiU GamePad Player N" in the games list: this device plays as player N of a console that
+ * streams its GamePad screen. It shows the image, and sends back its touches and its controller.
+ */
+class GamePadReceiverActivity : ComponentActivity() {
+    private sealed interface State {
+        object Searching : State
+        data class AskCode(val console: StreamingConsole, val wrongCode: Boolean) : State
+        data class Connecting(val console: StreamingConsole) : State
+        data class Playing(val width: Int, val height: Int) : State
+    }
+
+    private var state by mutableStateOf<State>(State.Searching)
+    private var consoles by mutableStateOf(emptyList<StreamingConsole>())
+    private var receiver: GamePadReceiver? = null
+    private val player by lazy { intent.getIntExtra(EXTRA_PLAYER, 0) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+        setContent {
+            ActivityContent {
+                when (val s = state) {
+                    State.Searching -> SearchScreen()
+                    is State.AskCode -> CodeDialog(s)
+                    is State.Connecting -> Busy(tr("Connecting to {0}…", s.console.name))
+                    is State.Playing -> PlayScreen(s)
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        receiver?.stop()
+        receiver = null
+        super.onDestroy()
+    }
+
+    // ---- Screens ----
+
+    @Composable
+    private fun SearchScreen() {
+        LaunchedEffect(Unit) {
+            while (state == State.Searching) {
+                consoles = withContext(Dispatchers.IO) { GamePadReceiver.discover() }
+            }
+        }
+        Column(
+            modifier = Modifier.fillMaxSize().padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(tr("WiiU GamePad Player {0}", player + 1), style = MaterialTheme.typography.headlineMedium)
+            Text(tr("Looking for a console streaming its GamePad screen (Controller settings, \"Show the second screen on it\")…"))
+            consoles.forEach { console ->
+                Text(
+                    text = console.name + "  (" + console.address.hostAddress + ")",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { choose(console) }
+                        .padding(12.dp),
+                )
+            }
+            if (consoles.isEmpty()) CircularProgressIndicator()
+        }
+    }
+
+    @Composable
+    private fun CodeDialog(s: State.AskCode) {
+        var code by remember { mutableStateOf(savedCode(s.console)?.toString() ?: "") }
+        AlertDialog(
+            onDismissRequest = { state = State.Searching },
+            title = { Text(tr("Pairing code")) },
+            text = {
+                Column {
+                    Text(
+                        if (s.wrongCode) tr("Wrong code. The code is shown on the console, in its controller settings.")
+                        else tr("The code is shown on the console, in its controller settings.")
+                    )
+                    OutlinedTextField(
+                        value = code,
+                        onValueChange = { value -> code = value.filter { it.isDigit() }.take(6) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        singleLine = true,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = code.length == 6, onClick = { connect(s.console, code.toInt()) }) {
+                    Text(tr("Connect"))
+                }
+            },
+            dismissButton = { TextButton(onClick = { state = State.Searching }) { Text(tr("Cancel")) } },
+        )
+    }
+
+    @Composable
+    private fun Busy(text: String) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            CircularProgressIndicator()
+            Text(text, modifier = Modifier.padding(16.dp))
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    @Composable
+    private fun PlayScreen(s: State.Playing) {
+        Box(
+            modifier = Modifier.fillMaxSize().background(Color.Black),
+            contentAlignment = Alignment.Center,
+        ) {
+            AndroidView(
+                modifier = Modifier.aspectRatio(s.width.toFloat() / s.height),
+                factory = { context ->
+                    SurfaceView(context).apply {
+                        holder.addCallback(object : SurfaceHolder.Callback {
+                            override fun surfaceCreated(holder: SurfaceHolder) {
+                                receiver?.setSurface(holder.surface)
+                            }
+
+                            override fun surfaceChanged(holder: SurfaceHolder, f: Int, w: Int, h: Int) {}
+
+                            override fun surfaceDestroyed(holder: SurfaceHolder) {
+                                receiver?.setSurface(null)
+                            }
+                        })
+                        setOnTouchListener { view, event ->
+                            val action = when (event.actionMasked) {
+                                MotionEvent.ACTION_DOWN -> 0
+                                MotionEvent.ACTION_MOVE -> 1
+                                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> 2
+                                else -> return@setOnTouchListener true
+                            }
+                            receiver?.sendTouch(action, event.x / view.width, event.y / view.height)
+                            true
+                        }
+                    }
+                },
+            )
+        }
+    }
+
+    // ---- Session ----
+
+    private fun choose(console: StreamingConsole) {
+        if (!console.needsCode) {
+            connect(console, 0)
+            return
+        }
+        state = State.AskCode(console, wrongCode = false)
+    }
+
+    private fun connect(console: StreamingConsole, code: Int) {
+        state = State.Connecting(console)
+        receiver?.stop()
+        val r = GamePadReceiver(console, player, code, object : GamePadReceiver.Listener {
+            override fun onConnected(width: Int, height: Int) {
+                if (console.needsCode) saveCode(console, code)
+                runOnUiThread { state = State.Playing(width, height) }
+            }
+
+            override fun onDisconnected(reason: GamePadReceiver.Reason?) {
+                runOnUiThread {
+                    if (receiver == null || isFinishing) return@runOnUiThread
+                    receiver = null
+                    state = if (reason == GamePadReceiver.Reason.WRONG_CODE)
+                        State.AskCode(console, wrongCode = true)
+                    else
+                        State.Searching
+                }
+            }
+        })
+        receiver = r
+        r.start()
+    }
+
+    private fun prefs() = getSharedPreferences("gcc_gamepad_receiver", Context.MODE_PRIVATE)
+
+    // Remembered per console name: Android may change the address, the name stays.
+    private fun savedCode(console: StreamingConsole): Int? =
+        prefs().getInt("code_" + console.name, 0).takeIf { it in 100000..999999 }
+
+    private fun saveCode(console: StreamingConsole, code: Int) =
+        prefs().edit().putInt("code_" + console.name, code).apply()
+
+    // ---- Controller: sent in the standard layout (see StreamPads) ----
+
+    private var buttons = 0
+    private val axes = FloatArray(StreamPads.STANDARD_AXES.size)
+
+    private fun isController(source: Int) =
+        source and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD ||
+            source and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK ||
+            source and InputDevice.SOURCE_DPAD == InputDevice.SOURCE_DPAD
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val r = receiver
+        if (state !is State.Playing || r == null || !isController(event.source)) return super.dispatchKeyEvent(event)
+        if (event.keyCode == KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
+        val down = event.action == KeyEvent.ACTION_DOWN
+        if (event.action != KeyEvent.ACTION_DOWN && event.action != KeyEvent.ACTION_UP) return true
+        val value = if (down) 1f else 0f
+        when (event.keyCode) {
+            // The triggers and the directions always go as axes.
+            KeyEvent.KEYCODE_BUTTON_L2 -> axes[4] = value
+            KeyEvent.KEYCODE_BUTTON_R2 -> axes[5] = value
+            KeyEvent.KEYCODE_DPAD_LEFT -> axes[6] = if (down) -1f else 0f
+            KeyEvent.KEYCODE_DPAD_RIGHT -> axes[6] = value
+            KeyEvent.KEYCODE_DPAD_UP -> axes[7] = if (down) -1f else 0f
+            KeyEvent.KEYCODE_DPAD_DOWN -> axes[7] = value
+            else -> {
+                val i = StreamPads.STANDARD_KEYS.indexOf(event.keyCode)
+                if (i < 0) return super.dispatchKeyEvent(event)
+                buttons = if (down) buttons or (1 shl i) else buttons and (1 shl i).inv()
+            }
+        }
+        r.sendInput(buttons, axes)
+        return true
+    }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        val r = receiver
+        if (state !is State.Playing || r == null || !isController(event.source) ||
+            event.action != MotionEvent.ACTION_MOVE
+        ) return super.dispatchGenericMotionEvent(event)
+        fun axis(vararg codes: Int): Float {
+            val device = event.device ?: return 0f
+            val code = codes.firstOrNull { device.getMotionRange(it, event.source) != null } ?: return 0f
+            return event.getAxisValue(code)
+        }
+        axes[0] = axis(MotionEvent.AXIS_X)
+        axes[1] = axis(MotionEvent.AXIS_Y)
+        axes[2] = axis(MotionEvent.AXIS_Z, MotionEvent.AXIS_RX)
+        axes[3] = axis(MotionEvent.AXIS_RZ, MotionEvent.AXIS_RY)
+        axes[4] = maxOf(axis(MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_BRAKE), 0f)
+        axes[5] = maxOf(axis(MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_GAS), 0f)
+        if (event.device?.getMotionRange(MotionEvent.AXIS_HAT_X, event.source) != null) {
+            axes[6] = event.getAxisValue(MotionEvent.AXIS_HAT_X)
+            axes[7] = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
+        }
+        r.sendInput(buttons, axes)
+        return true
+    }
+
+    companion object {
+        const val EXTRA_PLAYER = "player"
+
+        fun intent(context: Context, player: Int) =
+            Intent(context, GamePadReceiverActivity::class.java).putExtra(EXTRA_PLAYER, player)
+    }
+}
