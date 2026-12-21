@@ -92,7 +92,7 @@ class GamePadReceiver(
             socket = s
             s.connect(InetSocketAddress(console.address, GamePadStreamServer.PORT), 3000)
             s.tcpNoDelay = true
-            s.soTimeout = 5000
+            s.soTimeout = 10_000
             val input = DataInputStream(s.getInputStream())
             val out = s.getOutputStream()
             output = out
@@ -156,7 +156,7 @@ class GamePadReceiver(
             reason = null
         } catch (e: Exception) {
             if (!running) reason = null
-            Log.i(TAG, "session ended: ${e.message}")
+            Log.i(TAG, "session ended: $e")
         } finally {
             running = false
             try { socket?.close() } catch (_: Exception) {}

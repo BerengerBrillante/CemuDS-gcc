@@ -16,11 +16,6 @@
 - [ ] **B7 — Refaire l'écran des manettes sur le modèle d'Eden-gcc** (gros chantier, après B1–B6).
 
 ## 📚 Liste des jeux
-- [ ] **B8 — Un seul GamePad à recevoir**, plus quatre : une seule personne par manette et par app.
-- [ ] **B9 — Barre de recherche plus étroite**, l'icône GamePad sur la même ligne.
-- [ ] **B10 — Titres des jeux centrés.**
-- [ ] **B11 — Bouton « options d'affichage »** dans la barre : avec / sans titres. C'est là qu'iront
-  ensuite le carrousel et le nombre de colonnes (voir IDEES).
 
 ## 🌍 Plus tard
 - [ ] **B12 — Traductions français et espagnol.**

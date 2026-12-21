@@ -51,6 +51,6 @@ object GamePadStreamSettings {
     /** Stream size and bit rate (step 6 will make them adjustable). */
     const val WIDTH = 1280
     const val HEIGHT = 720
-    const val BIT_RATE = 8_000_000
+    const val BIT_RATE = 5_000_000
     const val FRAME_RATE = 60
 }

@@ -4,10 +4,7 @@ package info.cemu.cemu.gccstream
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.net.wifi.p2p.WifiP2pConfig
 import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pManager
@@ -70,9 +67,39 @@ object WifiDirect {
         })
     }
 
+    /**
+     * The network's name and password are not left to Android: they come from this console's
+     * name and its pairing code, so a device that knows the code joins it directly (no Wi-Fi
+     * Direct invitation, which the Retroid Pocket 5 had refused: INFORMATION_IS_CURRENTLY_UNAVAILABLE).
+     */
     @SuppressLint("MissingPermission")
     private fun create(m: WifiP2pManager, c: WifiP2pManager.Channel) {
-        m.createGroup(c, object : WifiP2pManager.ActionListener {
+        m.requestDeviceInfo(c) { me ->
+            val name = networkName(me?.deviceName ?: Build.MODEL)
+            val code = if (GamePadStreamSettings.isWithoutCode()) null else GamePadStreamSettings.code()
+            val config = WifiP2pConfig.Builder()
+                .setNetworkName(name)
+                .setPassphrase(passphrase(code))
+                .enablePersistentMode(false)
+                .build()
+            createGroup(m, c, config)
+        }
+    }
+
+    /** Wi-Fi Direct network name of a console, from its Wi-Fi Direct device name. */
+    fun networkName(deviceName: String): String =
+        "DIRECT-CE-" + deviceName.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.take(22)
+
+    /** Network password: from the pairing code, or a fixed one for a console without code. */
+    fun passphrase(code: Int?): String = if (code == null) "cemudsgcc" else "cemugcc$code"
+
+    /** Code typed on this device to join a console's network, reused for the pairing. */
+    @Volatile
+    var lastCode: Int? = null
+
+    @SuppressLint("MissingPermission")
+    private fun createGroup(m: WifiP2pManager, c: WifiP2pManager.Channel, config: WifiP2pConfig) {
+        m.createGroup(c, config, object : WifiP2pManager.ActionListener {
             override fun onSuccess() = readGroup(m, c, attempts = 10)
             override fun onFailure(reason: Int) {
                 _error.value = "Wi-Fi Direct refused (${reasonText(reason)})"
@@ -123,47 +150,48 @@ object WifiDirect {
     private val _peers = MutableStateFlow<List<WifiP2pDevice>>(emptyList())
     val peers: StateFlow<List<WifiP2pDevice>> = _peers.asStateFlow()
 
-    private var receiver: BroadcastReceiver? = null
+    private var looking = false
+    private val handler = android.os.Handler(Looper.getMainLooper())
 
+    /**
+     * Asked every 2 s rather than on Android's "peers changed" broadcast: some firmwares (Retroid
+     * Pocket 5) send it only to apps with the location permission, which CemuDS-gcc does not ask.
+     */
     @SuppressLint("MissingPermission")
     fun startLookingForConsoles(context: Context) {
         val (m, c) = init(context) ?: return
-        if (receiver == null) {
-            val r = object : BroadcastReceiver() {
-                override fun onReceive(ctx: Context, intent: Intent) {
-                    m.requestPeers(c) { list ->
-                        // The consoles that already made their network first.
-                        _peers.value = list?.deviceList.orEmpty().sortedByDescending { it.isGroupOwner }
-                    }
-                }
+        if (looking) return
+        looking = true
+        var round = 0
+        fun poll() {
+            if (!looking) return
+            if (round++ % 10 == 0) m.discoverPeers(c, null)
+            m.requestPeers(c) { list ->
+                // The consoles that already made their network first.
+                _peers.value = list?.deviceList.orEmpty().sortedByDescending { it.isGroupOwner }
             }
-            context.applicationContext.registerReceiver(r, IntentFilter(WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION))
-            receiver = r
+            handler.postDelayed({ poll() }, 2000)
         }
-        m.discoverPeers(c, null)
+        poll()
     }
 
     fun stopLookingForConsoles(context: Context) {
         val (m, c) = init(context) ?: return
-        receiver?.let {
-            try {
-                context.applicationContext.unregisterReceiver(it)
-            } catch (_: Exception) {
-            }
-        }
-        receiver = null
+        looking = false
         m.stopPeerDiscovery(c, null)
     }
 
-    /** Joins the console's group; Android may ask the user to confirm. */
+    /** Joins the network of [device] with the console's code ([code] null: console without code). */
     @SuppressLint("MissingPermission")
-    fun join(context: Context, device: WifiP2pDevice, onResult: (String?) -> Unit) {
+    fun join(context: Context, device: WifiP2pDevice, code: Int?, onResult: (String?) -> Unit) {
         val (m, c) = init(context) ?: run { onResult("Wi-Fi Direct is not available"); return }
-        val config = WifiP2pConfig().apply {
-            deviceAddress = device.deviceAddress
-            // The console keeps the group: this device only joins it.
-            groupOwnerIntent = 0
-        }
+        lastCode = code
+        val config = WifiP2pConfig.Builder()
+            .setNetworkName(networkName(device.deviceName))
+            .setPassphrase(passphrase(code))
+            .enablePersistentMode(false)
+            .build()
+        Log.i(TAG, "joining ${networkName(device.deviceName)}")
         m.connect(c, config, object : WifiP2pManager.ActionListener {
             override fun onSuccess() = onResult(null)
             override fun onFailure(reason: Int) = onResult("Wi-Fi Direct refused (${reasonText(reason)})")

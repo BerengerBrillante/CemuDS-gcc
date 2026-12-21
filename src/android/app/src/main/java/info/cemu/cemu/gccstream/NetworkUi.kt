@@ -2,6 +2,7 @@
 
 package info.cemu.cemu.gccstream
 
+import android.net.wifi.p2p.WifiP2pDevice
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
@@ -101,6 +102,20 @@ fun WifiDirectConsoles() {
     val peers by WifiDirect.peers.collectAsState()
     var looking by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    var joining by remember { mutableStateOf<WifiP2pDevice?>(null) }
+    joining?.let { device ->
+        JoinCodeDialog(
+            consoleName = device.deviceName,
+            onDismiss = { joining = null },
+            onJoin = { code ->
+                joining = null
+                message = tr("Joining {0}…", device.deviceName)
+                WifiDirect.join(context, device, code) { error ->
+                    message = error ?: tr("Joined. The console appears above in a few seconds.")
+                }
+            },
+        )
+    }
     val look = rememberWithWifiDirectPermission(onRefused = { message = tr("Permission refused.") }) {
         looking = true
         WifiDirect.startLookingForConsoles(context)
@@ -114,16 +129,13 @@ fun WifiDirectConsoles() {
         if (!looking) {
             Button(onClick = look) { Text(tr("Look for consoles nearby (Wi-Fi Direct)")) }
         } else {
-            if (peers.isEmpty()) Text(tr("Looking… On the console: controller settings, \"Create a network to play\"."))
+            if (peers.isEmpty()) Text(tr("Looking… On the console: General settings, GamePad position, Stream out, \"Create a network to play\"."))
             peers.forEach { device ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
-                            message = tr("Joining {0}…", device.deviceName)
-                            WifiDirect.join(context, device) { error -> message = error }
-                        }
+                        .clickable { joining = device }
                         .padding(12.dp),
                 ) {
                     Text(device.deviceName, style = MaterialTheme.typography.titleLarge)
@@ -154,4 +166,38 @@ private fun qrBitmap(text: String): ImageBitmap {
         }
     }
     return bitmap.asImageBitmap()
+}
+
+/** The console's code opens its network (and then pairs). Empty: a console without code. */
+@Composable
+private fun JoinCodeDialog(consoleName: String, onDismiss: () -> Unit, onJoin: (Int?) -> Unit) {
+    var code by remember { mutableStateOf("") }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(consoleName) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("Type the code shown on the console's screen."))
+                androidx.compose.material3.OutlinedTextField(
+                    value = code,
+                    onValueChange = { value -> code = value.filter { it.isDigit() }.take(6) },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
+                    ),
+                )
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(
+                enabled = code.length == 6,
+                onClick = { onJoin(code.toInt()) },
+            ) { Text(tr("Join")) }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = { onJoin(null) }) {
+                Text(tr("Console without code"))
+            }
+        },
+    )
 }

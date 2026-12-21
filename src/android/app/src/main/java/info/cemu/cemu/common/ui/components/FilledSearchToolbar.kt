@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,8 +67,9 @@ fun FilledSearchToolbar(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 ),
+                // Narrow, so the buttons after it share the line (CemuDS-gcc).
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .widthIn(max = 360.dp)
                     .height(IntrinsicSize.Min)
                     .padding(8.dp),
                 shape = RoundedCornerShape(24.dp),

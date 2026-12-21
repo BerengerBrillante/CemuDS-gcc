@@ -5,8 +5,6 @@ import android.os.Looper
 import android.util.Log
 import android.view.Surface
 import android.view.SurfaceHolder
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import androidx.datastore.core.DataStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -29,6 +27,7 @@ import info.cemu.cemu.gccstream.GamePadEncoder
 import info.cemu.cemu.gccstream.GamePadStreamServer
 import info.cemu.cemu.gccstream.GamePadStreamSettings
 import info.cemu.cemu.gccstream.StreamPads
+import info.cemu.cemu.gccstream.MainThreadWatchdog
 import info.cemu.cemu.nativeinterface.NativeEmulation
 import info.cemu.cemu.nativeinterface.NativeEmulation.PrepareTitleResult
 import info.cemu.cemu.nativeinterface.NativeInput
@@ -225,24 +224,10 @@ class EmulationViewModel(
     val isPadStreaming = _isPadStreaming.asStateFlow()
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile
     private var padEncoder: GamePadEncoder? = null
+    private val encoderLock = Any()
     private var padStreamServer: GamePadStreamServer? = null
-
-    /** Runs [block] on the main thread (where the surface callbacks run) and waits for it. */
-    private fun <T> onMain(block: () -> T): T? {
-        if (Looper.myLooper() == Looper.getMainLooper()) return block()
-        var result: T? = null
-        val done = CountDownLatch(1)
-        mainHandler.post {
-            try {
-                result = block()
-            } finally {
-                done.countDown()
-            }
-        }
-        done.await(5, TimeUnit.SECONDS)
-        return result
-    }
 
     /** Gives Cemu [surface] as its GamePad window, as the on-screen pad view does. */
     private fun attachPadSurface(surface: Surface, width: Int, height: Int) {
@@ -269,10 +254,13 @@ class EmulationViewModel(
 
     private fun startPadStream() {
         if (padStreamServer != null || !GamePadStreamSettings.isStreamOut()) return
+        MainThreadWatchdog.start()
         val listener = object : GamePadStreamServer.Listener {
-            override fun onDeviceReady(): GamePadEncoder? = onMain {
-                padEncoder?.let { return@onMain it }
-                val server = padStreamServer ?: return@onMain null
+            // Called on the network threads. The main thread is never waited for: a blocked
+            // main thread froze the game (ANR) while a device came and went.
+            override fun onDeviceReady(): GamePadEncoder? = synchronized(encoderLock) {
+                padEncoder?.let { return it }
+                val server = padStreamServer ?: return null
                 try {
                     val encoder = GamePadEncoder(
                         GamePadStreamSettings.WIDTH,
@@ -282,27 +270,37 @@ class EmulationViewModel(
                         server::sendFrame,
                     )
                     padEncoder = encoder
-                    // The on-screen pad view goes away (and gives back the pad window).
-                    _isPadStreaming.value = true
-                    attachPadSurface(encoder.inputSurface, encoder.width, encoder.height)
+                    mainHandler.post {
+                        if (padEncoder !== encoder) return@post
+                        // The on-screen pad view goes away (and gives back the pad window).
+                        _isPadStreaming.value = true
+                        attachPadSurface(encoder.inputSurface, encoder.width, encoder.height)
+                    }
                     encoder
                 } catch (e: Exception) {
-                    Log.w("GamePadStream", "encoder failed: ${e.message}")
-                    stopPadEncoder()
+                    Log.w("GamePadStream", "encoder failed: $e")
                     null
                 }
             }
 
             override fun onDeviceGone() {
-                onMain { stopPadEncoder() }
+                val encoder = synchronized(encoderLock) {
+                    padEncoder.also { padEncoder = null }
+                } ?: return
+                mainHandler.post {
+                    detachPadSurface()
+                    _isPadStreaming.value = false
+                    // Released away from the main thread: it waits for the encoder's thread.
+                    Thread({ encoder.release() }, "GamePadStream-release").start()
+                }
             }
 
             override fun onPlayerJoined(player: Int) {
-                onMain { StreamPads.connect(player) }
+                mainHandler.post { StreamPads.connect(player) }
             }
 
             override fun onPlayerLeft(player: Int) {
-                onMain { StreamPads.disconnect(player) }
+                mainHandler.post { StreamPads.disconnect(player) }
             }
 
             override fun onKey(player: Int, keyCode: Int, isPressed: Boolean) =
@@ -326,8 +324,7 @@ class EmulationViewModel(
     }
 
     private fun stopPadEncoder() {
-        val encoder = padEncoder
-        padEncoder = null
+        val encoder = synchronized(encoderLock) { padEncoder.also { padEncoder = null } }
         if (encoder != null) {
             detachPadSurface()
             encoder.release()
