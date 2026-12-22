@@ -180,7 +180,7 @@ namespace snd_core
 		// CemuDS-gcc: with the screens swapped, the TV's sound goes to the streamed device
 		const bool isStreamed = PadAudioTap::IsActive();
 		const bool isMoved = isStreamed && WindowSystem::GetWindowInfo().swap_screens;
-		if (isMoved || (isStreamed && PadAudioTap::IsWholeGame()))
+		if (isMoved || (isStreamed && (PadAudioTap::IsWholeGame() || WindowSystem::GetWindowInfo().pad_shows_tv)))
 			PadAudioTap::Mix(sampleData, AX_SAMPLES_PER_3MS_48KHZ, sampleCount / AX_SAMPLES_PER_3MS_48KHZ);
 		for (sint32 i = 0; i < sampleCount; ++i)
 		{
@@ -319,7 +319,7 @@ namespace snd_core
 		const uint32 channels = g_padAudio ? g_padAudio->GetChannels() : AX_DRC_CHANNEL_COUNT;
 		sint16* outputChannel = tempDRCChannelData + AX_SAMPLES_PER_3MS_48KHZ * tempDRCAudioBlockCounter * channels;
 		// CemuDS-gcc: streamed to another device: silence here, this output still paces the game
-		const bool isStreamed = PadAudioTap::IsActive() && (PadAudioTap::IsWholeGame() || !WindowSystem::GetWindowInfo().swap_screens);
+		const bool isStreamed = PadAudioTap::IsActive() && (PadAudioTap::IsWholeGame() || !(WindowSystem::GetWindowInfo().swap_screens || WindowSystem::GetWindowInfo().pad_shows_tv));
 		if (isStreamed)
 			PadAudioTap::Mix(sampleData, AX_SAMPLES_PER_3MS_48KHZ, sampleCount / AX_SAMPLES_PER_3MS_48KHZ);
 		// the TV's block came just before: the frame is complete

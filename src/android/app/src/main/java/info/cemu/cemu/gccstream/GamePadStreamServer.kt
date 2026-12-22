@@ -34,14 +34,11 @@ class GamePadStreamServer(
     private val listener: Listener,
 ) {
     interface Listener {
-        /**
-         * A device is paired: start encoding (or keep the running encoder) and give the encoder to
-         * [attach], while it cannot be replaced. False if there is none.
-         */
-        fun onDeviceReady(attach: (GamePadEncoder) -> Unit): Boolean
+        /** A device is paired: the maker of the devices' images, started if needed. Null if it cannot. */
+        fun onDeviceReady(): GamePadSplitter?
 
-        /** The biggest image height the devices ask for ([CMD_RESOLUTION]). */
-        fun onResolution(height: Int) {}
+        /** Whether some device shows a part of the TV ([StreamView]). */
+        fun onTvWanted(wanted: Boolean) {}
 
         /** The last device left: stop encoding. */
         fun onDeviceGone()
@@ -175,6 +172,7 @@ class GamePadStreamServer(
     private fun handshake(socket: Socket) {
         val address = socket.inetAddress
         var isPairing = true
+        var session: Session? = null
         try {
             socket.tcpNoDelay = true
             // Android lets megabytes of images wait here, up to seconds of delay. Small, the late
@@ -240,6 +238,7 @@ class GamePadStreamServer(
             socket.soTimeout = SILENCE_TIMEOUT_MS
             val wantsAudio = hello[6].toInt() and HELLO_AUDIO != 0
             val newSession = Session(socket, output, keys, player, wantsAudio)
+            session = newSession
             synchronized(lock) {
                 // One device per player: the last one paired takes the place (a device that lost
                 // its Wi-Fi for a moment comes back without waiting).
@@ -247,24 +246,15 @@ class GamePadStreamServer(
                 sessions[player] = newSession
             }
             listener.onPlayerJoined(player)
-            val hasEncoder = listener.onDeviceReady { encoder ->
-                encoder.setBitRate(rate.current)
-                val welcome = ByteBuffer.allocate(1 + 1 + 16 + 4).order(ByteOrder.LITTLE_ENDIAN)
-                    .put(T_WELCOME.toByte())
-                    .put(if (keys.video == null) 0 else 1)
-                    .put(proof)
-                    .putShort(encoder.width.toShort())
-                    .putShort(encoder.height.toShort())
-                    .array()
-                newSession.welcome(welcome, encoder)
-            }
-            if (!hasEncoder) {
+            val splitter = listener.onDeviceReady()
+            if (splitter == null) {
                 newSession.close()
                 return
             }
+            newSession.begin(splitter, proof)
             newSession.startWriter()
             updateAudio()
-            newSession.encoder?.requestKeyFrame()
+            newSession.requestKeyFrame()
             Log.i(TAG, "streaming the GamePad screen to $address")
             newSession.readLoop(input)
         } catch (e: Exception) {
@@ -283,6 +273,10 @@ class GamePadStreamServer(
                 }
             }
             updateAudio()
+            session?.let {
+                it.end()
+                updateTv()
+            }
             if (left >= 0) listener.onPlayerLeft(left)
             if (wasLast) listener.onDeviceGone()
         }
@@ -293,26 +287,8 @@ class GamePadStreamServer(
         current.forEach { it.sendRumble(milliseconds, amplitude) }
     }
 
-    private val rate = StreamRate(GamePadStreamSettings.BIT_RATE)
-
-    /** The quality chosen on the device: the most the image uses. */
-    fun setBitRate(encoder: GamePadEncoder?, bitRate: Int) {
-        encoder?.setBitRate(rate.setMax(bitRate))
-    }
-
-    /** The image changes size: the devices are told, then get only [encoder]'s images. */
-    fun changeEncoder(encoder: GamePadEncoder) {
-        encoder.setBitRate(rate.current)
-        synchronized(lock) { sessions.values.toList() }.forEach { it.changeEncoder(encoder) }
-        encoder.requestKeyFrame()
-    }
-
-    /** Called by the encoder's thread for each encoded frame. */
-    fun sendFrame(encoder: GamePadEncoder, data: ByteArray, isConfig: Boolean, isKey: Boolean, ptsUs: Long) {
-        // Until the image is cut in quadrants, every device gets the whole image.
-        val current = synchronized(lock) { sessions.values.toList() }
-        current.forEach { it.sendVideo(encoder, data, isConfig, isKey, ptsUs) }
-    }
+    private fun updateTv() =
+        listener.onTvWanted(synchronized(lock) { sessions.values.any { it.view != StreamView.FULL } })
 
     private class Queued(val bytes: ByteArray, val queuedAt: Long) {
         val isImage get() = bytes[0].toInt() == T_VIDEO
@@ -330,14 +306,20 @@ class GamePadStreamServer(
         private var lastButtons = 0
         private val lastAxes = FloatArray(StreamPads.STANDARD_AXES.size)
 
-        /** Null until the device is welcomed: nothing else may be sent before. */
+        // What the device chose in its menu. Only its own thread writes them.
         @Volatile
-        var encoder: GamePadEncoder? = null
+        var view = StreamView.FULL
             private set
+        private var zoom = true
+        private var resolution = StreamResolution.P480
+        private val rate = StreamRate(GamePadStreamSettings.BIT_RATE)
+        private var splitter: GamePadSplitter? = null
 
-        /** Image height this device asks for; 0 before it does. */
+        /** Its own image. Null until the device is welcomed: nothing else may be sent before. */
         @Volatile
-        var wantedHeight = 0
+        private var image: GamePadSplitter.Output? = null
+        private val encoder get() = image?.encoder
+
         private var sendCounter = 0L
         private var lastTouchCounter = 0L
         private val queue = ArrayBlockingQueue<Queued>(QUEUE_FRAMES)
@@ -346,26 +328,71 @@ class GamePadStreamServer(
         // A device that joins only starts on a key frame.
         private var waitingKeyFrame = true
 
-        @Synchronized
-        fun welcome(message: ByteArray, encoder: GamePadEncoder) {
-            send(message, important = true)
-            this.encoder = encoder
+        private fun openOutput(from: GamePadSplitter, size: StreamResolution) =
+            from.open(size.width, size.height, rate.current, view, zoom, ::sendVideo)
+
+        fun begin(from: GamePadSplitter, proof: ByteArray) {
+            splitter = from
+            val first = openOutput(from, resolution)
+            val welcome = ByteBuffer.allocate(1 + 1 + 16 + 4).order(ByteOrder.LITTLE_ENDIAN)
+                .put(T_WELCOME.toByte())
+                .put(if (keys.video == null) 0 else 1)
+                .put(proof)
+                .putShort(first.encoder.width.toShort())
+                .putShort(first.encoder.height.toShort())
+                .array()
+            synchronized(this) {
+                send(welcome, important = true)
+                image = first
+            }
         }
 
-        @Synchronized
-        fun changeEncoder(newEncoder: GamePadEncoder) {
-            if (encoder == null) return
-            encoder = newEncoder
-            // The images still waiting are of the old size.
-            queue.removeIf { it.isImage }
-            waitingKeyFrame = true
-            val body = ByteBuffer.allocate(1 + 4 + 4).order(ByteOrder.LITTLE_ENDIAN)
-                .put(T_SIZE.toByte())
-                .putInt((++sendCounter).toInt())
-                .putShort(newEncoder.width.toShort())
-                .putShort(newEncoder.height.toShort())
-                .array()
-            send(body + mac(keys.video, body), important = true)
+        fun requestKeyFrame() {
+            encoder?.requestKeyFrame()
+        }
+
+        private fun changeResolution(wanted: StreamResolution) {
+            val old = image ?: return
+            if (wanted == resolution) return
+            val new = try {
+                openOutput(splitter ?: return, wanted)
+            } catch (e: Exception) {
+                // This console cannot: the image stays as it is.
+                Log.w(TAG, "size refused: $e")
+                return
+            }
+            resolution = wanted
+            synchronized(this) {
+                image = new
+                // The images still waiting are of the old size.
+                queue.removeIf { it.isImage }
+                waitingKeyFrame = true
+                val body = ByteBuffer.allocate(1 + 4 + 4).order(ByteOrder.LITTLE_ENDIAN)
+                    .put(T_SIZE.toByte())
+                    .putInt((++sendCounter).toInt())
+                    .putShort(new.encoder.width.toShort())
+                    .putShort(new.encoder.height.toShort())
+                    .array()
+                send(body + mac(keys.video, body), important = true)
+            }
+            old.close()
+            new.encoder.requestKeyFrame()
+            Log.i(TAG, "player ${player + 1}: ${wanted.width} x ${wanted.height}")
+        }
+
+        private fun changeView(value: Int) {
+            val (newView, newZoom) = StreamView.ofCommand(value)
+            view = newView
+            zoom = newZoom
+            // The TV first: the part is then cut from it.
+            updateTv()
+            image?.setView(newView, newZoom)
+        }
+
+        /** The device left: its image is no longer made. */
+        fun end() {
+            close()
+            synchronized(this) { image.also { image = null } }?.close()
         }
 
         fun startWriter() {
@@ -491,7 +518,8 @@ class GamePadStreamServer(
                         val action = m[5].toInt()
                         val x = (b.getShort(6).toInt() and 0xFFFF) / 65535f
                         val y = (b.getShort(8).toInt() and 0xFFFF) / 65535f
-                        if (action in 0..2) listener.onTouch(action, x, y)
+                        // A part of the TV is not a touch screen; a finger is still lifted.
+                        if (action == 2 || action in 0..1 && view == StreamView.FULL) listener.onTouch(action, x, y)
                     }
 
                     T_KEYFRAME -> {
@@ -530,13 +558,14 @@ class GamePadStreamServer(
                         if (counter <= lastTouchCounter) continue
                         lastTouchCounter = counter
                         val command = m[5].toInt()
-                        if (command == CMD_RESOLUTION) {
-                            wantedHeight = StreamResolution.ofHeight(b.getInt(6)).height
-                            // One image for all: the device that wants the most decides.
-                            val wanted = synchronized(lock) { sessions.values.maxOfOrNull { it.wantedHeight } }
-                            if (wanted != null && wanted > 0) listener.onResolution(wanted)
-                        } else {
-                            listener.onCommand(player, command, b.getInt(6))
+                        val value = b.getInt(6)
+                        when (command) {
+                            CMD_RESOLUTION -> changeResolution(StreamResolution.ofHeight(value))
+                            CMD_BIT_RATE -> encoder?.setBitRate(
+                                rate.setMax(value.coerceIn(500_000, GamePadStreamSettings.MAX_BIT_RATE)),
+                            )
+                            CMD_VIEW -> changeView(value)
+                            else -> listener.onCommand(player, command, value)
                         }
                     }
 
@@ -630,6 +659,8 @@ class GamePadStreamServer(
         const val CMD_WHOLE_SOUND = 8
         /** Image height: that of a [StreamResolution]. */
         const val CMD_RESOLUTION = 9
+        /** What the device shows: [StreamView.toCommand]. */
+        const val CMD_VIEW = 10
 
         const val MAX_PLAYERS = 8
 

@@ -99,7 +99,14 @@ class GamePadReceiverActivity : ComponentActivity() {
                     is State.Connecting -> Busy(tr("Connecting to {0}…", s.console.name))
                     is State.Playing -> {
                         PlayScreen(s)
-                        androidx.activity.compose.BackHandler { menuOpen = !menuOpen }
+                        androidx.activity.compose.BackHandler {
+                            if (menuOpen && menuPage != MenuPage.MAIN) {
+                                menuPage = MenuPage.MAIN
+                            } else {
+                                menuPage = MenuPage.MAIN
+                                menuOpen = !menuOpen
+                            }
+                        }
                         if (menuOpen) PlayMenu()
                     }
                 }
@@ -344,6 +351,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         val resolution = resolution()
         val quality = prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)
         to.sendCommand(GamePadStreamServer.CMD_RESOLUTION, resolution.height)
+        to.sendCommand(GamePadStreamServer.CMD_VIEW, view.toCommand(viewZoom))
         to.sendCommand(GamePadStreamServer.CMD_BIT_RATE, resolution.bitRate(QUALITY_BIT_RATES[quality]))
     }
 
@@ -479,6 +487,14 @@ class GamePadReceiverActivity : ComponentActivity() {
 
     private var menuOpen by mutableStateOf(false)
     private var touchLocked by mutableStateOf(false)
+
+    private enum class MenuPage { MAIN, DISPLAY, SOUND, CONTROLLER }
+
+    private var menuPage by mutableStateOf(MenuPage.MAIN)
+
+    // Not kept for the next time: another game may not be split.
+    private var view by mutableStateOf(StreamView.FULL)
+    private var viewZoom by mutableStateOf(true)
     private var currentConsole: StreamingConsole? = null
     private var currentCode = 0
 
@@ -532,6 +548,74 @@ class GamePadReceiverActivity : ComponentActivity() {
     }
 
     @Composable
+    private fun viewName(of: StreamView): String = when (of) {
+        StreamView.FULL -> tr("Full screen")
+        StreamView.TOP_LEFT -> tr("Top left")
+        StreamView.TOP_RIGHT -> tr("Top right")
+        StreamView.BOTTOM_LEFT -> tr("Bottom left")
+        StreamView.BOTTOM_RIGHT -> tr("Bottom right")
+        StreamView.TOP -> tr("Top half")
+        StreamView.BOTTOM -> tr("Bottom half")
+        StreamView.LEFT -> tr("Left half")
+        StreamView.RIGHT -> tr("Right half")
+    }
+
+    private fun showView(newView: StreamView, zoom: Boolean) {
+        view = newView
+        viewZoom = zoom
+        receiver?.sendCommand(GamePadStreamServer.CMD_VIEW, newView.toCommand(zoom))
+    }
+
+    @Composable
+    private fun Choice(label: String, chosen: Boolean, modifier: Modifier = Modifier, onPick: () -> Unit) {
+        val padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp)
+        if (chosen) Button(onClick = onPick, modifier = modifier, contentPadding = padding) { Text(label, maxLines = 1) }
+        else androidx.compose.material3.OutlinedButton(onClick = onPick, modifier = modifier, contentPadding = padding) {
+            Text(label, maxLines = 1)
+        }
+    }
+
+    /** The whole image, or this player's part of the TV in a split screen game. */
+    @Composable
+    private fun ViewChoice() {
+        @Composable
+        fun Pair(first: StreamView, second: StreamView) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf(first, second).forEach { choice ->
+                    Choice(viewName(choice), choice == view, Modifier.weight(1f)) { showView(choice, viewZoom) }
+                }
+            }
+        }
+        MenuItem(tr("1 player")) {
+            Choice(viewName(StreamView.FULL), view == StreamView.FULL, Modifier.fillMaxWidth()) {
+                showView(StreamView.FULL, viewZoom)
+            }
+        }
+        MenuItem(tr("Split screen, 3 or 4 players")) {
+            Pair(StreamView.TOP_LEFT, StreamView.TOP_RIGHT)
+            Pair(StreamView.BOTTOM_LEFT, StreamView.BOTTOM_RIGHT)
+        }
+        MenuItem(tr("Split screen, 2 players")) {
+            Pair(StreamView.TOP, StreamView.BOTTOM)
+            Pair(StreamView.LEFT, StreamView.RIGHT)
+            if (view.isHalf) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    Choice(tr("Black bars"), !viewZoom, Modifier.weight(1f)) { showView(view, false) }
+                    Choice(tr("Zoom"), viewZoom, Modifier.weight(1f)) { showView(view, true) }
+                }
+                Text(tr("Zoom fills the screen, but cuts the edges"), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        if (view != StreamView.FULL) {
+            Text(
+                tr("While a device shows a part of the TV, no device shows the GamePad screen"),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            )
+        }
+    }
+
+    @Composable
     private fun PlayMenu() {
         var askQuit by remember { mutableStateOf(false) }
         var askPlayer by remember { mutableStateOf(false) }
@@ -568,129 +652,158 @@ class GamePadReceiverActivity : ComponentActivity() {
                         .verticalScroll(rememberScrollState())
                         .padding(12.dp),
                 ) {
-                    MenuItem(tr("Wii U Home button"), onClick = {
-                        menuOpen = false
-                        pressHome()
-                    })
-                    MenuItem(tr("Swap screens"), onClick = {
-                        menuOpen = false
-                        swapScreens()
-                    }) {
-                        Text(tr("Or double tap with two fingers"), style = MaterialTheme.typography.bodySmall)
-                    }
-                    MenuItem(tr("Player {0}", player + 1), onClick = { askPlayer = true }) {
-                        Text(tr("Change the player this GamePad plays as"), style = MaterialTheme.typography.bodySmall)
-                    }
-                    MenuItem(tr("Recenter the motion"), onClick = {
-                        receiver?.sendCommand(GamePadStreamServer.CMD_RECENTER, 0)
-                        menuOpen = false
-                    }) {
-                        Text(tr("Hold the device straight, then tap"), style = MaterialTheme.typography.bodySmall)
-                    }
-                    MenuItem(tr("Set this position as the centre"), onClick = {
-                        receiver?.sendCommand(GamePadStreamServer.CMD_SET_CENTRE, 0)
-                        menuOpen = false
-                    }) {
-                        Text(
-                            tr("Hold the device as you like to play, then tap. Kept for this game."),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    MenuItem(tr("Usual centre (upright)"), onClick = {
-                        receiver?.sendCommand(GamePadStreamServer.CMD_CLEAR_CENTRE, 0)
-                        menuOpen = false
-                    })
-                    MenuItem(tr("Vibration: {0}%", (vibration * 100).toInt())) {
-                        androidx.compose.material3.Slider(
-                            value = vibration,
-                            onValueChange = { vibration = it },
-                            onValueChangeFinished = {
-                                sensors.strength = vibration
-                                prefs().edit().putFloat(PREF_VIBRATION, vibration).apply()
-                                sensors.vibrate(400, 255)
-                            },
-                        )
-                    }
-                    MenuItem(tr("Sound: {0}%", volume)) {
-                        androidx.compose.material3.Slider(
-                            value = volume / 100f,
-                            onValueChange = {
-                                volume = (it * 100).toInt()
-                                receiver?.audio?.setVolume(volume)
-                            },
-                            onValueChangeFinished = {
-                                prefs().edit().putInt(PREF_VOLUME, volume).apply()
-                            },
-                        )
-                        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf(true to tr("Whole game"), false to tr("This screen only")).forEach { (whole, label) ->
-                                val onPick = {
-                                    wholeSound = whole
-                                    prefs().edit().putBoolean(PREF_WHOLE_SOUND, whole).apply()
-                                    receiver?.sendCommand(GamePadStreamServer.CMD_WHOLE_SOUND, if (whole) 1 else 0)
-                                    Unit
+                    when (menuPage) {
+                        MenuPage.MAIN -> {
+                            MenuItem(tr("Wii U Home button"), onClick = {
+                                menuOpen = false
+                                pressHome()
+                            })
+                            MenuItem(tr("Swap screens"), onClick = {
+                                menuOpen = false
+                                swapScreens()
+                            }) {
+                                Text(tr("Or double tap with two fingers"), style = MaterialTheme.typography.bodySmall)
+                            }
+                            MenuItem(tr("Display") + "  ›", onClick = { menuPage = MenuPage.DISPLAY }) {
+                                Text(
+                                    viewName(view) + "  ·  ${chosenResolution.height}p",
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                            MenuItem(tr("Sound") + "  ›", onClick = { menuPage = MenuPage.SOUND }) {
+                                Text("$volume%", style = MaterialTheme.typography.bodySmall)
+                            }
+                            MenuItem(tr("Controller") + "  ›", onClick = { menuPage = MenuPage.CONTROLLER }) {
+                                Text(tr("Player {0}", player + 1), style = MaterialTheme.typography.bodySmall)
+                            }
+                            MenuItem(tr("Connection")) {
+                                Text(currentConsole?.name ?: "", style = MaterialTheme.typography.bodySmall)
+                                (state as? State.Playing)?.let {
+                                    Text("${it.width} × ${it.height}", style = MaterialTheme.typography.bodySmall)
                                 }
-                                if (whole == wholeSound) Button(onClick = onPick) { Text(label) }
-                                else androidx.compose.material3.OutlinedButton(onClick = onPick) { Text(label) }
+                                Text(
+                                    tr("Latency: {0}", if (latency < 0) "…" else "$latency ms") + "  ·  " + tr("{0} images/s", fps),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                            MenuItem(tr("Leave the GamePad"), onClick = { askQuit = true })
+                        }
+
+                        MenuPage.DISPLAY -> {
+                            MenuItem("‹  " + tr("Display"), onClick = { menuPage = MenuPage.MAIN })
+                            ViewChoice()
+                            MenuItem(tr("Resolution")) {
+                                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    StreamResolution.entries.forEach { choice ->
+                                        val onPick = {
+                                            chosenResolution = choice
+                                            prefs().edit().putInt(PREF_RESOLUTION, choice.height).apply()
+                                            receiver?.let(::sendImageChoices)
+                                            Unit
+                                        }
+                                        val label = "${choice.height}p"
+                                        if (choice == chosenResolution) Button(onClick = onPick) { Text(label) }
+                                        else androidx.compose.material3.OutlinedButton(onClick = onPick) { Text(label) }
+                                    }
+                                }
+                                Text(
+                                    tr("720p and 1080p: use a graphic pack for more detail, and a good 5 GHz Wi-Fi"),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                            MenuItem(tr("Bit rate")) {
+                                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf(tr("Smooth"), tr("Balanced"), tr("Sharp")).forEachIndexed { i, label ->
+                                        val chosen = i == quality
+                                        val onPick = {
+                                            quality = i
+                                            prefs().edit().putInt(PREF_QUALITY, i).apply()
+                                            receiver?.let(::sendImageChoices)
+                                            Unit
+                                        }
+                                        if (chosen) Button(onClick = onPick) { Text(label) }
+                                        else androidx.compose.material3.OutlinedButton(onClick = onPick) { Text(label) }
+                                    }
+                                }
                             }
                         }
-                        Text(tr("Many games leave the GamePad silent"), style = MaterialTheme.typography.bodySmall)
-                    }
-                    MenuItem(tr("Resolution")) {
-                        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            StreamResolution.entries.forEach { choice ->
-                                val onPick = {
-                                    chosenResolution = choice
-                                    prefs().edit().putInt(PREF_RESOLUTION, choice.height).apply()
-                                    receiver?.let(::sendImageChoices)
-                                    Unit
+
+                        MenuPage.SOUND -> {
+                            MenuItem("‹  " + tr("Sound"), onClick = { menuPage = MenuPage.MAIN })
+                            MenuItem(tr("Sound: {0}%", volume)) {
+                                androidx.compose.material3.Slider(
+                                    value = volume / 100f,
+                                    onValueChange = {
+                                        volume = (it * 100).toInt()
+                                        receiver?.audio?.setVolume(volume)
+                                    },
+                                    onValueChangeFinished = {
+                                        prefs().edit().putInt(PREF_VOLUME, volume).apply()
+                                    },
+                                )
+                                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf(true to tr("Whole game"), false to tr("This screen only")).forEach { (whole, label) ->
+                                        val onPick = {
+                                            wholeSound = whole
+                                            prefs().edit().putBoolean(PREF_WHOLE_SOUND, whole).apply()
+                                            receiver?.sendCommand(GamePadStreamServer.CMD_WHOLE_SOUND, if (whole) 1 else 0)
+                                            Unit
+                                        }
+                                        if (whole == wholeSound) Button(onClick = onPick) { Text(label) }
+                                        else androidx.compose.material3.OutlinedButton(onClick = onPick) { Text(label) }
+                                    }
                                 }
-                                val label = "${choice.height}p"
-                                if (choice == chosenResolution) Button(onClick = onPick) { Text(label) }
-                                else androidx.compose.material3.OutlinedButton(onClick = onPick) { Text(label) }
+                                Text(tr("Many games leave the GamePad silent"), style = MaterialTheme.typography.bodySmall)
                             }
                         }
-                        Text(
-                            tr("720p and 1080p: use a graphic pack for more detail, and a good 5 GHz Wi-Fi"),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    MenuItem(tr("Image quality")) {
-                        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf(tr("Smooth"), tr("Balanced"), tr("Sharp")).forEachIndexed { i, label ->
-                                val chosen = i == quality
-                                val onPick = {
-                                    quality = i
-                                    prefs().edit().putInt(PREF_QUALITY, i).apply()
-                                    receiver?.let(::sendImageChoices)
-                                    Unit
+
+                        MenuPage.CONTROLLER -> {
+                            MenuItem("‹  " + tr("Controller"), onClick = { menuPage = MenuPage.MAIN })
+                            MenuItem(tr("Player {0}", player + 1), onClick = { askPlayer = true }) {
+                                Text(tr("Change the player this GamePad plays as"), style = MaterialTheme.typography.bodySmall)
+                            }
+                            MenuItem(tr("Recenter the motion"), onClick = {
+                                receiver?.sendCommand(GamePadStreamServer.CMD_RECENTER, 0)
+                                menuOpen = false
+                            }) {
+                                Text(tr("Hold the device straight, then tap"), style = MaterialTheme.typography.bodySmall)
+                            }
+                            MenuItem(tr("Set this position as the centre"), onClick = {
+                                receiver?.sendCommand(GamePadStreamServer.CMD_SET_CENTRE, 0)
+                                menuOpen = false
+                            }) {
+                                Text(
+                                    tr("Hold the device as you like to play, then tap. Kept for this game."),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                            MenuItem(tr("Usual centre (upright)"), onClick = {
+                                receiver?.sendCommand(GamePadStreamServer.CMD_CLEAR_CENTRE, 0)
+                                menuOpen = false
+                            })
+                            MenuItem(tr("Vibration: {0}%", (vibration * 100).toInt())) {
+                                androidx.compose.material3.Slider(
+                                    value = vibration,
+                                    onValueChange = { vibration = it },
+                                    onValueChangeFinished = {
+                                        sensors.strength = vibration
+                                        prefs().edit().putFloat(PREF_VIBRATION, vibration).apply()
+                                        sensors.vibrate(400, 255)
+                                    },
+                                )
+                            }
+                            MenuItem(tr("Lock the touch screen")) {
+                                androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        tr("Touches are ignored, buttons still work"),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    androidx.compose.material3.Switch(checked = touchLocked, onCheckedChange = { touchLocked = it })
                                 }
-                                if (chosen) Button(onClick = onPick) { Text(label) }
-                                else androidx.compose.material3.OutlinedButton(onClick = onPick) { Text(label) }
                             }
                         }
                     }
-                    MenuItem(tr("Connection")) {
-                        Text(currentConsole?.name ?: "", style = MaterialTheme.typography.bodySmall)
-                        (state as? State.Playing)?.let {
-                            Text("${it.width} × ${it.height}", style = MaterialTheme.typography.bodySmall)
-                        }
-                        Text(
-                            tr("Latency: {0}", if (latency < 0) "…" else "$latency ms") + "  ·  " + tr("{0} images/s", fps),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    MenuItem(tr("Lock the touch screen")) {
-                        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                tr("Touches are ignored, buttons still work"),
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.weight(1f),
-                            )
-                            androidx.compose.material3.Switch(checked = touchLocked, onCheckedChange = { touchLocked = it })
-                        }
-                    }
-                    MenuItem(tr("Leave the GamePad"), onClick = { askQuit = true })
                 }
             }
         }

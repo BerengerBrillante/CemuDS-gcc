@@ -235,6 +235,12 @@ Java_info_cemu_cemu_nativeinterface_NativeEmulation_setSwapScreens([[maybe_unuse
 }
 
 extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeEmulation_setPadShowsTV([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jboolean showsTV)
+{
+	WindowSystem::GetWindowInfo().pad_shows_tv = showsTV;
+}
+
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeEmulation_setExternalScreenRotatedLeft([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jboolean rotated)
 {
 	WindowSystem::GetWindowInfo().external_screen_rotated_left = rotated;

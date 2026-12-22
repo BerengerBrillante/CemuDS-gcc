@@ -1009,7 +1009,8 @@ void LatteRenderTarget_itHLECopyColorBufferToScanBuffer(MPTR colorBufferPtr, uin
 	togglePressedLast = togglePressed;
 
 	bool showDRC = swkbd::hasKeyboardInputHook() == false && (isDRCPrimary ^ altScreenRequested);
-	const bool swapScreens = WindowSystem::GetWindowInfo().swap_screens;
+	const auto& windowInfo = WindowSystem::GetWindowInfo();
+	const bool swapScreens = windowInfo.swap_screens || windowInfo.pad_shows_tv;
 
 	if (g_renderer->IsPadWindowActive())
 	{

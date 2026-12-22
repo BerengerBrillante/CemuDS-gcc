@@ -23,11 +23,10 @@ import info.cemu.cemu.common.settings.AppSettingsStore
 import info.cemu.cemu.common.settings.InputOverlayRect
 import info.cemu.cemu.common.settings.InputOverlaySettings
 import info.cemu.cemu.common.settings.OverlayInputConfig
-import info.cemu.cemu.gccstream.GamePadEncoder
+import info.cemu.cemu.gccstream.GamePadSplitter
 import info.cemu.cemu.gccstream.GamePadStreamServer
 import info.cemu.cemu.gccstream.GamePadStreamSettings
 import info.cemu.cemu.gccstream.StreamPads
-import info.cemu.cemu.gccstream.StreamResolution
 import info.cemu.cemu.gccstream.MainThreadWatchdog
 import info.cemu.cemu.nativeinterface.NativeEmulation
 import info.cemu.cemu.nativeinterface.NativeEmulation.PrepareTitleResult
@@ -223,7 +222,7 @@ class EmulationViewModel(
             height: Int,
         ) {
             // The GamePad window is the stream's while a device watches it.
-            if (!isMainCanvas && padEncoder != null) return
+            if (!isMainCanvas && padSplitter != null) return
             try {
                 NativeEmulation.setSurfaceSize(width, height, isMainCanvas)
                 updateSurfaceDimensions(isMainCanvas, width, height)
@@ -249,9 +248,9 @@ class EmulationViewModel(
                 destroyedSurfaces.set(isMainCanvas, false)
 
                 // Back from the background: the stream gets its GamePad window again.
-                val encoder = padEncoder
-                if (isMainCanvas && encoder != null && !setSurfaces.get(isMain = false)) {
-                    attachPadSurface(encoder.inputSurface, encoder.width, encoder.height)
+                val input = padSplitter?.input
+                if (isMainCanvas && input != null && !setSurfaces.get(isMain = false)) {
+                    attachPadSurface(input.surface, input.width, input.height)
                 }
             } catch (exception: NativeException) {
                 _emulationError.value = NativeError.SurfaceCreationError(exception.message!!)
@@ -259,7 +258,7 @@ class EmulationViewModel(
         }
 
         override fun surfaceDestroyed(surfaceHolder: SurfaceHolder) {
-            if (!isMainCanvas && padEncoder != null) return
+            if (!isMainCanvas && padSplitter != null) return
             if (setSurfaces.get(isMain = false)) {
                 NativeEmulation.clearPadSurface()
                 setSurfaces.set(isMain = false, false)
@@ -284,11 +283,12 @@ class EmulationViewModel(
 
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile
-    private var padEncoder: GamePadEncoder? = null
+    private var padSplitter: GamePadSplitter? = null
     private val encoderLock = Any()
 
-    /** Kept while the game runs: a device that comes back finds its size at once. */
-    private var streamResolution = StreamResolution.P480
+    /** A streamed device shows a part of the TV (split screen). */
+    @Volatile
+    private var padShowsTv = false
     private var padStreamServer: GamePadStreamServer? = null
 
     /** Gives Cemu [surface] as its GamePad window, as the on-screen pad view does. */
@@ -314,78 +314,50 @@ class EmulationViewModel(
         }
     }
 
+    /** The streamed devices' images are now made from another surface (called on their thread). */
+    private fun onStreamInput(splitter: GamePadSplitter, input: GamePadSplitter.Input, onLeft: () -> Unit) {
+        mainHandler.post {
+            // Cemu leaves the old window before it goes, whatever happened meanwhile.
+            detachPadSurface()
+            if (padSplitter === splitter) {
+                // The on-screen pad view goes away (and gives back the pad window).
+                _isPadStreaming.value = true
+                if (splitter.input === input) attachPadSurface(input.surface, input.width, input.height)
+            }
+            onLeft()
+        }
+    }
+
     private fun startPadStream() {
         if (padStreamServer != null || !GamePadStreamSettings.isStreamOut()) return
         MainThreadWatchdog.start()
         val listener = object : GamePadStreamServer.Listener {
             // Called on the network threads. The main thread is never waited for: a blocked
             // main thread froze the game (ANR) while a device came and went.
-            override fun onDeviceReady(attach: (GamePadEncoder) -> Unit): Boolean = synchronized(encoderLock) {
-                val encoder = padEncoder ?: startEncoder() ?: return false
-                attach(encoder)
-                true
-            }
-
-            private fun newEncoder(): GamePadEncoder? {
-                val server = padStreamServer ?: return null
-                return try {
-                    GamePadEncoder(
-                        streamResolution.width,
-                        streamResolution.height,
-                        GamePadStreamSettings.BIT_RATE,
-                        GamePadStreamSettings.FRAME_RATE,
-                        server::sendFrame,
-                    )
+            override fun onDeviceReady(): GamePadSplitter? = synchronized(encoderLock) {
+                padSplitter?.let { return it }
+                if (padStreamServer == null) return null
+                try {
+                    GamePadSplitter(::onStreamInput).also {
+                        padSplitter = it
+                        GamePadStreamSettings.wifiLock?.acquire()
+                    }
                 } catch (e: Exception) {
-                    Log.w("GamePadStream", "encoder failed: $e")
+                    Log.w("GamePadStream", "images cannot be made: $e")
                     null
                 }
             }
 
-            private fun startEncoder(): GamePadEncoder? {
-                val encoder = newEncoder() ?: return null
-                padEncoder = encoder
-                GamePadStreamSettings.wifiLock?.acquire()
+            override fun onTvWanted(wanted: Boolean) {
                 mainHandler.post {
-                    if (padEncoder !== encoder) return@post
-                    // The on-screen pad view goes away (and gives back the pad window).
-                    _isPadStreaming.value = true
-                    attachPadSurface(encoder.inputSurface, encoder.width, encoder.height)
-                }
-                return encoder
-            }
-
-            override fun onResolution(height: Int) {
-                synchronized(encoderLock) {
-                    val wanted = StreamResolution.ofHeight(height)
-                    val old = padEncoder ?: return
-                    if (wanted.height == old.height) return
-                    val previous = streamResolution
-                    streamResolution = wanted
-                    val encoder = newEncoder()
-                    if (encoder == null) {
-                        // This console cannot: the image stays as it is.
-                        streamResolution = previous
-                        return
-                    }
-                    Log.i("GamePadStream", "image: ${encoder.width} x ${encoder.height}")
-                    padEncoder = encoder
-                    padStreamServer?.changeEncoder(encoder)
-                    mainHandler.post {
-                        // Cemu leaves the old window before it goes, whatever happened meanwhile.
-                        detachPadSurface()
-                        if (padEncoder === encoder) {
-                            _isPadStreaming.value = true
-                            attachPadSurface(encoder.inputSurface, encoder.width, encoder.height)
-                        }
-                        Thread({ old.release() }, "GamePadStream-release").start()
-                    }
+                    padShowsTv = wanted
+                    NativeEmulation.setPadShowsTV(wanted)
                 }
             }
 
             override fun onDeviceGone() {
-                val encoder = synchronized(encoderLock) {
-                    padEncoder.also { padEncoder = null }
+                val splitter = synchronized(encoderLock) {
+                    padSplitter.also { padSplitter = null }
                 } ?: return
                 GamePadStreamSettings.wifiLock?.release()
                 mainHandler.post {
@@ -393,8 +365,7 @@ class EmulationViewModel(
                     _isPadStreaming.value = false
                     // Nobody shows the TV any more: it comes back here.
                     if (_sideMenuState.value.areScreensSwapped) swapScreens()
-                    // Released away from the main thread: it waits for the encoder's thread.
-                    Thread({ encoder.release() }, "GamePadStream-release").start()
+                    splitter.release()
                 }
             }
 
@@ -432,17 +403,15 @@ class EmulationViewModel(
                         NativeEmulation.setStreamedSoundWholeGame(value != 0)
                     GamePadStreamServer.CMD_PAD_VOLUME ->
                         info.cemu.cemu.nativeinterface.NativeSettings.setAudioDeviceVolume(value.coerceIn(0, 100), false)
-                    GamePadStreamServer.CMD_BIT_RATE ->
-                        padStreamServer?.setBitRate(padEncoder, value.coerceIn(500_000, GamePadStreamSettings.MAX_BIT_RATE))
                 }
             }
 
             override fun onTouch(action: Int, x: Float, y: Float) {
                 // The device shows the TV, which is not a touch screen; a finger is still lifted.
-                if (_sideMenuState.value.areScreensSwapped && action != 2) return
-                val encoder = padEncoder ?: return
-                val px = (x * encoder.width).toInt()
-                val py = (y * encoder.height).toInt()
+                if ((_sideMenuState.value.areScreensSwapped || padShowsTv) && action != 2) return
+                val input = padSplitter?.input ?: return
+                val px = (x * input.width).toInt()
+                val py = (y * input.height).toInt()
                 when (action) {
                     0 -> NativeInput.onTouchDown(px, py, false)
                     1 -> NativeInput.onTouchMove(px, py, false)
@@ -468,12 +437,12 @@ class EmulationViewModel(
         }
     }
 
-    private fun stopPadEncoder() {
-        val encoder = synchronized(encoderLock) { padEncoder.also { padEncoder = null } }
-        if (encoder != null) {
+    private fun stopPadImages() {
+        val splitter = synchronized(encoderLock) { padSplitter.also { padSplitter = null } }
+        if (splitter != null) {
             GamePadStreamSettings.wifiLock?.release()
             detachPadSurface()
-            encoder.release()
+            splitter.release()
         }
         _isPadStreaming.value = false
     }
@@ -482,7 +451,7 @@ class EmulationViewModel(
         StreamPads.rumbleSink = null
         padStreamServer?.stop()
         padStreamServer = null
-        stopPadEncoder()
+        stopPadImages()
         super.onCleared()
     }
 

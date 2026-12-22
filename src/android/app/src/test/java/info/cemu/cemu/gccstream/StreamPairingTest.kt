@@ -56,7 +56,7 @@ class StreamPairingTest {
     fun onlyTheRightCodeJoinsAndGuessesAreLimited() {
         val joined = LinkedBlockingQueue<Int>()
         val server = GamePadStreamServer(object : GamePadStreamServer.Listener {
-            override fun onDeviceReady(attach: (GamePadEncoder) -> Unit) = false
+            override fun onDeviceReady(): GamePadSplitter? = null
             override fun onDeviceGone() {}
             override fun onPlayerJoined(player: Int) { joined += player }
             override fun onPlayerLeft(player: Int) {}

@@ -57,6 +57,10 @@ object NativeEmulation {
     @JvmStatic
     external fun setSwapScreens(swapped: Boolean)
 
+    /** The GamePad window shows the TV too (split screen views of the streamed GamePad). */
+    @JvmStatic
+    external fun setPadShowsTV(showsTV: Boolean)
+
     @JvmStatic
     external fun supportsLoadingCustomDriver(): Boolean
 

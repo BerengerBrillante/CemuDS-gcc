@@ -64,6 +64,7 @@ namespace WindowSystem
 		std::atomic<double> pad_dpi_scale;
 		std::atomic_bool external_screen_rotated_left = false;
 		std::atomic_bool swap_screens = false;
+		std::atomic_bool pad_shows_tv = false; // CemuDS: the pad window shows the TV, which also stays on the main one
 
 		std::atomic_bool pad_maximized = false;
 		std::atomic_int32_t restored_pad_x = -1, restored_pad_y = -1;

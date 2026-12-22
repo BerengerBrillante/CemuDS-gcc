@@ -8,7 +8,13 @@ with the help of Claude (Anthropic).
 ## Unreleased
 
 ### Added
+- **Split screen on several devices**: each device can show its player's part of the TV, a quarter or a
+  half (with black bars, or zoomed to fill the screen). Every device now has its own image, size and
+  bit rate: a slow one no longer slows down the others.
 - **Resolution of the streamed GamePad**: 480p, 720p or 1080p, in its menu. The bit rate follows.
+
+### Changed
+- The streamed GamePad's menu is sorted in pages: display, sound, controller.
 
 ## 0.2.3 (22 December 2026)
 
