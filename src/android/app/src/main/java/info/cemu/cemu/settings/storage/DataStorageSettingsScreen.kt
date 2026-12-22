@@ -94,16 +94,19 @@ fun DataStorageSettingsScreen(
                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
                .padding(4.dp),
        ) {
-        InfoLabel(label = "Status", value = uiState.storageStatus)
-        InfoLabel(label = "Current storage", value = uiState.activeLocation)
-        uiState.configuredLocation?.let { InfoLabel(label = "Storage after restart", value = it) }
-        uiState.customRootUri?.let { InfoLabel(label = "Custom folder", value = it) }
-        InfoLabel(label = "Save sync", value = uiState.saveSyncSummary)
-        InfoLabel(label = "Manual data sync", value = uiState.manualSyncSummary)
-        InfoLabel(label = "Last save sync", value = uiState.lastSaveSync)
-        InfoLabel(label = "Last manual sync", value = uiState.lastManualSync)
+        // Only what is useful: where the data is, and when it was last synced.
+        InfoLabel(
+            label = tr("Location of the data"),
+            value = uiState.customRootUri?.let(::folderName) ?: tr("Default app storage"),
+        )
+        if (hasCustomRoot) {
+            InfoLabel(label = tr("Last save sync"), value = tr(uiState.lastSaveSync))
+        }
         if (uiState.gccSavesUri != null) {
-            InfoLabel(label = "Last copy to Gaming Control Center", value = uiState.lastGccSync)
+            InfoLabel(label = tr("Last copy to Gaming Control Center"), value = tr(uiState.lastGccSync))
+        }
+        if (hasCustomRoot && uiState.lastManualSync != DataStorageSettingsViewModel.NEVER) {
+            InfoLabel(label = tr("Last manual import or export"), value = uiState.lastManualSync)
         }
 
         if (uiState.restartRequiredForStorage) {
@@ -319,6 +322,12 @@ fun DataStorageSettingsScreen(
     }
 }
 
+/** The folder of a "content://" address, as the user knows it: "SAVEs/wiiu/CemuDS". */
+private fun folderName(uri: String): String = runCatching {
+    android.provider.DocumentsContract.getTreeDocumentId(android.net.Uri.parse(uri))
+        .substringAfter(':').trim('/')
+}.getOrNull()?.ifEmpty { null } ?: android.net.Uri.decode(uri).substringAfterLast(':')
+
 @Composable
 private fun InfoLabel(label: String, value: String) {
     Column(
@@ -328,7 +337,7 @@ private fun InfoLabel(label: String, value: String) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Text(
-            text = tr(label),
+            text = label,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Medium,
         )

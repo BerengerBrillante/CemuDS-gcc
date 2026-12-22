@@ -9,6 +9,7 @@ import info.cemu.cemu.common.settings.AppSettingsStore
 import info.cemu.cemu.common.settings.StorageSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.InputStream
@@ -26,8 +27,19 @@ data class CemuDefaultRootMigrationResult(
 
 object CemuDataStorage {
     private const val ROOT_MARKER_FILE = ".cemu-root"
-    private const val STAGING_PREFIX = ".cemu-staging-"
-    private const val BACKUP_PREFIX = ".cemu-backup-"
+    // CemuDS-gcc: not hidden names (they began with a dot). Gaming Control Center's documents
+    // provider does not list hidden files, so these folders were neither found nor cleaned.
+    private const val STAGING_PREFIX = "cemu-staging-"
+    private const val BACKUP_PREFIX = "cemu-backup-"
+
+    /** Copies of the marker made because the hidden one was not listed: " (12).cemu-root". */
+    private val MARKER_COPY = Regex("""^ ?\(\d+\)\.cemu-root$""")
+
+    private fun isScratchName(name: String?): Boolean {
+        val visible = name?.removePrefix(".") ?: return false
+        return visible.startsWith(STAGING_PREFIX) || visible.startsWith(BACKUP_PREFIX) ||
+            MARKER_COPY.matches(name)
+    }
     private const val SAVE_RELATIVE_PATH = "mlc01/usr/save"
     private val MANUAL_DATA_EXCLUDED_PATHS = setOf(
         "dump",
@@ -77,6 +89,15 @@ object CemuDataStorage {
 
     fun saveRoot(root: File): File = root.resolve(SAVE_RELATIVE_PATH)
 
+    /** CemuDS-gcc: the save sync of the app's start, off the main thread (it froze the start). */
+    @Volatile
+    private var startupSync: kotlinx.coroutines.Job? = null
+
+    /** Waits for the save sync of the app's start: call it before reading or writing saves. */
+    suspend fun awaitStartupSync() {
+        startupSync?.join()
+    }
+
     suspend fun prepareActiveRoot(context: Context): File = withContext(Dispatchers.IO) {
         var storageSettings = AppSettingsStore.dataStore.data.first().storageSettings
         val customRootUri = storageSettings.customRootUri
@@ -110,23 +131,30 @@ object CemuDataStorage {
             )
         }
 
-        val documentRoot = documentRootOrNull(context, customRootUri)
-        if (documentRoot == null) {
-            setLastStorageError("Custom root is not available. Cemu is using the local mirror until SAF access returns.")
-            return@withContext mirrorRoot
-        }
-        cleanupDocumentScratchDirectories(documentRoot)
-
-        runCatching {
-            if (storageSettings.isSaveMirrorDirty) {
-                syncSavesToCustomRoot(context, force = true)
-            } else {
-                importSavesFromCustomRoot(context)
+        val isDirty = storageSettings.isSaveMirrorDirty
+        startupSync = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+            runCatching {
+                val documentRoot = documentRootOrNull(context, customRootUri)
+                if (documentRoot == null) {
+                    setLastStorageError("Custom root is not available. Cemu is using the local mirror until SAF access returns.")
+                    return@launch
+                }
+                cleanupDocumentScratchDirectories(documentRoot)
+                if (isDirty) {
+                    syncSavesToCustomRoot(context, force = true)
+                } else {
+                    importSavesFromCustomRoot(context)
+                }
+            }.onFailure { throwable ->
+                setLastStorageError(
+                    throwable.message ?: "Save sync failed. Cemu is using the local mirror."
+                )
             }
-        }.onFailure { throwable ->
-            setLastStorageError(
-                throwable.message ?: "Save sync failed. Cemu is using the local mirror."
-            )
+            // A game launched meanwhile: its saves are watched again, and synced when it ends.
+            if (info.cemu.cemu.emulation.EmulationSessionState.isEmulationRunning) {
+                markSavesDirty(context)
+                CemuSaveSyncManager.start(context)
+            }
         }
 
         mirrorRoot
@@ -569,10 +597,7 @@ object CemuDataStorage {
 
     private fun classifyDocumentRoot(root: DocumentFile): DocumentRootState {
         val children = root.listFiles()
-            .filterNot {
-                it.name?.startsWith(STAGING_PREFIX) == true ||
-                    it.name?.startsWith(BACKUP_PREFIX) == true
-            }
+            .filterNot { isScratchName(it.name) }
         if (children.isEmpty()) {
             return DocumentRootState.EMPTY
         }
@@ -586,6 +611,7 @@ object CemuDataStorage {
     }
 
     private fun ensureDocumentRootMarker(resolver: ContentResolver, root: DocumentFile) {
+        if (isCemuRoot(root)) return
         createOrReplaceDocumentFile(root, ROOT_MARKER_FILE).openOutputStream(resolver).use { output ->
             output.write("Cemu Android custom root\n".encodeToByteArray())
         }
@@ -611,8 +637,14 @@ object CemuDataStorage {
             verifyEquivalent(source, staging, resolver)
             val backupName = "$BACKUP_PREFIX$targetName-${System.currentTimeMillis()}"
             backup = targetParent.findFile(targetName)?.let { existingTarget ->
-                if (!existingTarget.renameTo(backupName)) {
-                    throw IllegalStateException("Unable to stage existing SAF directory: $targetName")
+                if (!runCatching { existingTarget.renameTo(backupName) }.getOrDefault(false)) {
+                    // CemuDS-gcc: some providers refuse to rename a folder. It is updated in place:
+                    // the local saves are still whole if this stops halfway, and are sent again.
+                    copyFileDirectoryToDocument(resolver, source, existingTarget)
+                    removeMissingFrom(source, existingTarget)
+                    verifyEquivalent(source, existingTarget, resolver)
+                    staging.deleteRecursively()
+                    return
                 }
                 movedExistingTargetToBackup = true
                 targetParent.findFile(backupName) ?: existingTarget
@@ -641,6 +673,17 @@ object CemuDataStorage {
             }
             staging.deleteRecursively()
             throw throwable
+        }
+    }
+
+    /** Deletes from [target] what is no longer in [source]. */
+    private fun removeMissingFrom(source: File, target: DocumentFile) {
+        target.listFiles().forEach { document ->
+            val local = File(source, document.name ?: return@forEach)
+            when {
+                !local.exists() -> document.deleteRecursively()
+                document.isDirectory && local.isDirectory -> removeMissingFrom(local, document)
+            }
         }
     }
 
@@ -1208,11 +1251,10 @@ object CemuDataStorage {
     }
 
     private fun cleanupDocumentScratchDirectories(root: DocumentFile) {
-        root.listFiles()
-            .filter { document ->
-                document.name?.startsWith(STAGING_PREFIX) == true ||
-                    document.name?.startsWith(BACKUP_PREFIX) == true
-            }
+        // They are made next to the folder they replace: mlc01/usr/save.
+        listOfNotNull(root, root.findFile("mlc01")?.findFile("usr"))
+            .flatMap { it.listFiles().asList() }
+            .filter { isScratchName(it.name) }
             .forEach { it.deleteRecursively() }
     }
 
@@ -1243,11 +1285,7 @@ object CemuDataStorage {
 
     private fun shouldIgnoreRelativePath(relativePath: String): Boolean {
         val normalized = relativePath.replace(File.separatorChar, '/')
-        return normalized == ROOT_MARKER_FILE ||
-            normalized.startsWith("$STAGING_PREFIX") ||
-            normalized.contains("/$STAGING_PREFIX") ||
-            normalized.startsWith("$BACKUP_PREFIX") ||
-            normalized.contains("/$BACKUP_PREFIX")
+        return normalized == ROOT_MARKER_FILE || normalized.split('/').any(::isScratchName)
     }
 
     private fun shouldCopyRelativePath(

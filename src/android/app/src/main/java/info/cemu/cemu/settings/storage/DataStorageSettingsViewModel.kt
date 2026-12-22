@@ -122,7 +122,7 @@ class DataStorageSettingsViewModel(application: Application) : AndroidViewModel(
             val copied = CemuDataStorage.importSavesFromGcc(appContext)
             _uiState.update {
                 it.copy(isWorking = false, workingMessage = null,
-                    message = copied?.let { n -> if (n == 0) "Saves already up to date." else "$n save file(s) imported from Gaming Control Center." },
+                    message = copied?.let { n -> if (n == 0) "Saves already up to date." else info.cemu.cemu.common.ui.localization.tr("{0} save file(s) imported from Gaming Control Center.", n) },
                     error = if (copied == null) "Unable to import the saves from Gaming Control Center." else null)
             }
         }
@@ -357,9 +357,13 @@ class DataStorageSettingsViewModel(application: Application) : AndroidViewModel(
 
     private fun formatTimestamp(timestamp: Long?): String {
         if (timestamp == null) {
-            return "Never"
+            return NEVER
         }
         return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
             .format(Date(timestamp))
+    }
+
+    companion object {
+        val NEVER = info.cemu.cemu.common.ui.localization.trNoop("Never")
     }
 }

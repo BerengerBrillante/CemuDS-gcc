@@ -69,6 +69,7 @@ object CemuSaveSyncManager {
         }
 
         return runBlocking(Dispatchers.IO) {
+            CemuDataStorage.awaitStartupSync()
             val storageSettings = AppSettingsStore.dataStore.data.first().storageSettings
             if (paths.isEmpty() && !storageSettings.isSaveMirrorDirty) {
                 return@runBlocking true
