@@ -10,6 +10,9 @@ with the help of Claude (Anthropic).
 ### Added
 - With a second screen (AYN Thor, Odin 2 with its screen, HDMI), the GamePad goes there by itself. A double tap with
   two fingers swaps the two screens, and the in-game menu no longer shows the options this makes useless.
+  "GamePad on the second screen" turns it off, to watch a video there.
+- Motion centre of the console itself, in the in-game menu and kept per game, for a sensor that leans to one side.
+  Until now only the streamed GamePad had one.
 
 ### Changed
 - Merged the official Cemu up to c9f3f1b4 (22 December 2026): about 170 changes since the end of June, with fixes

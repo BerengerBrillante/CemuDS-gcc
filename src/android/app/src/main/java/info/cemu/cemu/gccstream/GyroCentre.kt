@@ -10,7 +10,8 @@ import android.content.SharedPreferences
 import kotlin.math.sqrt
 
 /**
- * CemuDS-gcc: the "centre" of the streamed GamePad's motion, kept per game.
+ * CemuDS-gcc: the "centre" of the GamePad's motion, kept per game. The console and the device the
+ * GamePad is streamed to each have their own: they are not held alike, and their sensors differ.
  *
  * The rest position is a GamePad lying flat, as on a Wii U. The player can choose another one
  * (the device tilted, as it is comfortably held): the device's motion is then turned so that
@@ -22,15 +23,19 @@ object GyroCentre {
 
     private lateinit var prefs: SharedPreferences
 
-    /** Rotation applied to the device's gyroscope and accelerometer (3x3, rows), or null. */
-    @Volatile
-    private var rotation: FloatArray? = null
+    enum class Source(internal val prefix: String) {
+        CONSOLE("console_"), STREAM("");
+
+        /** Rotation applied to the gyroscope and accelerometer (3x3, rows), or null. */
+        @Volatile
+        internal var rotation: FloatArray? = null
+
+        /** Accelerometer (g) before the rotation, smoothed: the tap on the menu shakes the console. */
+        internal val accel = FloatArray(3)
+    }
 
     @Volatile
     private var gameKey: String? = null
-
-    /** Last accelerometer of the device (g), before the rotation. */
-    private val lastAccel = FloatArray(3)
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -39,34 +44,42 @@ object GyroCentre {
     /** The game being played (its launch path): its saved centre is used. */
     fun setGame(key: String?) {
         gameKey = key
-        rotation = key?.let { k -> prefs.getString(prefKey(k), null)?.let(::parse) }
+        for (source in Source.entries) {
+            source.rotation = key?.let { k -> prefs.getString(prefKey(source, k), null)?.let(::parse) }
+        }
     }
 
     /**
      * The device's position now becomes the centre, for this game. With [wheel], the game reads the
      * GamePad as a steering wheel: only the angle of the wheel is centred, its axis must not move.
+     * False when this position cannot be a centre (a wheel lying flat, or no motion received).
      */
-    fun setFromCurrent(wheel: Boolean) {
-        val a = lastAccel.copyOf()
+    fun setFromCurrent(source: Source, wheel: Boolean): Boolean {
+        val a = source.accel.copyOf()
         val n = sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2])
-        if (n < 0.3f) return
+        if (n < 0.3f) return false
         for (i in 0..2) a[i] /= n
         // The gravity of a GamePad lying flat, in the device's axes.
-        val r = if (wheel) wheelRotation(a) ?: return else rotationBetween(a, floatArrayOf(0f, 0f, 1f))
-        rotation = r
-        gameKey?.let { prefs.edit().putString(prefKey(it), r.joinToString(",")).apply() }
+        val r = if (wheel) wheelRotation(a) ?: return false else rotationBetween(a, floatArrayOf(0f, 0f, 1f))
+        source.rotation = r
+        gameKey?.let { prefs.edit().putString(prefKey(source, it), r.joinToString(",")).apply() }
+        return true
     }
 
     /** Back to the GamePad's own centre, for this game. */
-    fun clear() {
-        rotation = null
-        gameKey?.let { prefs.edit().remove(prefKey(it)).apply() }
+    fun clear(source: Source) {
+        source.rotation = null
+        gameKey?.let { prefs.edit().remove(prefKey(source, it)).apply() }
     }
 
+    fun isSet(source: Source) = source.rotation != null
+
     /** Gyroscope x, y, z then accelerometer x, y, z: turned in place by the centre. */
-    fun apply(v: FloatArray) {
-        lastAccel[0] = v[3]; lastAccel[1] = v[4]; lastAccel[2] = v[5]
-        val r = rotation ?: return
+    fun apply(source: Source, v: FloatArray) {
+        val a = source.accel
+        val isFirst = a.all { it == 0f }
+        for (i in 0..2) a[i] = if (isFirst) v[3 + i] else a[i] + (v[3 + i] - a[i]) * 0.1f
+        val r = source.rotation ?: return
         turn(r, v, 0)
         turn(r, v, 3)
     }
@@ -111,5 +124,5 @@ object GyroCentre {
     private fun parse(text: String): FloatArray? =
         text.split(",").mapNotNull { it.toFloatOrNull() }.takeIf { it.size == 9 }?.toFloatArray()
 
-    private fun prefKey(game: String) = "centre_" + game.hashCode()
+    private fun prefKey(source: Source, game: String) = source.prefix + "centre_" + game.hashCode()
 }

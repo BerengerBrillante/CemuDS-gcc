@@ -174,7 +174,7 @@ object StreamPads {
             Log.i(TAG, "device motion received (controller ${gamePad + 1})")
         }
         val m = v.copyOf()
-        GyroCentre.apply(m)
+        GyroCentre.apply(GyroCentre.Source.STREAM, m)
         NativeInput.onDeviceMotion(android.os.SystemClock.elapsedRealtimeNanos(), m[0], m[1], m[2], m[3], m[4], m[5])
     }
 

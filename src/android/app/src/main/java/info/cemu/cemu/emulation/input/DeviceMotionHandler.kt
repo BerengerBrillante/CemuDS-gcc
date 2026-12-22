@@ -6,6 +6,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.view.Surface
+import info.cemu.cemu.gccstream.GyroCentre
 import info.cemu.cemu.nativeinterface.NativeInput
 
 
@@ -96,8 +97,7 @@ class DeviceMotionHandler(context: Context) : SensorEventListener {
         if (hasAccelData && hasGyroData) {
             hasAccelData = false
             hasGyroData = false
-            NativeInput.onDeviceMotion(
-                event.timestamp,
+            val m = floatArrayOf(
                 gyroValues.x,
                 gyroValues.y,
                 gyroValues.z,
@@ -105,6 +105,9 @@ class DeviceMotionHandler(context: Context) : SensorEventListener {
                 accelValues.y / SensorManager.GRAVITY_EARTH,
                 accelValues.z / SensorManager.GRAVITY_EARTH,
             )
+            // CemuDS-gcc: the centre chosen for this game.
+            GyroCentre.apply(GyroCentre.Source.CONSOLE, m)
+            NativeInput.onDeviceMotion(event.timestamp, m[0], m[1], m[2], m[3], m[4], m[5])
         }
     }
 

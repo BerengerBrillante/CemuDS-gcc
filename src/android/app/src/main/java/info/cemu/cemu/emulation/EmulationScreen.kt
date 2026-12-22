@@ -75,7 +75,9 @@ import info.cemu.cemu.emulation.inputoverlay.InputOverlaySurfaceView
 import info.cemu.cemu.emulation.inputoverlay.InputOverlaySurfaceView.InputMode.DEFAULT
 import info.cemu.cemu.emulation.inputoverlay.InputOverlaySurfaceView.InputMode.EDIT_POSITION
 import info.cemu.cemu.emulation.inputoverlay.InputOverlaySurfaceView.InputMode.EDIT_SIZE
+import info.cemu.cemu.gccstream.GyroCentre
 import info.cemu.cemu.nativeinterface.NativeEmulation
+import info.cemu.cemu.nativeinterface.NativeInput
 import kotlinx.coroutines.launch
 
 @Composable
@@ -105,9 +107,11 @@ fun EmulationScreen(
     val isPadStreaming by viewModel.isPadStreaming.collectAsState()
 
     // CemuDS-gcc: with a second screen, the GamePad goes there by itself: nothing to choose in the menu.
-    val padDisplay = (LocalContext.current as? Activity)?.let { rememberPadDisplay(it) }
-    val hasSecondScreen = padDisplay != null && !isPadStreaming && gamePadPosition != GamePadPosition.STREAM_OUT
-    val areBothScreensShown by rememberUpdatedState(hasSecondScreen || isPadStreaming)
+    // It can be turned off, to watch a video on that screen: the console then has a single screen for the game.
+    val secondDisplay = (LocalContext.current as? Activity)?.let { rememberPadDisplay(it) }
+    val padDisplay = secondDisplay.takeIf { sideMenuState.isSecondScreenUsed }
+    val hasSecondScreen = secondDisplay != null && !isPadStreaming && gamePadPosition != GamePadPosition.STREAM_OUT
+    val areBothScreensShown by rememberUpdatedState((hasSecondScreen && padDisplay != null) || isPadStreaming)
     LaunchedEffect(areBothScreensShown) {
         val state = viewModel.sideMenuState.value
         if (areBothScreensShown && state.isTVReplacedWithPad) {
@@ -206,6 +210,24 @@ fun EmulationScreen(
                         sideMenuState = sideMenuState,
                         hasSecondScreen = hasSecondScreen,
                         areBothScreensShown = areBothScreensShown,
+                        // Streamed, the GamePad's motion is centred from the menu of the device.
+                        canCentreMotion = !isPadStreaming,
+                        onSetMotionCentre = {
+                            val wheel = NativeInput.usesWheelMotion()
+                            val isDone = GyroCentre.setFromCurrent(GyroCentre.Source.CONSOLE, wheel)
+                            if (isDone) NativeInput.resetDeviceMotion()
+                            snackbarHostState.showMessage(
+                                scope,
+                                if (isDone) tr("Motion centre saved for this game.")
+                                else tr("Hold the console upright, facing you, then try again."),
+                            )
+                            closeDrawer()
+                        },
+                        onClearMotionCentre = {
+                            GyroCentre.clear(GyroCentre.Source.CONSOLE)
+                            NativeInput.resetDeviceMotion()
+                            closeDrawer()
+                        },
                         updateState = {
                             viewModel.updateSideMenuState(it)
                             NativeEmulation.setReplaceTVWithPadView(it.isTVReplacedWithPad)
@@ -394,6 +416,9 @@ private fun EmulationSideMenuContent(
     sideMenuState: SideMenuState,
     hasSecondScreen: Boolean,
     areBothScreensShown: Boolean,
+    canCentreMotion: Boolean,
+    onSetMotionCentre: () -> Unit,
+    onClearMotionCentre: () -> Unit,
     updateState: (SideMenuState) -> Unit,
     onShowEmulatedUSBDevices: () -> Unit,
     onShowControllers: () -> Unit,
@@ -408,6 +433,15 @@ private fun EmulationSideMenuContent(
         label = tr("Wii U Home button") + " (" + tr("not in Cemu") + ")",
         onClick = onWiiUHome,
         enabled = false,
+    )
+
+    MenuDivider()
+
+    // Screens
+    if (hasSecondScreen) CheckboxItem(
+        label = tr("GamePad on the second screen"),
+        checked = sideMenuState.isSecondScreenUsed,
+        onCheckedChange = { updateState(sideMenuState.copy(isSecondScreenUsed = it)) },
     )
 
     // CemuDS-gcc: these only make sense when a single screen is there for the TV and the GamePad.
@@ -431,12 +465,15 @@ private fun EmulationSideMenuContent(
         onCheckedChange = { updateState(sideMenuState.copy(areScreensSwapped = it)) },
     )
 
-    if (hasSecondScreen) CheckboxItem(
+    if (hasSecondScreen && sideMenuState.isSecondScreenUsed) CheckboxItem(
         label = tr("Rotate external screen left"),
         checked = sideMenuState.isExternalScreenRotatedLeft,
         onCheckedChange = { updateState(sideMenuState.copy(isExternalScreenRotatedLeft = it)) },
     )
 
+    MenuDivider()
+
+    // Controls
     TextButtonItem(
         label = tr("Controls"),
         onClick = onShowControllers,
@@ -452,28 +489,51 @@ private fun EmulationSideMenuContent(
         onClick = onShowEmulatedUSBDevices,
     )
 
+    if (canCentreMotion) {
+        TextButtonItem(
+            label = tr("Motion: this position is the centre"),
+            onClick = onSetMotionCentre,
+        )
+
+        if (GyroCentre.isSet(GyroCentre.Source.CONSOLE)) TextButtonItem(
+            label = tr("Motion: usual centre"),
+            onClick = onClearMotionCentre,
+        )
+    }
+
+    MenuDivider()
+
+    // Input overlay
+
     CheckboxItem(
         label = tr("Show input overlay"),
         checked = sideMenuState.isInputOverlayVisible,
         onCheckedChange = { updateState(sideMenuState.copy(isInputOverlayVisible = it)) },
     )
 
-    TextButtonItem(
-        label = tr("Edit inputs"),
-        enabled = sideMenuState.isInputOverlayVisible,
-        onClick = onEditInputOverlay,
-    )
+    if (sideMenuState.isInputOverlayVisible) {
+        TextButtonItem(
+            label = tr("Edit inputs"),
+            onClick = onEditInputOverlay,
+        )
 
-    TextButtonItem(
-        label = tr("Reset input overlay"),
-        enabled = sideMenuState.isInputOverlayVisible,
-        onClick = onResetInputOverlay,
-    )
+        TextButtonItem(
+            label = tr("Reset input overlay"),
+            onClick = onResetInputOverlay,
+        )
+    }
+
+    MenuDivider()
 
     TextButtonItem(
         label = tr("Exit"),
         onClick = onQuit,
     )
+}
+
+@Composable
+private fun MenuDivider() {
+    androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
 }
 
 @Composable
@@ -488,9 +548,9 @@ private fun CheckboxItem(
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.6f)
             .clickable(enabled) { onCheckedChange(!checked) }
-            // CemuDS-gcc: tighter lines, so the whole menu fits.
+            // CemuDS-gcc: as airy as the whole menu fits without scrolling.
             .padding(horizontal = 8.dp, vertical = 0.dp)
-            .heightIn(min = 36.dp),
+            .heightIn(min = 42.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -525,7 +585,7 @@ private fun TextButtonItem(
             .alpha(if (enabled) 1f else 0.6f)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 0.dp)
-            .heightIn(min = 36.dp)
+            .heightIn(min = 42.dp)
             .wrapContentHeight(align = Alignment.CenterVertically),
         fontSize = 16.sp,
     )

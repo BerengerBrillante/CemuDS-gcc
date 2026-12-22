@@ -7,6 +7,7 @@ package info.cemu.cemu.gccstream
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.sqrt
 
@@ -22,6 +23,19 @@ class GyroCentreTest {
         assertEquals(0.6f, out[2], 1e-5f)
         // The gyroscope around the screen's normal goes through unchanged.
         assertEquals(listOf(0f, 0f, 1f), listOf(r[2], r[5], r[8]))
+    }
+
+    @Test
+    fun centreFlattensALeaningSensorAndLeavesTheOtherSourceAlone() {
+        // The AYN Thor lying still on a table.
+        val lying = floatArrayOf(0f, 0f, 0f, 0.158f, -0.188f, 0.995f)
+        GyroCentre.apply(GyroCentre.Source.CONSOLE, lying.copyOf())
+        assertTrue(GyroCentre.setFromCurrent(GyroCentre.Source.CONSOLE, wheel = false))
+        val centred = lying.copyOf().also { GyroCentre.apply(GyroCentre.Source.CONSOLE, it) }
+        assertEquals(0f, centred[3], 1e-4f)
+        assertEquals(0f, centred[4], 1e-4f)
+        val streamed = lying.copyOf().also { GyroCentre.apply(GyroCentre.Source.STREAM, it) }
+        assertEquals(0.158f, streamed[3], 0f)
     }
 
     @Test

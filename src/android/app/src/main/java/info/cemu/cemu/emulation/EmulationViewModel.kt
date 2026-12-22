@@ -30,6 +30,7 @@ import info.cemu.cemu.gccstream.StreamPads
 import info.cemu.cemu.gccstream.MainThreadWatchdog
 import info.cemu.cemu.nativeinterface.NativeEmulation
 import info.cemu.cemu.nativeinterface.NativeEmulation.PrepareTitleResult
+import info.cemu.cemu.gccstream.GyroCentre
 import info.cemu.cemu.nativeinterface.NativeInput
 import info.cemu.cemu.nativeinterface.NativeException
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +47,7 @@ import kotlinx.coroutines.launch
 data class SideMenuState(
     val isTVReplacedWithPad: Boolean = false,
     val isPadVisible: Boolean = false,
-    val isPadOnExternalDisplay: Boolean = false,
+    val isSecondScreenUsed: Boolean = true,
     val areScreensSwapped: Boolean = false,
     val isExternalScreenRotatedLeft: Boolean = false,
     val isInputOverlayVisible: Boolean = false,
@@ -109,13 +110,13 @@ class EmulationViewModel(
 
     init {
         // CemuDS-gcc: the streamed GamePad's motion centre chosen for this game.
-        info.cemu.cemu.gccstream.GyroCentre.setGame(launchPath)
+        GyroCentre.setGame(launchPath)
         viewModelScope.launch {
             val settings = dataStore.data.first()
             _sideMenuState.update {
                 it.copy(
                     isPadVisible = settings.emulationSettings.isPadVisible,
-                    isPadOnExternalDisplay = settings.emulationSettings.isPadOnExternalDisplay,
+                    isSecondScreenUsed = settings.emulationSettings.isSecondScreenUsed,
                     isExternalScreenRotatedLeft = settings.emulationSettings.isExternalScreenRotatedLeft,
                     isInputOverlayVisible = settings.inputOverlaySettings.isOverlayEnabled,
                 )
@@ -156,7 +157,7 @@ class EmulationViewModel(
         _sideMenuState.value = sideMenuState
 
         if (oldState.isPadVisible != sideMenuState.isPadVisible ||
-            oldState.isPadOnExternalDisplay != sideMenuState.isPadOnExternalDisplay ||
+            oldState.isSecondScreenUsed != sideMenuState.isSecondScreenUsed ||
             oldState.isExternalScreenRotatedLeft != sideMenuState.isExternalScreenRotatedLeft
         ) {
             viewModelScope.launch {
@@ -164,7 +165,7 @@ class EmulationViewModel(
                     it.copy(
                         emulationSettings = it.emulationSettings.copy(
                             isPadVisible = sideMenuState.isPadVisible,
-                            isPadOnExternalDisplay = sideMenuState.isPadOnExternalDisplay,
+                            isSecondScreenUsed = sideMenuState.isSecondScreenUsed,
                             isExternalScreenRotatedLeft = sideMenuState.isExternalScreenRotatedLeft,
                         )
                     )
@@ -393,11 +394,11 @@ class EmulationViewModel(
                     GamePadStreamServer.CMD_HOME -> StreamPads.onHome(player, value != 0)
                     GamePadStreamServer.CMD_RECENTER -> NativeInput.resetDeviceMotion()
                     GamePadStreamServer.CMD_SET_CENTRE -> {
-                        info.cemu.cemu.gccstream.GyroCentre.setFromCurrent(NativeInput.usesWheelMotion())
+                        GyroCentre.setFromCurrent(GyroCentre.Source.STREAM, NativeInput.usesWheelMotion())
                         NativeInput.resetDeviceMotion()
                     }
                     GamePadStreamServer.CMD_CLEAR_CENTRE -> {
-                        info.cemu.cemu.gccstream.GyroCentre.clear()
+                        GyroCentre.clear(GyroCentre.Source.STREAM)
                         NativeInput.resetDeviceMotion()
                     }
                     GamePadStreamServer.CMD_SWAP_SCREENS -> mainHandler.post { swapScreens() }
