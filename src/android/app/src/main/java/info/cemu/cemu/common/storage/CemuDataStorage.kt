@@ -93,6 +93,11 @@ object CemuDataStorage {
     @Volatile
     private var startupSync: kotlinx.coroutines.Job? = null
 
+    private val saveLock = SaveSyncLock()
+
+    private suspend fun <T> withSaveLock(context: Context, block: suspend () -> T): T =
+        saveLock.withLock(File(context.noBackupFilesDir, "save-sync.lock"), block)
+
     /** Waits for the save sync of the app's start: call it before reading or writing saves. */
     suspend fun awaitStartupSync() {
         startupSync?.join()
@@ -131,13 +136,15 @@ object CemuDataStorage {
             )
         }
 
-        val isDirty = storageSettings.isSaveMirrorDirty
         startupSync = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
             runCatching {
+              withSaveLock(context) sync@{
+                // Read under the lock: the last game's saves may just have been copied.
+                val isDirty = AppSettingsStore.dataStore.data.first().storageSettings.isSaveMirrorDirty
                 val documentRoot = documentRootOrNull(context, customRootUri)
                 if (documentRoot == null) {
                     setLastStorageError("Custom root is not available. Cemu is using the local mirror until SAF access returns.")
-                    return@launch
+                    return@sync
                 }
                 cleanupDocumentScratchDirectories(documentRoot)
                 if (isDirty) {
@@ -145,6 +152,7 @@ object CemuDataStorage {
                 } else {
                     importSavesFromCustomRoot(context)
                 }
+              }
             }.onFailure { throwable ->
                 setLastStorageError(
                     throwable.message ?: "Save sync failed. Cemu is using the local mirror."
@@ -272,29 +280,38 @@ object CemuDataStorage {
         context: Context,
         force: Boolean = false,
         clearDirty: Boolean = true,
-    ): Boolean = withContext(Dispatchers.IO) {
+    ): Boolean = withSaveLock(context) {
         syncSavesToGcc(context)
         val settings = AppSettingsStore.dataStore.data.first().storageSettings
-        val customRootUri = settings.customRootUri ?: return@withContext true
+        val customRootUri = settings.customRootUri ?: return@withSaveLock true
         if (!force && !settings.isSaveMirrorDirty) {
-            return@withContext true
+            return@withSaveLock true
         }
 
         val mirrorRoot = settings.mirrorRootPath?.let(::File) ?: defaultMirrorRoot(context)
         val documentRoot = documentRootOrNull(context, customRootUri)
         if (documentRoot == null) {
             setLastStorageError("Custom root is not available. Save data remains in the local mirror.")
-            return@withContext false
+            return@withSaveLock false
         }
 
         runCatching {
             ensureDocumentRootMarker(context.contentResolver, documentRoot)
-            syncFileDirectoryToDocumentDirectory(
-                resolver = context.contentResolver,
-                source = saveRoot(mirrorRoot),
-                targetParent = ensureDocumentDirectory(documentRoot, "mlc01/usr"),
-                targetName = "save",
-            )
+            val saves = saveRoot(mirrorRoot)
+            val there = findDocumentPath(documentRoot, SAVE_RELATIVE_PATH)
+            // Often already the same: the changes are sent during the game.
+            if (there == null || !saves.isDirectory ||
+                directoryFingerprint(saves) != directoryFingerprint(there, context.contentResolver)
+            ) {
+                syncFileDirectoryToDocumentDirectory(
+                    resolver = context.contentResolver,
+                    source = saves,
+                    targetParent = ensureDocumentDirectory(documentRoot, "mlc01/usr"),
+                    targetName = "save",
+                )
+            }
+            // What a copy cut by the end of the game left there.
+            cleanupDocumentScratchDirectories(documentRoot)
             AppSettingsStore.dataStore.updateData {
                 it.copy(
                     storageSettings = it.storageSettings.copy(
@@ -315,14 +332,14 @@ object CemuDataStorage {
         context: Context,
         changedSaveRelativePaths: Set<String>,
         clearDirty: Boolean = true,
-    ): Boolean = withContext(Dispatchers.IO) {
+    ): Boolean = withSaveLock(context) {
         val settings = AppSettingsStore.dataStore.data.first().storageSettings
-        val customRootUri = settings.customRootUri ?: return@withContext true
+        val customRootUri = settings.customRootUri ?: return@withSaveLock true
         val mirrorRoot = settings.mirrorRootPath?.let(::File) ?: defaultMirrorRoot(context)
         val documentRoot = documentRootOrNull(context, customRootUri)
         if (documentRoot == null) {
             setLastStorageError("Custom root is not available. Save data remains in the local mirror.")
-            return@withContext false
+            return@withSaveLock false
         }
 
         runCatching {
@@ -374,14 +391,14 @@ object CemuDataStorage {
         }
     }
 
-    suspend fun importSavesFromCustomRoot(context: Context): Boolean = withContext(Dispatchers.IO) {
+    suspend fun importSavesFromCustomRoot(context: Context): Boolean = withSaveLock(context) {
         val settings = AppSettingsStore.dataStore.data.first().storageSettings
-        val customRootUri = settings.customRootUri ?: return@withContext true
+        val customRootUri = settings.customRootUri ?: return@withSaveLock true
         val mirrorRoot = settings.mirrorRootPath?.let(::File) ?: defaultMirrorRoot(context)
         val documentRoot = documentRootOrNull(context, customRootUri)
         if (documentRoot == null) {
             setLastStorageError("Custom root is not available. Unable to import saves.")
-            return@withContext false
+            return@withSaveLock false
         }
 
         runCatching {
@@ -469,10 +486,14 @@ object CemuDataStorage {
             saveRoot(mirrorRoot).mkdirs()
             return
         }
+        val saves = saveRoot(mirrorRoot)
+        if (saves.isDirectory &&
+            directoryFingerprint(saves) == directoryFingerprint(documentSaveRoot, context.contentResolver)
+        ) return
         syncDocumentDirectoryToFileRoot(
             context = context,
             sourceRoot = documentSaveRoot,
-            target = saveRoot(mirrorRoot),
+            target = saves,
         )
     }
 
@@ -489,11 +510,11 @@ object CemuDataStorage {
     const val GCC_VAULT_PATH = "GamingControlCenter/SAVEs/wiiu/cemuds"
 
     /** The tree the user picked may be SAVEs, wiiu or cemuds itself: go down to cemuds. */
-    private fun gccEmulatorDir(root: DocumentFile): DocumentFile = when (root.name) {
-        "cemuds" -> root
-        "wiiu" -> ensureDocumentDirectory(root, "cemuds")
-        "SAVEs" -> ensureDocumentDirectory(root, "wiiu/cemuds")
-        "GamingControlCenter" -> ensureDocumentDirectory(root, "SAVEs/wiiu/cemuds")
+    private fun gccEmulatorDir(root: DocumentFile): DocumentFile = when {
+        root.name.equals("cemuds", ignoreCase = true) -> root
+        root.name.equals("wiiu", ignoreCase = true) -> ensureDocumentDirectory(root, "cemuds")
+        root.name == "SAVEs" -> ensureDocumentDirectory(root, "wiiu/cemuds")
+        root.name == "GamingControlCenter" -> ensureDocumentDirectory(root, "SAVEs/wiiu/cemuds")
         else -> ensureDocumentDirectory(root, "cemuds")
     }
 
@@ -504,24 +525,24 @@ object CemuDataStorage {
         if (uri != null) syncSavesToGcc(context) else true
     }
 
-    suspend fun syncSavesToGcc(context: Context): Boolean = withContext(Dispatchers.IO) {
+    suspend fun syncSavesToGcc(context: Context): Boolean = withSaveLock(context) {
         val settings = AppSettingsStore.dataStore.data.first().storageSettings
-        val gccUri = settings.gccSavesUri ?: return@withContext true
+        val gccUri = settings.gccSavesUri ?: return@withSaveLock true
         val documentRoot = documentRootOrNull(context, gccUri)
         if (documentRoot == null) {
             setLastStorageError("The Gaming Control Center folder is not available. Choose it again.")
-            return@withContext false
+            return@withSaveLock false
         }
         runCatching {
             val root = getActiveRoot() ?: resolveCurrentRoot(context, settings)
             // Newest wins: a file goes to the vault only when ours is more recent (or new);
             // nothing is deleted there.
             val vault = gccEmulatorDir(documentRoot)
-            val vaultSaves = vault.findFile("Saves")?.takeIf { it.isDirectory }
+            val vaultSaves = vault.child("Saves")?.takeIf { it.isDirectory }
                 ?: vault.createDirectory("Saves") ?: error("Unable to create Saves")
             fun walk(dir: File, into: DocumentFile) {
                 for (local in dir.listFiles().orEmpty()) {
-                    val existing = into.findFile(local.name)
+                    val existing = into.child(local.name)
                     if (local.isDirectory) {
                         val sub = existing?.takeIf { it.isDirectory }
                             ?: into.createDirectory(local.name) ?: continue
@@ -550,12 +571,12 @@ object CemuDataStorage {
      * the most recent one: a file of the vault replaces ours only when it is newer.
      * Returns the number of files copied, or null when the vault is not reachable.
      */
-    suspend fun importSavesFromGcc(context: Context): Int? = withContext(Dispatchers.IO) {
+    suspend fun importSavesFromGcc(context: Context): Int? = withSaveLock(context) {
         val settings = AppSettingsStore.dataStore.data.first().storageSettings
-        val gccUri = settings.gccSavesUri ?: return@withContext null
-        val documentRoot = documentRootOrNull(context, gccUri) ?: return@withContext null
-        val vaultSaves = gccEmulatorDir(documentRoot).findFile("Saves")
-            ?.takeIf { it.isDirectory } ?: return@withContext 0
+        val gccUri = settings.gccSavesUri ?: return@withSaveLock null
+        val documentRoot = documentRootOrNull(context, gccUri) ?: return@withSaveLock null
+        val vaultSaves = gccEmulatorDir(documentRoot).child("Saves")
+            ?.takeIf { it.isDirectory } ?: return@withSaveLock 0
         val root = getActiveRoot() ?: resolveCurrentRoot(context, settings)
         val target = saveRoot(root).also { it.mkdirs() }
         var copied = 0
@@ -578,7 +599,7 @@ object CemuDataStorage {
         }
         runCatching { walk(vaultSaves, target) }.getOrElse { throwable ->
             setLastStorageError(throwable.message ?: "Unable to import the saves from Gaming Control Center.")
-            return@withContext null
+            return@withSaveLock null
         }
         copied
     }
@@ -1027,6 +1048,16 @@ object CemuDataStorage {
             }
     }
 
+    /**
+     * The shared storage does not tell "CemuDS" from "cemuds", but findFile does: the folder was
+     * not found, and creating it made "cemuds (1)", "cemuds (2)"... with every copy.
+     */
+    private fun DocumentFile.child(name: String): DocumentFile? {
+        val children = listFiles()
+        return children.firstOrNull { it.name == name }
+            ?: children.firstOrNull { it.name.equals(name, ignoreCase = true) }
+    }
+
     private fun ensureDocumentDirectory(root: DocumentFile, relativePath: String): DocumentFile {
         if (relativePath.isBlank()) {
             return root
@@ -1034,7 +1065,7 @@ object CemuDataStorage {
         return relativePath.split(File.separatorChar, '/')
             .filter { it.isNotBlank() }
             .fold(root) { parent, name ->
-                val existing = parent.findFile(name)
+                val existing = parent.child(name)
                 when {
                     existing?.isDirectory == true -> existing
                     existing != null -> {
@@ -1049,7 +1080,7 @@ object CemuDataStorage {
     private fun ensureDocumentFile(root: DocumentFile, relativePath: String): DocumentFile {
         val parts = relativePath.split(File.separatorChar, '/').filter { it.isNotBlank() }
         val parent = parts.dropLast(1).fold(root) { current, name ->
-            val existing = current.findFile(name)
+            val existing = current.child(name)
             when {
                 existing?.isDirectory == true -> existing
                 existing != null -> {

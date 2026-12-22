@@ -200,7 +200,7 @@ class EmulationActivity : AppCompatActivity() {
     }
 
     private fun onQuit() {
-        EmulationSessionState.syncSavesToCustomRoot(this)
+        EmulationSessionState.onQuit(this)
         finish()
         exitProcess(0)
     }

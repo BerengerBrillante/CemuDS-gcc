@@ -60,6 +60,10 @@ object CemuSaveSyncManager {
     }
 
     fun flushNow(context: Context): Boolean {
+        // From the lists, during a game: its saves are its own process's business.
+        if (!info.cemu.cemu.emulation.EmulationSessionState.isEmulationRunning &&
+            SaveSyncJob.isGameRunning(context)
+        ) return true
         val (paths, keepDirtyAfterFlush) = synchronized(this) {
             flushJob?.cancel()
             flushJob = null

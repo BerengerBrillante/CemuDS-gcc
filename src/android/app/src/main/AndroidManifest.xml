@@ -87,6 +87,12 @@
             android:screenOrientation="userLandscape"
             tools:ignore="DiscouragedApi" />
 
+        <!-- CemuDS-gcc: copies the saves once the game is closed. -->
+        <service
+            android:name=".common.storage.SaveSyncJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <provider
             android:name=".provider.DocumentsProvider"
             android:authorities="${applicationId}.provider"

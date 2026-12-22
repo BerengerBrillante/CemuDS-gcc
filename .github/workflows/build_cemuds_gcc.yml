@@ -57,17 +57,19 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           echo "EMULATOR_VERSION_MAJOR=${version%%.*}" >> $GITHUB_ENV
           minor="${version#*.}"; echo "EMULATOR_VERSION_MINOR=${minor%%.*}" >> $GITHUB_ENV
+          if [[ "$minor" == *.* ]]; then echo "EMULATOR_VERSION_PATCH=${minor#*.}" >> $GITHUB_ENV; fi
 
       - name: Build
         env:
           ANDROID_STORE_FILE_BASE64: ${{ secrets.ANDROID_STORE_FILE_BASE64 }}
           ANDROID_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEY_STORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          CEMUDS_VERSION_CODE: ${{ github.run_number }}
           SCREENSCRAPER_DEVID: ${{ secrets.SCREENSCRAPER_DEVID }}
           SCREENSCRAPER_DEVPASSWORD: ${{ secrets.SCREENSCRAPER_DEVPASSWORD }}
         run: |
           export JAVA_HOME=$JAVA_HOME_21_X64
+          # Commits since v0.2.2, plus 100: the same number as a build on a PC.
+          export CEMUDS_VERSION_CODE=$((100 + $(git rev-list --count 03cabda2..HEAD)))
           cd ./src/android
           if [[ -z "$ANDROID_STORE_FILE_BASE64" ]]; then
             echo "::error::The signing key is missing from the repository secrets."

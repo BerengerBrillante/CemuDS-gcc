@@ -41,10 +41,11 @@ fun getGitHash(): String? = "git log --format=%h -1".runCommand()?.trim()
 
 val versionMajor: Int? = System.getenv("EMULATOR_VERSION_MAJOR")?.toIntOrNull()
 val versionMinor: Int? = System.getenv("EMULATOR_VERSION_MINOR")?.toIntOrNull()
+val versionPatch: Int? = System.getenv("EMULATOR_VERSION_PATCH")?.toIntOrNull()
 
 fun getVersionName(): String {
     if (versionMajor != null && versionMinor != null)
-        return "$versionMajor.$versionMinor"
+        return listOfNotNull(versionMajor, versionMinor, versionPatch).joinToString(".")
     return getGitHash() ?: "1.0"
 }
 
@@ -60,7 +61,7 @@ android {
         minSdk = 30
         targetSdk = 35
         versionName = getVersionName()
-        // CemuDS-gcc: the CI run number, so every published APK updates the previous one.
+        // CemuDS-gcc: the number of commits since v0.2.2 plus 100, the same on GitHub and on a PC: each APK updates the previous one.
         versionCode = System.getenv("CEMUDS_VERSION_CODE")?.toIntOrNull() ?: 1
         buildConfigField("String", "SCREENSCRAPER_ID", hiddenField("SCREENSCRAPER_DEVID"))
         buildConfigField("String", "SCREENSCRAPER_KEY", hiddenField("SCREENSCRAPER_DEVPASSWORD"))

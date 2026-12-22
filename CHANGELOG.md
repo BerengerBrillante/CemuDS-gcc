@@ -26,6 +26,10 @@ with the help of Claude (Anthropic).
 ### Fixed
 - A controller that Android calls "Virtual-P2 Touchpad" or "Virtual-P2 Motion Sensors" is recognised
   as player 2's; Gaming Control Center's internal keyboards are no longer offered as controllers.
+- **Quitting a game is immediate**: the saves are copied after it is closed. It could take more than ten
+  seconds, up to "not responding".
+- The copy to Gaming Control Center made a new folder each time ("cemuds (1)", "cemuds (2)"...) when a
+  "CemuDS" folder was already there.
 - CemuDS froze ("not responding") when controllers reconnected at the start of a game.
 - Streamed GamePad: controls no longer fall behind on a slow Wi-Fi (old stick and motion positions are
   skipped, and the image lowers its bit rate by itself instead of arriving late).
