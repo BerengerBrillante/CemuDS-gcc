@@ -88,6 +88,12 @@ void DeviceController::process_motion(std::chrono::steady_clock::time_point time
 		accx, accy, accz);
 }
 
+void DeviceController::reset_motion()
+{
+	std::scoped_lock lock{s_mutex};
+	s_motion_handler.reset();
+}
+
 void DeviceController::set_motion_enabled(bool enabled)
 {
 	std::scoped_lock lock{s_mutex};

@@ -143,6 +143,12 @@ class GamePadReceiver(
             while (running) {
                 message = readMessage(input)
                 val type = message[0].toInt()
+                // CemuDS-gcc: the console answers each ping, which gives the latency.
+                if (type == GamePadStreamServer.T_PING) {
+                    val sent = lastPingAt
+                    if (sent != 0L) latencyMs = ((System.nanoTime() - sent) / 1_000_000).toInt()
+                    continue
+                }
                 if (type == GamePadStreamServer.T_RUMBLE && message.size == 1 + 4 + 4 + 1 + 8) {
                     val rn = message.size - 8
                     val rk = videoKey
@@ -169,6 +175,7 @@ class GamePadReceiver(
                 val flags = message[5].toInt()
                 val pts = v.getLong(6)
                 decode(message.copyOfRange(14, n), flags, pts)
+                if (flags and GamePadStreamServer.FLAG_CONFIG == 0) countFrame()
             }
             reason = null
         } catch (e: Exception) {
@@ -186,7 +193,10 @@ class GamePadReceiver(
         while (running) {
             try {
                 Thread.sleep(1000)
-                output?.let { writeMessage(it, byteArrayOf(GamePadStreamServer.T_PING.toByte())) }
+                output?.let {
+                    lastPingAt = System.nanoTime()
+                    writeMessage(it, byteArrayOf(GamePadStreamServer.T_PING.toByte()))
+                }
             } catch (_: Exception) {
                 return
             }
@@ -268,6 +278,40 @@ class GamePadReceiver(
         val payload = ByteBuffer.allocate(4 + 2 * axes.size).order(ByteOrder.LITTLE_ENDIAN).putInt(buttons)
         axes.forEach { payload.putShort((it.coerceIn(-1f, 1f) * 32767).toInt().toShort()) }
         sendSigned(byteArrayOf(GamePadStreamServer.T_INPUT.toByte()), payload.array())
+    }
+
+    // ---- CemuDS-gcc: the menu's commands and the connection info ----
+
+    /** Round trip to the console, in milliseconds (-1 before the first answer). */
+    @Volatile var latencyMs = -1
+        private set
+
+    /** Images shown per second, over the last second. */
+    @Volatile var framesPerSecond = 0
+        private set
+
+    @Volatile private var lastPingAt = 0L
+    private var frameCount = 0
+    private var frameWindowStart = 0L
+
+    private fun countFrame() {
+        val now = System.nanoTime()
+        if (frameWindowStart == 0L) frameWindowStart = now
+        frameCount++
+        if (now - frameWindowStart >= 1_000_000_000L) {
+            framesPerSecond = frameCount
+            frameCount = 0
+            frameWindowStart = now
+        }
+    }
+
+    /** One of GamePadStreamServer's CMD_ values. */
+    fun sendCommand(command: Int, value: Int) {
+        val payload = ByteBuffer.allocate(5).order(ByteOrder.LITTLE_ENDIAN)
+            .put(command.toByte())
+            .putInt(value)
+            .array()
+        sendSigned(byteArrayOf(GamePadStreamServer.T_COMMAND.toByte()), payload)
     }
 
     /** Gyroscope (rad/s) x, y, z then accelerometer (g) x, y, z, already turned like the screen. */

@@ -360,6 +360,18 @@ class EmulationViewModel(
 
             override fun onMotion(values: FloatArray) = StreamPads.onMotion(values)
 
+            // CemuDS-gcc: the device's menu.
+            override fun onCommand(player: Int, command: Int, value: Int) {
+                when (command) {
+                    GamePadStreamServer.CMD_HOME -> StreamPads.onHome(value != 0)
+                    GamePadStreamServer.CMD_RECENTER -> NativeInput.resetDeviceMotion()
+                    GamePadStreamServer.CMD_PAD_VOLUME ->
+                        info.cemu.cemu.nativeinterface.NativeSettings.setAudioDeviceVolume(value.coerceIn(0, 100), false)
+                    GamePadStreamServer.CMD_BIT_RATE ->
+                        padEncoder?.setBitRate(value.coerceIn(500_000, 20_000_000))
+                }
+            }
+
             override fun onTouch(action: Int, x: Float, y: Float) {
                 val encoder = padEncoder ?: return
                 val px = (x * encoder.width).toInt()

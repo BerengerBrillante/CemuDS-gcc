@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -72,10 +74,13 @@ class GamePadReceiverActivity : ComponentActivity() {
     private var consoles by mutableStateOf(emptyList<StreamingConsole>())
     private var receiver: GamePadReceiver? = null
     private val sensors by lazy { ReceiverSensors(this) { display?.rotation ?: android.view.Surface.ROTATION_0 } }
-    private val player by lazy { intent.getIntExtra(EXTRA_PLAYER, 0) }
+    // CemuDS-gcc: can change from the menu (the device then joins as another player).
+    private var player by mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        player = intent.getIntExtra(EXTRA_PLAYER, 0)
+        sensors.strength = prefs().getFloat(PREF_VIBRATION, 1f)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.getInsetsController(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
@@ -87,7 +92,11 @@ class GamePadReceiverActivity : ComponentActivity() {
                     State.Searching -> SearchScreen()
                     is State.AskCode -> CodeDialog(s)
                     is State.Connecting -> Busy(tr("Connecting to {0}…", s.console.name))
-                    is State.Playing -> PlayScreen(s)
+                    is State.Playing -> {
+                        PlayScreen(s)
+                        androidx.activity.compose.BackHandler { menuOpen = !menuOpen }
+                        if (menuOpen) PlayMenu()
+                    }
                 }
             }
         }
@@ -251,7 +260,9 @@ class GamePadReceiverActivity : ComponentActivity() {
                                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> 2
                                 else -> return@setOnTouchListener true
                             }
-                            receiver?.sendTouch(action, event.x / view.width, event.y / view.height)
+                            if (!touchLocked) {
+                                receiver?.sendTouch(action, event.x / view.width, event.y / view.height)
+                            }
                             true
                         }
                     }
@@ -278,16 +289,27 @@ class GamePadReceiverActivity : ComponentActivity() {
 
     /** [retry]: back after a lost session, so it keeps trying until the user leaves. */
     private fun connect(console: StreamingConsole, code: Int, retry: Boolean = false) {
+        currentConsole = console
+        currentCode = code
         state = State.Connecting(console)
         receiver?.stop()
         var wasPlaying = retry
+        // CemuDS-gcc: an old session that ends late (player changed) must not end the new one.
+        var self: GamePadReceiver? = null
         val r = GamePadReceiver(console, player, code, object : GamePadReceiver.Listener {
             override fun onConnected(width: Int, height: Int) {
                 if (console.needsCode) saveCode(console, code)
                 wasPlaying = true
                 runOnUiThread {
                     state = State.Playing(width, height)
-                    receiver?.let { sensors.start(it) }
+                    receiver?.let {
+                        sensors.start(it)
+                        // The quality chosen in the menu, if not the console's own.
+                        val quality = prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)
+                        if (quality != QUALITY_BALANCED) {
+                            it.sendCommand(GamePadStreamServer.CMD_BIT_RATE, QUALITY_BIT_RATES[quality])
+                        }
+                    }
                 }
             }
 
@@ -296,8 +318,8 @@ class GamePadReceiverActivity : ComponentActivity() {
 
             override fun onDisconnected(reason: GamePadReceiver.Reason?) {
                 runOnUiThread {
+                    if (receiver == null || receiver !== self || isFinishing) return@runOnUiThread
                     sensors.stop()
-                    if (receiver == null || isFinishing) return@runOnUiThread
                     receiver = null
                     when {
                         reason == GamePadReceiver.Reason.WRONG_CODE ->
@@ -316,6 +338,7 @@ class GamePadReceiverActivity : ComponentActivity() {
                 }
             }
         })
+        self = r
         receiver = r
         r.start()
     }
@@ -388,8 +411,192 @@ class GamePadReceiverActivity : ComponentActivity() {
         return true
     }
 
+    // ---- CemuDS-gcc: the menu of the Back button ----
+
+    private var menuOpen by mutableStateOf(false)
+    private var touchLocked by mutableStateOf(false)
+    private var currentConsole: StreamingConsole? = null
+    private var currentCode = 0
+
+    private fun pressHome() {
+        val r = receiver ?: return
+        r.sendCommand(GamePadStreamServer.CMD_HOME, 1)
+        window.decorView.postDelayed({ receiver?.sendCommand(GamePadStreamServer.CMD_HOME, 0) }, 150)
+    }
+
+    private fun changePlayer(newPlayer: Int) {
+        val console = currentConsole ?: return
+        if (newPlayer == player) return
+        player = newPlayer
+        sensors.stop()
+        val old = receiver
+        receiver = null
+        old?.stop()
+        connect(console, currentCode)
+    }
+
+    @Composable
+    private fun MenuItem(
+        label: String,
+        modifier: Modifier = Modifier,
+        onClick: (() -> Unit)? = null,
+        content: @Composable () -> Unit = {},
+    ) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(vertical = 3.dp)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+        ) {
+            Text(label, style = MaterialTheme.typography.titleSmall)
+            content()
+        }
+    }
+
+    @Composable
+    private fun PlayMenu() {
+        var askQuit by remember { mutableStateOf(false) }
+        var askPlayer by remember { mutableStateOf(false) }
+        var latency by remember { mutableStateOf(-1) }
+        var fps by remember { mutableStateOf(0) }
+        var vibration by remember { mutableStateOf(sensors.strength) }
+        var volume by remember { mutableStateOf(prefs().getInt(PREF_VOLUME, 50)) }
+        var quality by remember { mutableStateOf(prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)) }
+        LaunchedEffect(Unit) {
+            while (true) {
+                latency = receiver?.latencyMs ?: -1
+                fps = receiver?.framesPerSecond ?: 0
+                kotlinx.coroutines.delay(500)
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.4f))
+                .clickable { menuOpen = false },
+        ) {
+            androidx.compose.material3.Surface(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .width(380.dp)
+                    .clickable(enabled = false) {},
+                color = MaterialTheme.colorScheme.surface,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp),
+                ) {
+                    MenuItem(tr("Wii U Home button"), onClick = {
+                        menuOpen = false
+                        pressHome()
+                    })
+                    MenuItem(tr("Player {0}", player + 1), onClick = { askPlayer = true }) {
+                        Text(tr("Change the player this GamePad plays as"), style = MaterialTheme.typography.bodySmall)
+                    }
+                    MenuItem(tr("Recenter the motion"), onClick = {
+                        receiver?.sendCommand(GamePadStreamServer.CMD_RECENTER, 0)
+                        menuOpen = false
+                    }) {
+                        Text(tr("Hold the device straight, then tap"), style = MaterialTheme.typography.bodySmall)
+                    }
+                    MenuItem(tr("Vibration: {0}%", (vibration * 100).toInt())) {
+                        androidx.compose.material3.Slider(
+                            value = vibration,
+                            onValueChange = { vibration = it },
+                            onValueChangeFinished = {
+                                sensors.strength = vibration
+                                prefs().edit().putFloat(PREF_VIBRATION, vibration).apply()
+                                sensors.vibrate(400, 255)
+                            },
+                        )
+                    }
+                    MenuItem(tr("GamePad sound: {0}%", volume)) {
+                        androidx.compose.material3.Slider(
+                            value = volume / 100f,
+                            onValueChange = { volume = (it * 100).toInt() },
+                            onValueChangeFinished = {
+                                prefs().edit().putInt(PREF_VOLUME, volume).apply()
+                                receiver?.sendCommand(GamePadStreamServer.CMD_PAD_VOLUME, volume)
+                            },
+                        )
+                        Text(tr("The sound plays on the console that streams"), style = MaterialTheme.typography.bodySmall)
+                    }
+                    MenuItem(tr("Image quality")) {
+                        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(tr("Smooth"), tr("Balanced"), tr("Sharp")).forEachIndexed { i, label ->
+                                val chosen = i == quality
+                                val onPick = {
+                                    quality = i
+                                    prefs().edit().putInt(PREF_QUALITY, i).apply()
+                                    receiver?.sendCommand(GamePadStreamServer.CMD_BIT_RATE, QUALITY_BIT_RATES[i])
+                                    Unit
+                                }
+                                if (chosen) Button(onClick = onPick) { Text(label) }
+                                else androidx.compose.material3.OutlinedButton(onClick = onPick) { Text(label) }
+                            }
+                        }
+                    }
+                    MenuItem(tr("Connection")) {
+                        Text(currentConsole?.name ?: "", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            tr("Latency: {0}", if (latency < 0) "…" else "$latency ms") + "  ·  " + tr("{0} images/s", fps),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    MenuItem(tr("Lock the touch screen")) {
+                        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                tr("Touches are ignored, buttons still work"),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            androidx.compose.material3.Switch(checked = touchLocked, onCheckedChange = { touchLocked = it })
+                        }
+                    }
+                    MenuItem(tr("Leave the GamePad"), onClick = { askQuit = true })
+                }
+            }
+        }
+        if (askQuit) {
+            AlertDialog(
+                onDismissRequest = { askQuit = false },
+                title = { Text(tr("Leave the GamePad?")) },
+                text = { Text(tr("This device stops being the GamePad. The game goes on on the console.")) },
+                confirmButton = { TextButton(onClick = { finish() }) { Text(tr("Leave")) } },
+                dismissButton = { TextButton(onClick = { askQuit = false }) { Text(tr("Cancel")) } },
+            )
+        }
+        if (askPlayer) {
+            AlertDialog(
+                onDismissRequest = { askPlayer = false },
+                title = { Text(tr("Play as")) },
+                text = {
+                    Column {
+                        (0 until GamePadStreamServer.MAX_PLAYERS).forEach { p ->
+                            TextButton(onClick = {
+                                askPlayer = false
+                                menuOpen = false
+                                changePlayer(p)
+                            }) { Text(tr("Player {0}", p + 1) + if (p == player) "  ✓" else "") }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { askPlayer = false }) { Text(tr("Cancel")) } },
+            )
+        }
+    }
+
     companion object {
         const val EXTRA_PLAYER = "player"
+        private const val PREF_VIBRATION = "menu_vibration"
+        private const val PREF_VOLUME = "menu_pad_volume"
+        private const val PREF_QUALITY = "menu_quality"
+        private const val QUALITY_BALANCED = 1
+        private val QUALITY_BIT_RATES = intArrayOf(1_500_000, GamePadStreamSettings.BIT_RATE, 6_000_000)
 
         fun intent(context: Context, player: Int) =
             Intent(context, GamePadReceiverActivity::class.java).putExtra(EXTRA_PLAYER, player)

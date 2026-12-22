@@ -131,6 +131,13 @@ object StreamPads {
     }
 
     @Suppress("UNUSED_PARAMETER")
+    /** CemuDS-gcc: the Home button from the device's menu. */
+    fun onHome(isPressed: Boolean) {
+        val s = slot
+        if (s < 0) return
+        info.cemu.cemu.emulation.input.HomeButton.set(s, isPressed)
+    }
+
     fun onKey(player: Int, keyCode: Int, isPressed: Boolean) {
         val s = slot
         if (s < 0) return

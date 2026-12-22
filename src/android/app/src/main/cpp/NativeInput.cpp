@@ -324,6 +324,13 @@ Java_info_cemu_cemu_nativeinterface_NativeInput_onTouchMove([[maybe_unused]] JNI
 	NativeInput::OnTouchEvent(x, y, isTV);
 }
 
+// CemuDS-gcc: recentres the GamePad's motion.
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_resetDeviceMotion([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)
+{
+	DeviceController::reset_motion();
+}
+
 extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeInput_onDeviceMotion([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jlong timestamp, jfloat gyroX, jfloat gyroY, jfloat gyroZ, jfloat accelX, jfloat accelY, jfloat accelZ)
 {

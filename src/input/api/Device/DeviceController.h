@@ -47,6 +47,9 @@ class DeviceController : public Controller<DeviceControllerProvider>
 
 	static void set_motion_enabled(bool enabled);
 
+	// CemuDS-gcc: recentres the motion (the GamePad's position now is "straight ahead").
+	static void reset_motion();
+
   private:
 	inline static bool s_has_motion{};
 	inline static std::mutex s_mutex{};

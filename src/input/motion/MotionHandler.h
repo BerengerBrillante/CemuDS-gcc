@@ -7,6 +7,13 @@ class WiiUMotionHandler
 {
 public:
 	// gyro is in radians/sec
+	// CemuDS-gcc: forgets the orientation, so the current position becomes the centre.
+	void reset()
+	{
+		m_imu = MahonySensorFusion();
+		m_orientation[0] = m_orientation[1] = m_orientation[2] = 0.0f;
+	}
+
 	void processMotionSample(
 		float deltaTime,
 		float gx, float gy, float gz,

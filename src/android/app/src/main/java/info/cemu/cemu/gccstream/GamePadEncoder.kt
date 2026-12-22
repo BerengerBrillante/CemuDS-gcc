@@ -51,6 +51,15 @@ class GamePadEncoder(
         thread = Thread(::drain, "GamePadEncoder").also { it.start() }
     }
 
+    /** CemuDS-gcc: changes the image quality while streaming. */
+    fun setBitRate(bitRate: Int) {
+        try {
+            codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, bitRate) })
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "bit rate change refused: ${e.message}")
+        }
+    }
+
     /** Asks for a key frame now (a device joined, or lost a frame). */
     fun requestKeyFrame() {
         try {

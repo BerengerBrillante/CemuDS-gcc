@@ -237,6 +237,10 @@ object NativeInput {
         accelZ: Float,
     )
 
+    /** CemuDS-gcc: the GamePad's position now becomes the centre of its motion. */
+    @JvmStatic
+    external fun resetDeviceMotion()
+
     @JvmStatic
     external fun setDeviceMotionEnabled(motionEnabled: Boolean)
 

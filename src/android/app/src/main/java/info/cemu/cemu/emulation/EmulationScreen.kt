@@ -204,6 +204,11 @@ fun EmulationScreen(
                             showGamePadSettings = true
                             closeDrawer()
                         },
+                        onWiiUHome = {
+                            closeDrawer()
+                            // Player 1, once the menu is closed.
+                            info.cemu.cemu.emulation.input.HomeButton.press(0, delayMs = 300)
+                        },
                     )
                 }
             }
@@ -335,10 +340,16 @@ private fun EmulationSideMenuContent(
     updateState: (SideMenuState) -> Unit,
     onShowEmulatedUSBDevices: () -> Unit,
     onShowGamePadSettings: () -> Unit,
+    onWiiUHome: () -> Unit,
     onEditInputOverlay: () -> Unit,
     onResetInputOverlay: () -> Unit,
     onQuit: () -> Unit,
 ) {
+    TextButtonItem(
+        label = tr("Wii U Home button"),
+        onClick = onWiiUHome,
+    )
+
     CheckboxItem(
         label = tr("Enable motion"),
         checked = sideMenuState.isMotionEnabled,

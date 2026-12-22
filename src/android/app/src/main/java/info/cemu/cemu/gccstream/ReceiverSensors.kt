@@ -45,13 +45,17 @@ class ReceiverSensors(context: Context, private val rotation: () -> Int) : Senso
         vibrator?.cancel()
     }
 
+    /** CemuDS-gcc: strength of the vibration, 0 to 1 (set in the menu). */
+    @Volatile var strength = 1f
+
     fun vibrate(milliseconds: Int, amplitude: Int) {
         val v = vibrator ?: return
-        if (milliseconds <= 0 || amplitude <= 0) {
+        val scaled = (amplitude * strength).toInt()
+        if (milliseconds <= 0 || amplitude <= 0 || scaled <= 0) {
             v.cancel()
             return
         }
-        v.vibrate(VibrationEffect.createOneShot(milliseconds.toLong(), amplitude.coerceIn(1, 255)))
+        v.vibrate(VibrationEffect.createOneShot(milliseconds.toLong(), scaled.coerceIn(1, 255)))
     }
 
     override fun onSensorChanged(event: SensorEvent) {

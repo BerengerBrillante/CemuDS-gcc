@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
-import info.cemu.cemu.common.ui.components.Header
 import info.cemu.cemu.common.ui.components.ScreenContent
 import info.cemu.cemu.common.ui.components.SingleSelection
 import info.cemu.cemu.common.ui.components.Toggle
@@ -38,12 +37,19 @@ fun GameProfileEditScreen(
     val titleId = game.titleId
 
     ScreenContent(
-        appBarText = tr("Edit game profile"),
+        // CemuDS-gcc: the game's name on the title line, and two columns, so nothing scrolls.
+        appBarText = tr("Edit game profile") + "  ·  " + game.name,
         navigateBack = navigateBack,
-        contentModifier = Modifier.padding(16.dp),
-        contentVerticalArrangement = Arrangement.spacedBy(16.dp),
+        contentModifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        contentVerticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Header(text = game.name)
+      androidx.compose.foundation.layout.Row(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+      ) {
+       androidx.compose.foundation.layout.Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+       ) {
         Toggle(
             label = tr("Load shared libraries"),
             description = tr("Load libraries from the cafeLibs directory"),
@@ -72,6 +78,11 @@ fun GameProfileEditScreen(
                 )
             },
         )
+       }
+       androidx.compose.foundation.layout.Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+       ) {
         SingleSelection(
             label = tr("CPU mode"),
             initialChoice = { NativeGameTitles.getCpuModeForTitle(titleId) },
@@ -100,6 +111,8 @@ fun GameProfileEditScreen(
                 onChoiceChanged = viewModel::setSelectedDriverSetting,
             )
         }
+       }
+      }
     }
 }
 

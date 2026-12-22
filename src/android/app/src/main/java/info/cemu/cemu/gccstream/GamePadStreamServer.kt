@@ -53,6 +53,9 @@ class GamePadStreamServer(
 
         /** Gyroscope (rad/s) x, y, z then accelerometer (g) x, y, z of the device. */
         fun onMotion(values: FloatArray)
+
+        /** CemuDS-gcc: a command from the device's menu ([CMD_HOME]...). */
+        fun onCommand(player: Int, command: Int, value: Int) {}
     }
 
     @Volatile
@@ -394,6 +397,15 @@ class GamePadStreamServer(
                         applyInput(b.getInt(5), FloatArray(n) { b.getShort(9 + 2 * it) / 32767f })
                     }
 
+                    T_COMMAND -> {
+                        if (m.size != 1 + 4 + 1 + 4 + 8 || !checkMac(m)) continue
+                        val b = ByteBuffer.wrap(m).order(ByteOrder.LITTLE_ENDIAN)
+                        val counter = b.getInt(1).toLong() and 0xFFFFFFFFL
+                        if (counter <= lastTouchCounter) continue
+                        lastTouchCounter = counter
+                        listener.onCommand(player, m[5].toInt(), b.getInt(6))
+                    }
+
                     // Keeps the session alive both ways (the device also stops waiting).
                     T_PING -> send(byteArrayOf(T_PING.toByte()), important = true)
                     T_BYE -> return
@@ -451,6 +463,17 @@ class GamePadStreamServer(
         const val T_INPUT = 10
         const val T_MOTION = 11
         const val T_RUMBLE = 12
+        /** CemuDS-gcc: device -> console, a command from the device's menu. */
+        const val T_COMMAND = 13
+
+        /** Presses (value 1) or releases (0) the Wii U Home button. */
+        const val CMD_HOME = 1
+        /** Recentres the motion. */
+        const val CMD_RECENTER = 2
+        /** GamePad sound, 0 to 100. */
+        const val CMD_PAD_VOLUME = 3
+        /** Image quality: bit rate in bits per second. */
+        const val CMD_BIT_RATE = 4
 
         const val MAX_PLAYERS = 8
 

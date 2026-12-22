@@ -310,6 +310,10 @@ Java_info_cemu_cemu_nativeinterface_NativeSettings_setAudioDeviceVolume([[maybe_
 {
 	auto& deviceVolume = tv ? GetConfig().tv_volume : GetConfig().pad_volume;
 	deviceVolume = volume;
+	// CemuDS-gcc: also heard right away during a game.
+	auto& device = tv ? g_tvAudio : g_padAudio;
+	if (device)
+		device->SetVolume(volume);
 }
 
 extern "C" [[maybe_unused]] JNIEXPORT jint JNICALL
