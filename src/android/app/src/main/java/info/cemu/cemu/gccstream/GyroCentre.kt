@@ -12,11 +12,14 @@ import kotlin.math.sqrt
 /**
  * CemuDS-gcc: the "centre" of the streamed GamePad's motion, kept per game.
  *
- * Cemu takes a GamePad held upright as its rest position. The player can choose another one
+ * The rest position is a GamePad lying flat, as on a Wii U. The player can choose another one
  * (the device tilted, as it is comfortably held): the device's motion is then turned so that
- * this position reads as upright. Kept for the game, on the console that runs it.
+ * this position reads as flat. Kept for the game, on the console that runs it.
  */
 object GyroCentre {
+    // Up to 0.2.6 the centres made up for wrong axes ("gcc_gyro_centre"): they are not taken over.
+    private const val PREFS = "gcc_gyro_centre_flat"
+
     private lateinit var prefs: SharedPreferences
 
     /** Rotation applied to the device's gyroscope and accelerometer (3x3, rows), or null. */
@@ -30,7 +33,7 @@ object GyroCentre {
     private val lastAccel = FloatArray(3)
 
     fun init(context: Context) {
-        prefs = context.getSharedPreferences("gcc_gyro_centre", Context.MODE_PRIVATE)
+        prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     }
 
     /** The game being played (its launch path): its saved centre is used. */
@@ -45,13 +48,13 @@ object GyroCentre {
         val n = sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2])
         if (n < 0.3f) return
         for (i in 0..2) a[i] /= n
-        // The gravity of a GamePad held upright, in the device's axes.
-        val r = rotationBetween(a, floatArrayOf(0f, 1f, 0f))
+        // The gravity of a GamePad lying flat, in the device's axes.
+        val r = rotationBetween(a, floatArrayOf(0f, 0f, 1f))
         rotation = r
         gameKey?.let { prefs.edit().putString(prefKey(it), r.joinToString(",")).apply() }
     }
 
-    /** Back to Cemu's own centre (upright), for this game. */
+    /** Back to the GamePad's own centre, for this game. */
     fun clear() {
         rotation = null
         gameKey?.let { prefs.edit().remove(prefKey(it)).apply() }
@@ -80,7 +83,7 @@ object GyroCentre {
         val s = sqrt(kx * kx + ky * ky + kz * kz)
         val c = from[0] * to[0] + from[1] * to[1] + from[2] * to[2]
         if (s < 1e-5f) {
-            // Already upright, or upside down: turn half a turn around x.
+            // Already flat, or face down: turn half a turn around x.
             return if (c > 0) floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f)
             else floatArrayOf(1f, 0f, 0f, 0f, -1f, 0f, 0f, 0f, -1f)
         }

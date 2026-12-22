@@ -823,7 +823,7 @@ class GamePadReceiverActivity : ComponentActivity() {
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             }
-                            MenuItem(tr("Usual centre (upright)"), onClick = {
+                            MenuItem(tr("Usual centre"), onClick = {
                                 receiver?.sendCommand(GamePadStreamServer.CMD_CLEAR_CENTRE, 0)
                                 menuOpen = false
                             })

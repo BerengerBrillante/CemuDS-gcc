@@ -689,7 +689,7 @@ class GamePadStreamServer(
         const val CMD_BIT_RATE = 4
         /** The device's position now is the motion's centre, kept for this game. */
         const val CMD_SET_CENTRE = 5
-        /** Back to the usual centre (GamePad upright) for this game. */
+        /** Back to the usual centre for this game. */
         const val CMD_CLEAR_CENTRE = 6
         /** Swaps the TV and the GamePad screens between the console and the device. */
         const val CMD_SWAP_SCREENS = 7

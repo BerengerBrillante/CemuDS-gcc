@@ -357,14 +357,21 @@ Java_info_cemu_cemu_nativeinterface_NativeInput_resetDeviceMotion([[maybe_unused
 extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeInput_onDeviceMotion([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jlong timestamp, jfloat gyroX, jfloat gyroY, jfloat gyroZ, jfloat accelX, jfloat accelY, jfloat accelZ)
 {
+	// CemuDS-gcc: Cemu expects a controller's axes (y out of the face, z towards the player), Android gives a
+	// screen's (y towards the top, z out of the screen). Without this quarter turn a device lying flat was read
+	// as a GamePad standing up, and turning it like a wheel never went past the angle it was held at.
+	const float padGyroY = gyroZ;
+	const float padGyroZ = -gyroY;
+	const float padAccelY = accelZ;
+	const float padAccelZ = -accelY;
 	DeviceController::process_motion(
 		std::chrono::steady_clock::time_point{std::chrono::nanoseconds(timestamp)},
 		gyroX,
-		-gyroY,
-		-gyroZ,
+		-padGyroY,
+		-padGyroZ,
 		-accelX,
-		accelY,
-		accelZ);
+		padAccelY,
+		padAccelZ);
 }
 
 extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
