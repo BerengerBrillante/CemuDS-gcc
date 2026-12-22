@@ -462,13 +462,16 @@ private fun EmulationSurfaces(
     val padTouchListener = remember { CanvasOnTouchListener() }
     val padPresentationTouchListener = remember { CanvasOnTouchListener() }
 
-    val isMainTargetingTV = !sideMenuState.areScreensSwapped
-    val mainTargetDimensions =
-        if (isMainTargetingTV) mainSurfaceDimensions else padSurfaceDimensions
+    // CemuDS-gcc: a touch is always measured in the surface the finger is on. The core
+    // (VPADController) finds where the image sits in that window - TV window for the main
+    // surface, GamePad window for the other - whichever screen it shows. Measuring the main
+    // surface in the GamePad window's size, as when screens were swapped, shifted every touch
+    // on the top screen (the GamePad image is letterboxed differently there).
+    val isMainTargetingTV = true
+    val mainTargetDimensions = mainSurfaceDimensions
 
-    val isPadTargetingTV = sideMenuState.areScreensSwapped
-    val padTargetDimensions =
-        if (isPadTargetingTV) mainSurfaceDimensions else padSurfaceDimensions
+    val isPadTargetingTV = false
+    val padTargetDimensions = padSurfaceDimensions
 
     val rotatePresentationTouch = usePadPresentation && sideMenuState.isExternalScreenRotatedLeft
 
