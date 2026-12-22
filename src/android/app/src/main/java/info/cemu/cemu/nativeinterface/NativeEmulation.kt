@@ -64,6 +64,10 @@ object NativeEmulation {
     @JvmStatic
     external fun setPadAudioStreaming(active: Boolean)
 
+    /** CemuDS-gcc: the streamed device plays the TV's sound too, or only that of the screen it shows. */
+    @JvmStatic
+    external fun setStreamedSoundWholeGame(wholeGame: Boolean)
+
     /** Fills [buffer] (48 kHz, stereo, 16 bits); false if there was not enough sound in time. */
     @JvmStatic
     external fun readPadAudio(buffer: ByteArray, timeoutMs: Int): Boolean

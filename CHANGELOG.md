@@ -11,6 +11,8 @@ with the help of Claude (Anthropic).
 - **Boxes in the games list**: game icon, box or 3D box, in the Display menu. They come from
   ScreenScraper.fr and are downloaded once, only after you choose to show them.
 - **Italian, German, Chinese and Russian** complete, and **Finnish** added.
+- **The whole game's sound on the streamed GamePad**, or only that of the screen it shows. The sound
+  follows the image when the screens are swapped.
 - **Swap the screens from the streamed GamePad**: in its menu, or with a two-finger double tap.
 
 ### Changed

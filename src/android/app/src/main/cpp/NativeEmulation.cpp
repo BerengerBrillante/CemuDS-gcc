@@ -425,6 +425,12 @@ Java_info_cemu_cemu_nativeinterface_NativeEmulation_setPadAudioStreaming([[maybe
 	PadAudioTap::SetActive(active);
 }
 
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeEmulation_setStreamedSoundWholeGame([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jboolean wholeGame)
+{
+	PadAudioTap::SetWholeGame(wholeGame);
+}
+
 extern "C" [[maybe_unused]] JNIEXPORT jboolean JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeEmulation_readPadAudio(JNIEnv* env, [[maybe_unused]] jclass clazz, jbyteArray buffer, jint timeoutMs)
 {

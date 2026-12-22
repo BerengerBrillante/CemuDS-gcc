@@ -354,6 +354,9 @@ class GamePadReceiverActivity : ComponentActivity() {
                     receiver?.let {
                         sensors.start(it)
                         it.audio.setVolume(prefs().getInt(PREF_VOLUME, DEFAULT_VOLUME))
+                        it.sendCommand(
+                            GamePadStreamServer.CMD_WHOLE_SOUND, if (prefs().getBoolean(PREF_WHOLE_SOUND, true)) 1 else 0,
+                        )
                         // The quality chosen in the menu, if not the console's own.
                         val quality = prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)
                         if (quality != QUALITY_BALANCED) {
@@ -525,6 +528,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         var fps by remember { mutableStateOf(0) }
         var vibration by remember { mutableStateOf(sensors.strength) }
         var volume by remember { mutableStateOf(prefs().getInt(PREF_VOLUME, DEFAULT_VOLUME)) }
+        var wholeSound by remember { mutableStateOf(prefs().getBoolean(PREF_WHOLE_SOUND, true)) }
         var quality by remember { mutableStateOf(prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)) }
         LaunchedEffect(Unit) {
             while (true) {
@@ -595,7 +599,7 @@ class GamePadReceiverActivity : ComponentActivity() {
                             },
                         )
                     }
-                    MenuItem(tr("GamePad sound: {0}%", volume)) {
+                    MenuItem(tr("Sound: {0}%", volume)) {
                         androidx.compose.material3.Slider(
                             value = volume / 100f,
                             onValueChange = {
@@ -606,7 +610,19 @@ class GamePadReceiverActivity : ComponentActivity() {
                                 prefs().edit().putInt(PREF_VOLUME, volume).apply()
                             },
                         )
-                        Text(tr("The GamePad's sound plays on this device"), style = MaterialTheme.typography.bodySmall)
+                        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(true to tr("Whole game"), false to tr("This screen only")).forEach { (whole, label) ->
+                                val onPick = {
+                                    wholeSound = whole
+                                    prefs().edit().putBoolean(PREF_WHOLE_SOUND, whole).apply()
+                                    receiver?.sendCommand(GamePadStreamServer.CMD_WHOLE_SOUND, if (whole) 1 else 0)
+                                    Unit
+                                }
+                                if (whole == wholeSound) Button(onClick = onPick) { Text(label) }
+                                else androidx.compose.material3.OutlinedButton(onClick = onPick) { Text(label) }
+                            }
+                        }
+                        Text(tr("Many games leave the GamePad silent"), style = MaterialTheme.typography.bodySmall)
                     }
                     MenuItem(tr("Image quality")) {
                         androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -679,6 +695,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         private const val PREF_VOLUME = "menu_pad_volume"
         private const val DEFAULT_VOLUME = 50
         private const val PREF_QUALITY = "menu_quality"
+        private const val PREF_WHOLE_SOUND = "menu_whole_sound"
         private const val QUALITY_BALANCED = 1
         private val QUALITY_BIT_RATES = intArrayOf(4_000_000, GamePadStreamSettings.BIT_RATE, 15_000_000)
 

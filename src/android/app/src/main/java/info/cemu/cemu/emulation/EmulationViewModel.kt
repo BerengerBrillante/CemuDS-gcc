@@ -387,6 +387,8 @@ class EmulationViewModel(
                         NativeInput.resetDeviceMotion()
                     }
                     GamePadStreamServer.CMD_SWAP_SCREENS -> mainHandler.post { swapScreens() }
+                    GamePadStreamServer.CMD_WHOLE_SOUND ->
+                        NativeEmulation.setStreamedSoundWholeGame(value != 0)
                     GamePadStreamServer.CMD_PAD_VOLUME ->
                         info.cemu.cemu.nativeinterface.NativeSettings.setAudioDeviceVolume(value.coerceIn(0, 100), false)
                     GamePadStreamServer.CMD_BIT_RATE ->

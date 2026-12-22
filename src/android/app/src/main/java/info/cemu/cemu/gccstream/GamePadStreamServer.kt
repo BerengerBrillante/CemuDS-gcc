@@ -115,7 +115,7 @@ class GamePadStreamServer(
         val block = ByteArray(AUDIO_BLOCK_BYTES)
         while (audioRun == run) {
             if (!info.cemu.cemu.nativeinterface.NativeEmulation.readPadAudio(block, 200)) continue
-            // Many games leave the GamePad silent: nothing to send then.
+            // Nothing to send while it is silent.
             if (block.all { it.toInt() == 0 }) continue
             synchronized(lock) { sessions.values.toList() }.forEach { it.sendAudio(block) }
         }
@@ -577,6 +577,8 @@ class GamePadStreamServer(
         const val CMD_CLEAR_CENTRE = 6
         /** Swaps the TV and the GamePad screens between the console and the device. */
         const val CMD_SWAP_SCREENS = 7
+        /** Sound of the device: 1 the whole game, 0 only that of the screen it shows. */
+        const val CMD_WHOLE_SOUND = 8
 
         const val MAX_PLAYERS = 8
 

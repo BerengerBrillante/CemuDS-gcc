@@ -2,6 +2,7 @@
 #include "Cafe/OS/libs/snd_core/ax_internal.h"
 #include "Cafe/HW/MMU/MMU.h"
 #include "audio/PadAudioTap.h"
+#include "WindowSystem.h"
 #include "audio/IAudioAPI.h"
 //#include "ax.h"
 #include "config/CemuConfig.h"
@@ -176,9 +177,14 @@ namespace snd_core
 
 		const uint32 channels = g_tvAudio ? g_tvAudio->GetChannels() : AX_TV_CHANNEL_COUNT;
 		sint16* outputChannel = tempTVChannelData + AX_SAMPLES_PER_3MS_48KHZ * tempAudioBlockCounter * channels;
+		// CemuDS-gcc: with the screens swapped, the TV's sound goes to the streamed device
+		const bool isStreamed = PadAudioTap::IsActive();
+		const bool isMoved = isStreamed && WindowSystem::GetWindowInfo().swap_screens;
+		if (isMoved || (isStreamed && PadAudioTap::IsWholeGame()))
+			PadAudioTap::Mix(sampleData, AX_SAMPLES_PER_3MS_48KHZ, sampleCount / AX_SAMPLES_PER_3MS_48KHZ);
 		for (sint32 i = 0; i < sampleCount; ++i)
 		{
-			outputChannel[i] = _swapEndianS16(sampleData[i]);
+			outputChannel[i] = isMoved ? 0 : _swapEndianS16(sampleData[i]);
 		}
 
 		tempAudioBlockCounter++;
@@ -312,10 +318,13 @@ namespace snd_core
 
 		const uint32 channels = g_padAudio ? g_padAudio->GetChannels() : AX_DRC_CHANNEL_COUNT;
 		sint16* outputChannel = tempDRCChannelData + AX_SAMPLES_PER_3MS_48KHZ * tempDRCAudioBlockCounter * channels;
-		// streamed to another device: silence here, the device's timing still paces the game
-		const bool isStreamed = PadAudioTap::IsActive();
+		// CemuDS-gcc: streamed to another device: silence here, this output still paces the game
+		const bool isStreamed = PadAudioTap::IsActive() && (PadAudioTap::IsWholeGame() || !WindowSystem::GetWindowInfo().swap_screens);
 		if (isStreamed)
-			PadAudioTap::Push(sampleData, AX_SAMPLES_PER_3MS_48KHZ, sampleCount / AX_SAMPLES_PER_3MS_48KHZ);
+			PadAudioTap::Mix(sampleData, AX_SAMPLES_PER_3MS_48KHZ, sampleCount / AX_SAMPLES_PER_3MS_48KHZ);
+		// the TV's block came just before: the frame is complete
+		if (PadAudioTap::IsActive())
+			PadAudioTap::Push(AX_SAMPLES_PER_3MS_48KHZ);
 		for (sint32 i = 0; i < sampleCount; ++i)
 		{
 			outputChannel[i] = isStreamed ? 0 : _swapEndianS16(sampleData[i]);
