@@ -41,6 +41,9 @@ class GamePadReceiver(
         /** The next images have this size. */
         fun onResized(width: Int, height: Int) {}
 
+        /** The game being played: the same number each time. */
+        fun onGame(gameId: Int) {}
+
         /** The session ended; [reason] is null when we closed it ourselves. */
         fun onDisconnected(reason: Reason?)
 
@@ -206,6 +209,19 @@ class GamePadReceiver(
                         releaseDecoder()
                     }
                     listener.onResized(newWidth, newHeight)
+                    continue
+                }
+                if (type == GamePadStreamServer.T_GAME && message.size == 1 + 4 + 4 + 8) {
+                    val gn = message.size - 8
+                    val gk = videoKey
+                    if (gk != null &&
+                        !MessageDigest.isEqual(hmac(gk, message.copyOf(gn)).copyOf(8), message.copyOfRange(gn, message.size))
+                    ) continue
+                    val g = ByteBuffer.wrap(message).order(ByteOrder.LITTLE_ENDIAN)
+                    val gc = g.getInt(1).toLong() and 0xFFFFFFFFL
+                    if (gc <= lastCounter) continue
+                    lastCounter = gc
+                    listener.onGame(g.getInt(5))
                     continue
                 }
                 if (type == GamePadStreamServer.T_AUDIO && message.size == 1 + 4 + GamePadStreamServer.AUDIO_BLOCK_BYTES + 8) {

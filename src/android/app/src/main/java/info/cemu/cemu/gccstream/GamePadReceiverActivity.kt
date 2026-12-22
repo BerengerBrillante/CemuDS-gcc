@@ -386,6 +386,10 @@ class GamePadReceiverActivity : ComponentActivity() {
                 if (receiver === self && state is State.Playing) state = State.Playing(width, height)
             }
 
+            override fun onGame(gameId: Int) = runOnUiThread {
+                if (receiver === self) this@GamePadReceiverActivity.onGame(gameId)
+            }
+
             override fun onRumble(milliseconds: Int, amplitude: Int) =
                 sensors.vibrate(milliseconds, amplitude)
 
@@ -493,9 +497,13 @@ class GamePadReceiverActivity : ComponentActivity() {
 
     private var menuPage by mutableStateOf(MenuPage.MAIN)
 
-    // Not kept for the next time: another game may not be split.
+    // Kept for each game: another one may not be split.
     private var view by mutableStateOf(StreamView.FULL)
     private var viewZoom by mutableStateOf(true)
+
+    /** The quarter follows the player's number. */
+    private var viewIsAutomatic by mutableStateOf(false)
+    private var gameId: Int? = null
     private var currentConsole: StreamingConsole? = null
     private var currentCode = 0
 
@@ -555,10 +563,29 @@ class GamePadReceiverActivity : ComponentActivity() {
         StreamView.RIGHT -> tr("Right half")
     }
 
-    private fun showView(newView: StreamView, zoom: Boolean) {
+    private fun showView(newView: StreamView, zoom: Boolean, automatic: Boolean = false) {
         view = newView
         viewZoom = zoom
+        viewIsAutomatic = automatic
         receiver?.sendCommand(GamePadStreamServer.CMD_VIEW, newView.toCommand(zoom))
+        gameId?.let {
+            prefs().edit().putInt(PREF_VIEW + it, if (automatic) VIEW_AUTOMATIC else newView.toCommand(zoom)).apply()
+        }
+    }
+
+    /** The console told which game it runs: the view chosen for it last time comes back. */
+    private fun onGame(id: Int) {
+        gameId = id
+        val saved = prefs().getInt(PREF_VIEW + id, StreamView.FULL.toCommand(true))
+        viewIsAutomatic = saved == VIEW_AUTOMATIC
+        if (viewIsAutomatic) {
+            view = StreamView.quarterOf(player) ?: StreamView.FULL
+        } else {
+            val (savedView, savedZoom) = StreamView.ofCommand(saved)
+            view = savedView
+            viewZoom = savedZoom
+        }
+        receiver?.sendCommand(GamePadStreamServer.CMD_VIEW, view.toCommand(viewZoom))
     }
 
     @Composable
@@ -577,7 +604,9 @@ class GamePadReceiverActivity : ComponentActivity() {
         fun Pair(first: StreamView, second: StreamView) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 listOf(first, second).forEach { choice ->
-                    Choice(viewName(choice), choice == view, Modifier.weight(1f)) { showView(choice, viewZoom) }
+                    Choice(viewName(choice), choice == view && !viewIsAutomatic, Modifier.weight(1f)) {
+                        showView(choice, viewZoom)
+                    }
                 }
             }
         }
@@ -587,6 +616,11 @@ class GamePadReceiverActivity : ComponentActivity() {
             }
         }
         MenuItem(tr("Split screen, 3 or 4 players")) {
+            StreamView.quarterOf(player)?.let { mine ->
+                Choice(tr("Automatic") + "  ·  " + viewName(mine), viewIsAutomatic, Modifier.fillMaxWidth()) {
+                    showView(mine, viewZoom, automatic = true)
+                }
+            }
             Pair(StreamView.TOP_LEFT, StreamView.TOP_RIGHT)
             Pair(StreamView.BOTTOM_LEFT, StreamView.BOTTOM_RIGHT)
         }
@@ -840,6 +874,9 @@ class GamePadReceiverActivity : ComponentActivity() {
         private const val PREF_QUALITY = "menu_quality"
         private const val PREF_RESOLUTION = "menu_resolution"
         private const val PREF_WHOLE_SOUND = "menu_whole_sound"
+        /** Followed by the game's number. */
+        private const val PREF_VIEW = "view_"
+        private const val VIEW_AUTOMATIC = -1
         private const val QUALITY_BALANCED = 1
         private val QUALITY_BIT_RATES = intArrayOf(4_000_000, GamePadStreamSettings.BIT_RATE, 15_000_000)
 

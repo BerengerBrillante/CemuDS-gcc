@@ -286,6 +286,9 @@ class EmulationViewModel(
     private var padSplitter: GamePadSplitter? = null
     private val encoderLock = Any()
 
+    /** The one Cemu draws into now (main thread). */
+    private var attachedSplitter: GamePadSplitter? = null
+
     /** A streamed device shows a part of the TV (split screen). */
     @Volatile
     private var padShowsTv = false
@@ -317,9 +320,10 @@ class EmulationViewModel(
     /** The streamed devices' images are now made from another surface (called on their thread). */
     private fun onStreamInput(splitter: GamePadSplitter, input: GamePadSplitter.Input, onLeft: () -> Unit) {
         mainHandler.post {
-            // Cemu leaves the old window before it goes, whatever happened meanwhile.
-            detachPadSurface()
+            // Cemu leaves the old window before it goes. Not that of a stream started since.
+            if (padSplitter === splitter || attachedSplitter === splitter) detachPadSurface()
             if (padSplitter === splitter) {
+                attachedSplitter = splitter
                 // The on-screen pad view goes away (and gives back the pad window).
                 _isPadStreaming.value = true
                 if (splitter.input === input) attachPadSurface(input.surface, input.width, input.height)
@@ -355,18 +359,22 @@ class EmulationViewModel(
                 }
             }
 
-            override fun onDeviceGone() {
-                val splitter = synchronized(encoderLock) {
-                    padSplitter.also { padSplitter = null }
-                } ?: return
+            override fun onDeviceGone() = synchronized(encoderLock) {
+                // Another device came just now, and uses it.
+                if (padStreamServer?.hasDevices() == true) return
+                val splitter = padSplitter ?: return
+                padSplitter = null
                 GamePadStreamSettings.wifiLock?.release()
+                // Posted before a new stream can start: it must not undo it.
                 mainHandler.post {
                     detachPadSurface()
+                    attachedSplitter = null
                     _isPadStreaming.value = false
                     // Nobody shows the TV any more: it comes back here.
                     if (_sideMenuState.value.areScreensSwapped) swapScreens()
                     splitter.release()
                 }
+                Unit
             }
 
             override fun onPlayerJoined(player: Int) {
@@ -419,7 +427,7 @@ class EmulationViewModel(
                 }
             }
         }
-        padStreamServer = GamePadStreamServer(listener).also { server ->
+        padStreamServer = GamePadStreamServer(listener, launchPath.hashCode()).also { server ->
             StreamPads.rumbleSink = server::sendRumble
             server.start()
         }

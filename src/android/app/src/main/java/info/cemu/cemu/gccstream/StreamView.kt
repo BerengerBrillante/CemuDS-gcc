@@ -61,6 +61,10 @@ enum class StreamView(val id: Int, val part: Region) {
         fun ofCommand(value: Int): Pair<StreamView, Boolean> =
             (entries.firstOrNull { it.id == value and 0xFF } ?: FULL) to (value and ZOOM != 0)
 
+        /** The quarter of this player (0-7) in most games for 3 or 4 players. Null from the fifth on. */
+        fun quarterOf(player: Int): StreamView? =
+            listOf(TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT).getOrNull(player)
+
         /** Size asked from Cemu for the game's image. Bigger than 1440p would only cost time. */
         fun inputSize(height: Int): Pair<Int, Int> = when {
             height <= 480 -> 848 to 480

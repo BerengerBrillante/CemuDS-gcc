@@ -44,6 +44,14 @@ class StreamViewTest {
     }
 
     @Test
+    fun onlyFourPlayersHaveAQuarter() {
+        val quarters = (0..7).map { StreamView.quarterOf(it) }
+        assertEquals(4, quarters.take(4).toSet().size)
+        assertTrue(quarters.take(4).all { it != null && it != StreamView.FULL && !it.isHalf })
+        assertTrue(quarters.drop(4).all { it == null })
+    }
+
+    @Test
     fun commandsComeBackTheSame() {
         for (view in StreamView.entries) for (zoom in listOf(true, false)) {
             assertEquals(view to zoom, StreamView.ofCommand(view.toCommand(zoom)))

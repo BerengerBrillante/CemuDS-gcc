@@ -19,6 +19,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Gives each streamed device its own image. Cemu draws its GamePad window into [Input.surface];
@@ -40,17 +41,26 @@ class GamePadSplitter(
         internal var zoom: Boolean,
     ) {
         internal var window: EGLSurface? = null
+        private val released = AtomicBoolean(false)
 
-        fun setView(newView: StreamView, newZoom: Boolean) = post {
-            view = newView
-            zoom = newZoom
-            updateInput()
-            draw()
+        fun setView(newView: StreamView, newZoom: Boolean) {
+            post {
+                view = newView
+                zoom = newZoom
+                updateInput()
+                draw()
+            }
         }
 
         fun close() {
-            // If the thread has already ended, it has closed everything.
-            post { closeOutput(this) }
+            // Once the thread has ended, only the encoder can still be there.
+            if (!post { closeOutput(this) }) releaseEncoder()
+        }
+
+        internal fun releaseEncoder() {
+            if (released.getAndSet(true)) return
+            // It waits for the encoder's own thread.
+            Thread({ encoder.release() }, "GamePadStream-release").start()
         }
     }
 
@@ -98,7 +108,8 @@ class GamePadSplitter(
         }
     }
 
-    private fun post(action: () -> Unit) {
+    /** False if the thread has ended. */
+    private fun post(action: () -> Unit): Boolean =
         handler.post {
             try {
                 action()
@@ -106,7 +117,6 @@ class GamePadSplitter(
                 Log.w(TAG, "image not drawn: $e")
             }
         }
-    }
 
     /** Throws if this console cannot encode one more image of this size. */
     fun open(
@@ -156,8 +166,7 @@ class GamePadSplitter(
             EGL14.eglDestroySurface(display, it)
         }
         output.window = null
-        // It waits for the encoder's own thread.
-        Thread({ output.encoder.release() }, "GamePadStream-release").start()
+        output.releaseEncoder()
     }
 
     // ---- Cemu's image ----

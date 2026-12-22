@@ -32,6 +32,8 @@ import javax.crypto.spec.SecretKeySpec
  */
 class GamePadStreamServer(
     private val listener: Listener,
+    /** Tells one game from another: the devices remember their view for each. */
+    private val gameId: Int = 0,
 ) {
     interface Listener {
         /** A device is paired: the maker of the devices' images, started if needed. Null if it cannot. */
@@ -244,8 +246,10 @@ class GamePadStreamServer(
                 // its Wi-Fi for a moment comes back without waiting).
                 sessions[player]?.close()
                 sessions[player] = newSession
+                // Told in the order it happened: a device that leaves and comes back at once
+                // would otherwise lose its controller.
+                listener.onPlayerJoined(player)
             }
-            listener.onPlayerJoined(player)
             val splitter = listener.onDeviceReady()
             if (splitter == null) {
                 newSession.close()
@@ -262,14 +266,13 @@ class GamePadStreamServer(
         } finally {
             if (isPairing) pairing.release()
             try { socket.close() } catch (_: Exception) {}
-            var left = -1
             var wasLast = false
             synchronized(lock) {
                 val entry = sessions.entries.firstOrNull { it.value.socket === socket }
                 if (entry != null) {
                     sessions.remove(entry.key)
-                    left = entry.key
                     wasLast = sessions.isEmpty()
+                    listener.onPlayerLeft(entry.key)
                 }
             }
             updateAudio()
@@ -277,7 +280,6 @@ class GamePadStreamServer(
                 it.end()
                 updateTv()
             }
-            if (left >= 0) listener.onPlayerLeft(left)
             if (wasLast) listener.onDeviceGone()
         }
     }
@@ -287,8 +289,12 @@ class GamePadStreamServer(
         current.forEach { it.sendRumble(milliseconds, amplitude) }
     }
 
-    private fun updateTv() =
-        listener.onTvWanted(synchronized(lock) { sessions.values.any { it.view != StreamView.FULL } })
+    private fun updateTv() = synchronized(lock) {
+        listener.onTvWanted(sessions.values.any { it.view != StreamView.FULL })
+    }
+
+    /** A device may have come back while the last one was leaving. */
+    fun hasDevices(): Boolean = synchronized(lock) { sessions.isNotEmpty() }
 
     private class Queued(val bytes: ByteArray, val queuedAt: Long) {
         val isImage get() = bytes[0].toInt() == T_VIDEO
@@ -343,6 +349,12 @@ class GamePadStreamServer(
                 .array()
             synchronized(this) {
                 send(welcome, important = true)
+                val game = ByteBuffer.allocate(1 + 4 + 4).order(ByteOrder.LITTLE_ENDIAN)
+                    .put(T_GAME.toByte())
+                    .putInt((++sendCounter).toInt())
+                    .putInt(gameId)
+                    .array()
+                send(game + mac(keys.video, game), important = true)
                 image = first
             }
         }
@@ -634,6 +646,9 @@ class GamePadStreamServer(
 
         /** CemuDS-gcc: console -> device, the next images have this size (width, height). */
         const val T_SIZE = 15
+
+        /** CemuDS-gcc: console -> device, a number that tells this game from the others. */
+        const val T_GAME = 16
 
         /** Flag of HELLO's 7th byte: this device plays the GamePad's sound. */
         const val HELLO_AUDIO = 1

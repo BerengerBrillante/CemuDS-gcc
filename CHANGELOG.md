@@ -11,6 +11,7 @@ with the help of Claude (Anthropic).
 - **Split screen on several devices**: each device can show its player's part of the TV, a quarter or a
   half (with black bars, or zoomed to fill the screen). Every device now has its own image, size and
   bit rate: a slow one no longer slows down the others.
+  The quarter can follow the player's number, and the choice is kept for each game.
 - **Resolution of the streamed GamePad**: 480p, 720p or 1080p, in its menu. The bit rate follows.
 
 ### Changed
