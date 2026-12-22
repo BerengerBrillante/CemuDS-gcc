@@ -393,7 +393,7 @@ class EmulationViewModel(
                     GamePadStreamServer.CMD_HOME -> StreamPads.onHome(player, value != 0)
                     GamePadStreamServer.CMD_RECENTER -> NativeInput.resetDeviceMotion()
                     GamePadStreamServer.CMD_SET_CENTRE -> {
-                        info.cemu.cemu.gccstream.GyroCentre.setFromCurrent()
+                        info.cemu.cemu.gccstream.GyroCentre.setFromCurrent(NativeInput.usesWheelMotion())
                         NativeInput.resetDeviceMotion()
                     }
                     GamePadStreamServer.CMD_CLEAR_CENTRE -> {

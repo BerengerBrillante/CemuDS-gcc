@@ -1,4 +1,5 @@
 #include "AndroidInputHelpers.h"
+#include "input/emulated/VPADController.h"
 #include "input/api/Device/DeviceController.h"
 #include "input/api/Android/ControllerManager.h"
 #include "input/ControllerFactory.h"
@@ -552,4 +553,11 @@ extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeInput_saveInputs([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)
 {
 	InputManager::instance().save();
+}
+
+// CemuDS-gcc: the running game reads the GamePad as a steering wheel
+extern "C" [[maybe_unused]] JNIEXPORT jboolean JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_usesWheelMotion([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)
+{
+	return VPADController::UsesWheelOrientation();
 }

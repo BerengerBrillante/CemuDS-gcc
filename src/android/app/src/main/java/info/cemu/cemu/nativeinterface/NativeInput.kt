@@ -252,6 +252,10 @@ object NativeInput {
     @JvmStatic
     external fun resetDeviceMotion()
 
+    /** CemuDS-gcc: the running game reads the GamePad as a steering wheel (Rayman Legends). */
+    @JvmStatic
+    external fun usesWheelMotion(): Boolean
+
     @JvmStatic
     external fun setDeviceMotionEnabled(motionEnabled: Boolean)
 

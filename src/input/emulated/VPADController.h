@@ -7,6 +7,9 @@
 class VPADController : public EmulatedController
 {
 public:
+	// CemuDS-gcc: true for the games that read the GamePad as a steering wheel
+	static bool UsesWheelOrientation();
+
 	enum ButtonId
 	{
 		kButtonId_None,

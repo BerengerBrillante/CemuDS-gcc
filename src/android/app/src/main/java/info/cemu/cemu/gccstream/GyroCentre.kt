@@ -42,14 +42,17 @@ object GyroCentre {
         rotation = key?.let { k -> prefs.getString(prefKey(k), null)?.let(::parse) }
     }
 
-    /** The device's position now becomes the centre, for this game. */
-    fun setFromCurrent() {
+    /**
+     * The device's position now becomes the centre, for this game. With [wheel], the game reads the
+     * GamePad as a steering wheel: only the angle of the wheel is centred, its axis must not move.
+     */
+    fun setFromCurrent(wheel: Boolean) {
         val a = lastAccel.copyOf()
         val n = sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2])
         if (n < 0.3f) return
         for (i in 0..2) a[i] /= n
         // The gravity of a GamePad lying flat, in the device's axes.
-        val r = rotationBetween(a, floatArrayOf(0f, 0f, 1f))
+        val r = if (wheel) wheelRotation(a) ?: return else rotationBetween(a, floatArrayOf(0f, 0f, 1f))
         rotation = r
         gameKey?.let { prefs.edit().putString(prefKey(it), r.joinToString(",")).apply() }
     }
@@ -73,6 +76,15 @@ object GyroCentre {
         v[o] = r[0] * x + r[1] * y + r[2] * z
         v[o + 1] = r[3] * x + r[4] * y + r[5] * z
         v[o + 2] = r[6] * x + r[7] * y + r[8] * z
+    }
+
+    /** The turn around the screen's normal that puts the wheel straight, or null when it lies flat. */
+    internal fun wheelRotation(up: FloatArray): FloatArray? {
+        val n = sqrt(up[0] * up[0] + up[1] * up[1])
+        if (n < 0.35f) return null
+        val s = up[0] / n
+        val c = up[1] / n
+        return floatArrayOf(c, -s, 0f, s, c, 0f, 0f, 0f, 1f)
     }
 
     /** The smallest rotation taking the unit vector [from] to the unit vector [to]. */

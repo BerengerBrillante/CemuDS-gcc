@@ -237,7 +237,7 @@ void VPADController::update_touch(VPADStatus_t& status)
 
 // CemuDS-gcc: Rayman Legends turns its platforms with the GamePad held like a steering wheel, by more than the
 // quarter turn the orientation's y can report. The other games keep the usual value.
-static bool NeedsWheelOrientation()
+bool VPADController::UsesWheelOrientation()
 {
 	switch (CafeSystem::GetForegroundTitleId())
 	{
@@ -282,7 +282,7 @@ void VPADController::update_motion(VPADStatus_t& status)
 		motionSample.getVPADOrientation(&gyroOrientation[0]);
 		//const auto& gyroOrientation = motionSample.getVPADOrientation();
 		status.gyroOrientation.x = gyroOrientation.x;
-		status.gyroOrientation.y = NeedsWheelOrientation() ? motionSample.getWheelOrientation() : gyroOrientation.y;
+		status.gyroOrientation.y = UsesWheelOrientation() ? motionSample.getWheelOrientation() : gyroOrientation.y;
 		status.gyroOrientation.z = gyroOrientation.z;
 
 		float attitude[9];
