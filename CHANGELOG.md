@@ -16,6 +16,7 @@ with the help of Claude (Anthropic).
 - Motion of the console and of the streamed GamePad: the axes were a quarter turn off. Turning the device
   like a wheel stopped at the angle it was held at, and the rest position was upright
   instead of flat. Motion centres saved with an older version are forgotten.
+- Rayman Legends: platforms turned by tilting the GamePad like a wheel now follow it past a quarter turn.
 - Video playback in Call of Duty: Ghosts, also from the official Cemu (8e4eb1e5). Not tested here.
 
 ## 0.2.5 (22 December 2026)

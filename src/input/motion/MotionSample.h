@@ -134,6 +134,10 @@ public:
 		orientation[2] = m_orientation[2];
 	}
 
+	// CemuDS-gcc: same as the orientation's y, without its quarter turn limit
+	void setWheelOrientation(float wheel) { m_wheelOrientation = wheel; }
+	float getWheelOrientation() const { return m_wheelOrientation; }
+
 	void getVPADGyroChange(float gyro[3])
 	{
 		// filter noise
@@ -242,6 +246,7 @@ private:
 	float m_acc[3]{};
 	float m_accAcceleration{};
 	float m_orientation[3]{};
+	float m_wheelOrientation{-0.5f};
 	float m_q[4]{};
 	// calculated values
 	float m_accMagnitude{};

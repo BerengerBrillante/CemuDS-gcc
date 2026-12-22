@@ -47,7 +47,9 @@ public:
 		gyroDebiased[0] = m_gyro[0] - gBias[0];
 		gyroDebiased[1] = m_gyro[1] - gBias[1];
 		gyroDebiased[2] = m_gyro[2] - gBias[2];
-		return MotionSample(m_acc, MotionSample::calculateAccAcceleration(m_prevAcc, m_acc), gyroDebiased, m_orientation, q);
+		MotionSample sample(m_acc, MotionSample::calculateAccAcceleration(m_prevAcc, m_acc), gyroDebiased, m_orientation, q);
+		sample.setWheelOrientation(_radToOrientation(m_imu.getWheelRadians()) - 0.50f);
+		return sample;
 	}
 private:
 

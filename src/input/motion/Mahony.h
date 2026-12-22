@@ -35,6 +35,8 @@ public:
 
 		// cemuLog_logDebug(LogType::Force, "[IMU Quat] time {:7.4} | {:7.2} {:7.2} {:7.2} {:7.2} | gyro( - bias) {:7.4} {:7.4} {:7.4} | acc {:7.2} {:7.2} {:7.2} | GyroBias {:7.4} {:7.4} {:7.4}", deltaTime, m_imuQ.x, m_imuQ.y, m_imuQ.z, m_imuQ.w, gv.x, gv.y, gv.z, ax, ay, az, m_gyroBias[0], m_gyroBias[1], m_gyroBias[2]);
 
+		updateWheelAngle(deltaTime, gv.y, av);
+
 		if (fabs(av.x) > 0.000001f || fabs(av.y) > 0.000001f || fabs(av.z) > 0.000001f)
 		{
 			av.Normalize();
@@ -65,6 +67,13 @@ public:
 		return m_yaw + (float)m_yawWinding * 2.0f * 3.14159265f;
 	}
 
+	// CemuDS-gcc: how far the controller was turned like a steering wheel, over several turns if need be.
+	// The pitch above comes from an arcsine and never goes past a quarter turn.
+	float getWheelRadians() const
+	{
+		return m_wheel;
+	}
+
 	void getQuaternion(float q[4]) const
 	{
 		q[0] = m_imuQ.w;
@@ -81,6 +90,21 @@ public:
 	}
 
 private:
+
+	void updateWheelAngle(float deltaTime, float gyroY, const Vector3f& acc)
+	{
+		constexpr float pi = 3.14159265f;
+		m_wheel -= gyroY * deltaTime;
+		// gravity tells the angle unless the controller lies flat: pull towards it, keeping the number of turns
+		const float total = acc.x * acc.x + acc.y * acc.y + acc.z * acc.z;
+		if (total < 0.25f || total > 4.0f)
+			return;
+		const float upright = (acc.x * acc.x + acc.z * acc.z) / total;
+		if (upright < 0.25f)
+			return;
+		const float error = std::remainder(std::atan2(-acc.x, -acc.z) - m_wheel, 2.0f * pi);
+		m_wheel += error * std::min(1.0f, 2.0f * upright * deltaTime);
+	}
 
 	// calculate roll, yaw and pitch in radians. (-0.5 to 0.5)
 	void calcOrientation()
@@ -155,6 +179,7 @@ private:
 		float m_roll{};
 		float m_pitch{};
 		float m_yaw{};
+		float m_wheel{};
 		int m_rollWinding{};
 		int m_pitchWinding{};
 		int m_yawWinding{};
