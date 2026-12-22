@@ -651,7 +651,7 @@ class GamePadReceiverActivity : ComponentActivity() {
                             }
                         }
                         Text(
-                            tr("Higher is sharper, but needs a good 5 GHz Wi-Fi"),
+                            tr("720p and 1080p: use a graphic pack for more detail, and a good 5 GHz Wi-Fi"),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }

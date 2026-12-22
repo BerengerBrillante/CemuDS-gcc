@@ -44,6 +44,9 @@ fun StreamOutSettings() {
             modifier = Modifier.padding(8.dp),
         )
     }
+    ConnectionFrame(tr("High resolutions (720p and 1080p)")) {
+        Text(tr("They are chosen in the menu of the device that receives. They only show more detail if a graphic pack raises the game's resolution: without one, most games draw the GamePad screen in 480p."))
+    }
     SettingsColumns(
         left = {
             SettingsGroupFrame(Modifier.fillMaxWidth()) {
