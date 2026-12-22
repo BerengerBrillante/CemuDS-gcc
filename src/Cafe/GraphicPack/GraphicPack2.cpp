@@ -1011,6 +1011,14 @@ bool GraphicPack2::Activate()
 					rule.filter_settings.inMEM1 = inMem1 ? TextureRule::FILTER_SETTINGS::MEM1_FILTER::INSIDE : TextureRule::FILTER_SETTINGS::MEM1_FILTER::OUTSIDE;
 
 				rule.filter_settings.format_whitelist = ParseList<sint32>(parser, rules, "formats");
+				// CemuDS: the Rayman Legends resolution pack resizes the GamePad color buffer (0x1A) but not its depth buffer (0x11).
+				// Above 854x480 the GamePad image is then cut off, with parts of the scene missing
+				if (rule.filter_settings.width == 864 && rule.filter_settings.height == 480 && GetVirtualPath() == "Rayman Legends/Graphics/Resolution")
+				{
+					auto& formats = rule.filter_settings.format_whitelist;
+					if (!formats.empty() && std::find(formats.begin(), formats.end(), 0x11) == formats.end())
+						formats.emplace_back(0x11);
+				}
 				rule.filter_settings.format_blacklist = ParseList<sint32>(parser, rules, "formatsExcluded");
 				rule.filter_settings.tilemode_whitelist = ParseList<sint32>(parser, rules, "tilemodes");
 				rule.filter_settings.tilemode_blacklist = ParseList<sint32>(parser, rules, "tilemodesExcluded");
