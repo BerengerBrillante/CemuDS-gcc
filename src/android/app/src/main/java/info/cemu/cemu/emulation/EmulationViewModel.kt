@@ -27,6 +27,7 @@ import info.cemu.cemu.gccstream.GamePadEncoder
 import info.cemu.cemu.gccstream.GamePadStreamServer
 import info.cemu.cemu.gccstream.GamePadStreamSettings
 import info.cemu.cemu.gccstream.StreamPads
+import info.cemu.cemu.gccstream.StreamResolution
 import info.cemu.cemu.gccstream.MainThreadWatchdog
 import info.cemu.cemu.nativeinterface.NativeEmulation
 import info.cemu.cemu.nativeinterface.NativeEmulation.PrepareTitleResult
@@ -285,6 +286,9 @@ class EmulationViewModel(
     @Volatile
     private var padEncoder: GamePadEncoder? = null
     private val encoderLock = Any()
+
+    /** Kept while the game runs: a device that comes back finds its size at once. */
+    private var streamResolution = StreamResolution.P480
     private var padStreamServer: GamePadStreamServer? = null
 
     /** Gives Cemu [surface] as its GamePad window, as the on-screen pad view does. */
@@ -316,29 +320,66 @@ class EmulationViewModel(
         val listener = object : GamePadStreamServer.Listener {
             // Called on the network threads. The main thread is never waited for: a blocked
             // main thread froze the game (ANR) while a device came and went.
-            override fun onDeviceReady(): GamePadEncoder? = synchronized(encoderLock) {
-                padEncoder?.let { return it }
+            override fun onDeviceReady(attach: (GamePadEncoder) -> Unit): Boolean = synchronized(encoderLock) {
+                val encoder = padEncoder ?: startEncoder() ?: return false
+                attach(encoder)
+                true
+            }
+
+            private fun newEncoder(): GamePadEncoder? {
                 val server = padStreamServer ?: return null
-                try {
-                    val encoder = GamePadEncoder(
-                        GamePadStreamSettings.WIDTH,
-                        GamePadStreamSettings.HEIGHT,
+                return try {
+                    GamePadEncoder(
+                        streamResolution.width,
+                        streamResolution.height,
                         GamePadStreamSettings.BIT_RATE,
                         GamePadStreamSettings.FRAME_RATE,
                         server::sendFrame,
                     )
-                    padEncoder = encoder
-                    GamePadStreamSettings.wifiLock?.acquire()
-                    mainHandler.post {
-                        if (padEncoder !== encoder) return@post
-                        // The on-screen pad view goes away (and gives back the pad window).
-                        _isPadStreaming.value = true
-                        attachPadSurface(encoder.inputSurface, encoder.width, encoder.height)
-                    }
-                    encoder
                 } catch (e: Exception) {
                     Log.w("GamePadStream", "encoder failed: $e")
                     null
+                }
+            }
+
+            private fun startEncoder(): GamePadEncoder? {
+                val encoder = newEncoder() ?: return null
+                padEncoder = encoder
+                GamePadStreamSettings.wifiLock?.acquire()
+                mainHandler.post {
+                    if (padEncoder !== encoder) return@post
+                    // The on-screen pad view goes away (and gives back the pad window).
+                    _isPadStreaming.value = true
+                    attachPadSurface(encoder.inputSurface, encoder.width, encoder.height)
+                }
+                return encoder
+            }
+
+            override fun onResolution(height: Int) {
+                synchronized(encoderLock) {
+                    val wanted = StreamResolution.ofHeight(height)
+                    val old = padEncoder ?: return
+                    if (wanted.height == old.height) return
+                    val previous = streamResolution
+                    streamResolution = wanted
+                    val encoder = newEncoder()
+                    if (encoder == null) {
+                        // This console cannot: the image stays as it is.
+                        streamResolution = previous
+                        return
+                    }
+                    Log.i("GamePadStream", "image: ${encoder.width} x ${encoder.height}")
+                    padEncoder = encoder
+                    padStreamServer?.changeEncoder(encoder)
+                    mainHandler.post {
+                        // Cemu leaves the old window before it goes, whatever happened meanwhile.
+                        detachPadSurface()
+                        if (padEncoder === encoder) {
+                            _isPadStreaming.value = true
+                            attachPadSurface(encoder.inputSurface, encoder.width, encoder.height)
+                        }
+                        Thread({ old.release() }, "GamePadStream-release").start()
+                    }
                 }
             }
 
@@ -392,7 +433,7 @@ class EmulationViewModel(
                     GamePadStreamServer.CMD_PAD_VOLUME ->
                         info.cemu.cemu.nativeinterface.NativeSettings.setAudioDeviceVolume(value.coerceIn(0, 100), false)
                     GamePadStreamServer.CMD_BIT_RATE ->
-                        padStreamServer?.setBitRate(padEncoder, value.coerceIn(500_000, 20_000_000))
+                        padStreamServer?.setBitRate(padEncoder, value.coerceIn(500_000, GamePadStreamSettings.MAX_BIT_RATE))
                 }
             }
 

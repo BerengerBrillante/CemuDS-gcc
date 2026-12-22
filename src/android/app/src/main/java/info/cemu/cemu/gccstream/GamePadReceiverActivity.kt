@@ -336,6 +336,17 @@ class GamePadReceiverActivity : ComponentActivity() {
         state = State.AskCode(console, wrongCode = false)
     }
 
+    private fun resolution() =
+        StreamResolution.ofHeight(prefs().getInt(PREF_RESOLUTION, StreamResolution.P480.height))
+
+    /** Size and quality of the image, as chosen in the menu. */
+    private fun sendImageChoices(to: GamePadReceiver) {
+        val resolution = resolution()
+        val quality = prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)
+        to.sendCommand(GamePadStreamServer.CMD_RESOLUTION, resolution.height)
+        to.sendCommand(GamePadStreamServer.CMD_BIT_RATE, resolution.bitRate(QUALITY_BIT_RATES[quality]))
+    }
+
     /** [retry]: back after a lost session, so it keeps trying until the user leaves. */
     private fun connect(console: StreamingConsole, code: Int, retry: Boolean = false) {
         currentConsole = console
@@ -357,13 +368,13 @@ class GamePadReceiverActivity : ComponentActivity() {
                         it.sendCommand(
                             GamePadStreamServer.CMD_WHOLE_SOUND, if (prefs().getBoolean(PREF_WHOLE_SOUND, true)) 1 else 0,
                         )
-                        // The quality chosen in the menu, if not the console's own.
-                        val quality = prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)
-                        if (quality != QUALITY_BALANCED) {
-                            it.sendCommand(GamePadStreamServer.CMD_BIT_RATE, QUALITY_BIT_RATES[quality])
-                        }
+                        sendImageChoices(it)
                     }
                 }
+            }
+
+            override fun onResized(width: Int, height: Int) = runOnUiThread {
+                if (receiver === self && state is State.Playing) state = State.Playing(width, height)
             }
 
             override fun onRumble(milliseconds: Int, amplitude: Int) =
@@ -530,6 +541,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         var volume by remember { mutableStateOf(prefs().getInt(PREF_VOLUME, DEFAULT_VOLUME)) }
         var wholeSound by remember { mutableStateOf(prefs().getBoolean(PREF_WHOLE_SOUND, true)) }
         var quality by remember { mutableStateOf(prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)) }
+        var chosenResolution by remember { mutableStateOf(resolution()) }
         LaunchedEffect(Unit) {
             while (true) {
                 latency = receiver?.latencyMs ?: -1
@@ -624,6 +636,25 @@ class GamePadReceiverActivity : ComponentActivity() {
                         }
                         Text(tr("Many games leave the GamePad silent"), style = MaterialTheme.typography.bodySmall)
                     }
+                    MenuItem(tr("Resolution")) {
+                        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            StreamResolution.entries.forEach { choice ->
+                                val onPick = {
+                                    chosenResolution = choice
+                                    prefs().edit().putInt(PREF_RESOLUTION, choice.height).apply()
+                                    receiver?.let(::sendImageChoices)
+                                    Unit
+                                }
+                                val label = "${choice.height}p"
+                                if (choice == chosenResolution) Button(onClick = onPick) { Text(label) }
+                                else androidx.compose.material3.OutlinedButton(onClick = onPick) { Text(label) }
+                            }
+                        }
+                        Text(
+                            tr("Higher is sharper, but needs a good 5 GHz Wi-Fi"),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                     MenuItem(tr("Image quality")) {
                         androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(tr("Smooth"), tr("Balanced"), tr("Sharp")).forEachIndexed { i, label ->
@@ -631,7 +662,7 @@ class GamePadReceiverActivity : ComponentActivity() {
                                 val onPick = {
                                     quality = i
                                     prefs().edit().putInt(PREF_QUALITY, i).apply()
-                                    receiver?.sendCommand(GamePadStreamServer.CMD_BIT_RATE, QUALITY_BIT_RATES[i])
+                                    receiver?.let(::sendImageChoices)
                                     Unit
                                 }
                                 if (chosen) Button(onClick = onPick) { Text(label) }
@@ -641,6 +672,9 @@ class GamePadReceiverActivity : ComponentActivity() {
                     }
                     MenuItem(tr("Connection")) {
                         Text(currentConsole?.name ?: "", style = MaterialTheme.typography.bodySmall)
+                        (state as? State.Playing)?.let {
+                            Text("${it.width} × ${it.height}", style = MaterialTheme.typography.bodySmall)
+                        }
                         Text(
                             tr("Latency: {0}", if (latency < 0) "…" else "$latency ms") + "  ·  " + tr("{0} images/s", fps),
                             style = MaterialTheme.typography.bodySmall,
@@ -695,6 +729,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         private const val PREF_VOLUME = "menu_pad_volume"
         private const val DEFAULT_VOLUME = 50
         private const val PREF_QUALITY = "menu_quality"
+        private const val PREF_RESOLUTION = "menu_resolution"
         private const val PREF_WHOLE_SOUND = "menu_whole_sound"
         private const val QUALITY_BALANCED = 1
         private val QUALITY_BIT_RATES = intArrayOf(4_000_000, GamePadStreamSettings.BIT_RATE, 15_000_000)

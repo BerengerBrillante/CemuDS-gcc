@@ -53,12 +53,8 @@ object GamePadStreamSettings {
         return code
     }
 
-    /**
-     * Stream size and bit rate (step 6 will make them adjustable). The real GamePad is 854 x 480:
-     * 848 x 480 (a multiple of 16, which every encoder takes) costs the console less than 720p.
-     */
-    const val WIDTH = 848
-    const val HEIGHT = 480
+    /** At 480p; more for a bigger image ([StreamResolution.bitRate]). */
     const val BIT_RATE = 8_000_000
+    const val MAX_BIT_RATE = 40_000_000
     const val FRAME_RATE = 60
 }

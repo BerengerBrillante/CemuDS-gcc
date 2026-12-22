@@ -5,6 +5,11 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
+## Unreleased
+
+### Added
+- **Resolution of the streamed GamePad**: 480p, 720p or 1080p, in its menu. The bit rate follows.
+
 ## 0.2.3 (22 December 2026)
 
 ### Added

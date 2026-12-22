@@ -15,17 +15,22 @@ import android.view.Surface
  * it (it is given to Cemu as the GamePad window), so there is no copy nor screen capture.
  *
  * [onFrame] receives each encoded access unit, on the encoder's own thread:
- * (data, isConfig, isKeyFrame, presentationTimeUs).
+ * (this encoder, data, isConfig, isKeyFrame, presentationTimeUs).
  */
 class GamePadEncoder(
     val width: Int,
     val height: Int,
     bitRate: Int,
     frameRate: Int,
-    private val onFrame: (ByteArray, Boolean, Boolean, Long) -> Unit,
+    private val onFrame: (GamePadEncoder, ByteArray, Boolean, Boolean, Long) -> Unit,
 ) {
     private val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
     val inputSurface: Surface
+
+    /** Its SPS/PPS: a device that joins later needs them too. */
+    @Volatile
+    var config: ByteArray? = null
+        private set
     @Volatile
     private var running = true
     private val thread: Thread
@@ -93,8 +98,9 @@ class GamePadEncoder(
                 buffer.get(data)
                 val isConfig = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
                 val isKey = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0
+                if (isConfig) config = data
                 try {
-                    onFrame(data, isConfig, isKey, info.presentationTimeUs)
+                    onFrame(this, data, isConfig, isKey, info.presentationTimeUs)
                 } catch (e: Exception) {
                     Log.w(TAG, "frame not sent: ${e.message}")
                 }

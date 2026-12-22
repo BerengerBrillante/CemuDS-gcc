@@ -38,6 +38,9 @@ class GamePadReceiver(
         /** Paired: the image is width x height. */
         fun onConnected(width: Int, height: Int)
 
+        /** The next images have this size. */
+        fun onResized(width: Int, height: Int) {}
+
         /** The session ended; [reason] is null when we closed it ourselves. */
         fun onDisconnected(reason: Reason?)
 
@@ -180,6 +183,29 @@ class GamePadReceiver(
                     if (rc <= lastCounter) continue
                     lastCounter = rc
                     listener.onRumble(r.getInt(5).coerceIn(0, MAX_RUMBLE_MS), message[9].toInt() and 0xFF)
+                    continue
+                }
+                if (type == GamePadStreamServer.T_SIZE && message.size == 1 + 4 + 4 + 8) {
+                    val sn = message.size - 8
+                    val sk = videoKey
+                    if (sk != null &&
+                        !MessageDigest.isEqual(hmac(sk, message.copyOf(sn)).copyOf(8), message.copyOfRange(sn, message.size))
+                    ) continue
+                    val z = ByteBuffer.wrap(message).order(ByteOrder.LITTLE_ENDIAN)
+                    val sc = z.getInt(1).toLong() and 0xFFFFFFFFL
+                    if (sc <= lastCounter) continue
+                    lastCounter = sc
+                    val newWidth = z.getShort(5).toInt() and 0xFFFF
+                    val newHeight = z.getShort(7).toInt() and 0xFFFF
+                    if (newWidth !in 16..4096 || newHeight !in 16..4096) continue
+                    synchronized(this) {
+                        width = newWidth
+                        height = newHeight
+                        // The next key frame starts a decoder of the new size.
+                        config = null
+                        releaseDecoder()
+                    }
+                    listener.onResized(newWidth, newHeight)
                     continue
                 }
                 if (type == GamePadStreamServer.T_AUDIO && message.size == 1 + 4 + GamePadStreamServer.AUDIO_BLOCK_BYTES + 8) {
