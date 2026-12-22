@@ -390,7 +390,7 @@ class EmulationViewModel(
                     GamePadStreamServer.CMD_PAD_VOLUME ->
                         info.cemu.cemu.nativeinterface.NativeSettings.setAudioDeviceVolume(value.coerceIn(0, 100), false)
                     GamePadStreamServer.CMD_BIT_RATE ->
-                        padEncoder?.setBitRate(value.coerceIn(500_000, 20_000_000))
+                        padStreamServer?.setBitRate(padEncoder, value.coerceIn(500_000, 20_000_000))
                 }
             }
 

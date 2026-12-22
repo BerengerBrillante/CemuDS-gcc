@@ -57,7 +57,6 @@ class GamePadReceiver(
 
     /** Longest message accepted: a few bytes are enough until the console is paired. */
     private var maxMessage = 1024
-    private val sendLock = Any()
 
     @Volatile
     private var decoder: MediaCodec? = null
@@ -82,7 +81,7 @@ class GamePadReceiver(
             releaseDecoder()
         }
         // A new decoder can only start on a key frame.
-        if (newSurface != null) sendSigned(byteArrayOf(GamePadStreamServer.T_KEYFRAME.toByte()), ByteArray(0))
+        if (newSurface != null) controls.add(GamePadStreamServer.T_KEYFRAME, ByteArray(0))
     }
 
     fun stop() {
@@ -102,6 +101,10 @@ class GamePadReceiver(
             socket = s
             s.connect(InetSocketAddress(console.address, GamePadStreamServer.PORT), 3000)
             s.tcpNoDelay = true
+            // Small, so that old controls wait in ControlQueue, where the newest replace them.
+            s.sendBufferSize = SEND_BUFFER
+            // Asks the Wi-Fi to pass the controls before the rest.
+            try { s.trafficClass = 0xC0 } catch (_: Exception) {}
             s.soTimeout = 10_000
             val input = DataInputStream(s.getInputStream())
             val out = s.getOutputStream()
@@ -154,6 +157,7 @@ class GamePadReceiver(
             listener.onConnected(width, height)
 
             Thread(::pingLoop, "GamePadReceiver-ping").start()
+            Thread({ controlLoop(out) }, "GamePadReceiver-controls").start()
             var lastCounter = 0L
             var lastAudioCounter = 0L
             while (running) {
@@ -214,8 +218,7 @@ class GamePadReceiver(
             try { socket?.close() } catch (_: Exception) {}
             synchronized(this) { releaseDecoder() }
             audio.release()
-            // Its thread stayed after each connection.
-            sendExecutor.shutdown()
+            controls.close()
             listener.onDisconnected(reason)
         }
     }
@@ -287,7 +290,7 @@ class GamePadReceiver(
         val index = codec.dequeueInputBuffer(20_000)
         if (index < 0) {
             // The decoder is behind: skip, and ask for a key frame to catch up cleanly.
-            sendSigned(byteArrayOf(GamePadStreamServer.T_KEYFRAME.toByte()), ByteArray(0))
+            controls.add(GamePadStreamServer.T_KEYFRAME, ByteArray(0))
             return
         }
         val buffer = codec.getInputBuffer(index) ?: return
@@ -315,14 +318,24 @@ class GamePadReceiver(
             .putShort((x.coerceIn(0f, 1f) * 65535).toInt().toShort())
             .putShort((y.coerceIn(0f, 1f) * 65535).toInt().toShort())
             .array()
-        sendSigned(byteArrayOf(GamePadStreamServer.T_TOUCH.toByte()), payload)
+        // Only the last place of a finger that slides matters.
+        if (action == 1) controls.addLatest(GamePadStreamServer.T_TOUCH, payload) { it[0].toInt() == 1 }
+        else controls.add(GamePadStreamServer.T_TOUCH, payload)
     }
 
     /** Buttons (bit i = StreamPads.STANDARD_KEYS[i]) and axes (StreamPads.STANDARD_AXES order). */
     fun sendInput(buttons: Int, axes: FloatArray) {
         val payload = ByteBuffer.allocate(4 + 2 * axes.size).order(ByteOrder.LITTLE_ENDIAN).putInt(buttons)
         axes.forEach { payload.putShort((it.coerceIn(-1f, 1f) * 32767).toInt().toShort()) }
-        sendSigned(byteArrayOf(GamePadStreamServer.T_INPUT.toByte()), payload.array())
+        // The whole state each time: with the same buttons, the newer one says it all.
+        if (buttons == lastSentButtons) {
+            controls.addLatest(GamePadStreamServer.T_INPUT, payload.array()) {
+                ByteBuffer.wrap(it).order(ByteOrder.LITTLE_ENDIAN).int == buttons
+            }
+        } else {
+            lastSentButtons = buttons
+            controls.add(GamePadStreamServer.T_INPUT, payload.array())
+        }
     }
 
     // ---- CemuDS-gcc: the menu's commands and the connection info ----
@@ -356,48 +369,54 @@ class GamePadReceiver(
             .put(command.toByte())
             .putInt(value)
             .array()
-        sendSigned(byteArrayOf(GamePadStreamServer.T_COMMAND.toByte()), payload)
+        controls.add(GamePadStreamServer.T_COMMAND, payload)
     }
 
     /** Gyroscope (rad/s) x, y, z then accelerometer (g) x, y, z, already turned like the screen. */
     fun sendMotion(values: FloatArray) {
-        val payload = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN)
-        values.forEach { payload.putFloat(it) }
-        sendSigned(byteArrayOf(GamePadStreamServer.T_MOTION.toByte()), payload.array())
+        controls.addMotion(GamePadStreamServer.T_MOTION, values.copyOf(3)) { gyro ->
+            val payload = ByteBuffer.allocate(24).order(ByteOrder.LITTLE_ENDIAN)
+            gyro.forEach { payload.putFloat(it) }
+            for (i in 3 until 6) payload.putFloat(values[i])
+            payload.array()
+        }
     }
 
-    /** type ‖ counter ‖ payload ‖ MAC, on the writer's own thread (never the UI thread). */
-    private fun sendSigned(type: ByteArray, payload: ByteArray) {
-        val out = output ?: return
-        if (!running) return
-        val task = Runnable {
-            try {
-                val body = synchronized(sendLock) {
+    private val controls = ControlQueue()
+    private var lastSentButtons = 0
+
+    /** Sends what waits in [controls], signed: type ‖ counter ‖ payload ‖ MAC, all in one packet. */
+    private fun controlLoop(out: OutputStream) {
+        try {
+            while (true) {
+                val waiting = controls.take() ?: return
+                val packet = java.io.ByteArrayOutputStream()
+                waiting.forEach { (type, payload) ->
                     val b = ByteBuffer.allocate(1 + 4 + payload.size).order(ByteOrder.LITTLE_ENDIAN)
-                        .put(type)
+                        .put(type.toByte())
                         .putInt((++sendCounter).toInt())
                         .put(payload)
                         .array()
                     val key = touchKey
-                    b + (if (key == null) ByteArray(8) else hmac(key, b).copyOf(8))
+                    val body = b + (if (key == null) ByteArray(8) else hmac(key, b).copyOf(8))
+                    packet.write(ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(body.size).array())
+                    packet.write(body)
                 }
-                writeMessage(out, body)
-            } catch (_: Exception) {
+                synchronized(out) {
+                    out.write(packet.toByteArray())
+                    out.flush()
+                }
             }
-        }
-        try {
-            sendExecutor.execute(task)
-        } catch (_: java.util.concurrent.RejectedExecutionException) {
+        } catch (_: Exception) {
             // The session just ended.
         }
     }
-
-    private val sendExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     companion object {
         private const val TAG = "GamePadReceiver"
         private const val MAX_MESSAGE = 4 * 1024 * 1024
         private const val MAX_RUMBLE_MS = 10_000
+        private const val SEND_BUFFER = 8 * 1024
 
         /** Address of the group owner in a Wi-Fi Direct group: always this one on Android. */
         private const val WIFI_DIRECT_OWNER = "192.168.49.1"

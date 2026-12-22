@@ -25,6 +25,8 @@ with the help of Claude (Anthropic).
 - A controller that Android calls "Virtual-P2 Touchpad" or "Virtual-P2 Motion Sensors" is recognised
   as player 2's; Gaming Control Center's internal keyboards are no longer offered as controllers.
 - CemuDS froze ("not responding") when controllers reconnected at the start of a game.
+- Streamed GamePad: controls no longer fall behind on a slow Wi-Fi (old stick and motion positions are
+  skipped, and the image lowers its bit rate by itself instead of arriving late).
 - Streamed GamePad: a vibration could make the device refuse an image; a full queue could leave the
   image damaged; a thread stayed after each connection.
 

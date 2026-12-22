@@ -175,6 +175,10 @@ class GamePadStreamServer(
         var isPairing = true
         try {
             socket.tcpNoDelay = true
+            // Android lets megabytes of images wait here, up to seconds of delay. Small, the late
+            // images stay in our queue, which sees them and lowers the bit rate.
+            socket.sendBufferSize = SEND_BUFFER
+            try { socket.trafficClass = 0xA0 } catch (_: Exception) {}
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
             if (limiter.isBlocked(address)) {
                 socket.close()
@@ -247,6 +251,7 @@ class GamePadStreamServer(
                 return
             }
             newSession.encoder = encoder
+            encoder.setBitRate(rate.current)
             val welcome = ByteBuffer.allocate(1 + 1 + 16 + 4).order(ByteOrder.LITTLE_ENDIAN)
                 .put(T_WELCOME.toByte())
                 .put(if (keys.video == null) 0 else 1)
@@ -286,6 +291,13 @@ class GamePadStreamServer(
         current.forEach { it.sendRumble(milliseconds, amplitude) }
     }
 
+    private val rate = StreamRate(GamePadStreamSettings.BIT_RATE)
+
+    /** The quality chosen on the device: the most the image uses. */
+    fun setBitRate(encoder: GamePadEncoder?, bitRate: Int) {
+        encoder?.setBitRate(rate.setMax(bitRate))
+    }
+
     /** Called by the encoder thread for each encoded frame. */
     fun sendFrame(data: ByteArray, isConfig: Boolean, isKey: Boolean, ptsUs: Long) {
         if (isConfig) lastConfig = data
@@ -293,6 +305,8 @@ class GamePadStreamServer(
         val current = synchronized(lock) { sessions.values.toList() }
         current.forEach { it.sendVideo(data, isConfig, isKey, ptsUs) }
     }
+
+    private class Queued(val bytes: ByteArray, val queuedAt: Long)
 
     private class Keys(val video: ByteArray?, val touch: ByteArray?)
 
@@ -311,7 +325,7 @@ class GamePadStreamServer(
         private var sendCounter = 0L
         private var lastTouchCounter = 0L
         private var config: ByteArray? = lastConfig
-        private val queue = ArrayBlockingQueue<ByteArray>(QUEUE_FRAMES)
+        private val queue = ArrayBlockingQueue<Queued>(QUEUE_FRAMES)
         @Volatile
         private var closed = false
         // A device that joins only starts on a key frame.
@@ -322,13 +336,21 @@ class GamePadStreamServer(
                 try {
                     while (!closed) {
                         val message = queue.poll(200, TimeUnit.MILLISECONDS) ?: continue
-                        writeMessage(output, message)
+                        writeMessage(output, message.bytes)
+                        val waited = (System.nanoTime() - message.queuedAt) / 1_000_000
+                        applyRate(rate.onSent(waited))
                     }
                 } catch (_: Exception) {
                     close()
                 }
             }, "GamePadStream-writer").start()
             if (wantsAudio) Thread(::audioWriter, "GamePadStream-audio-writer").start()
+        }
+
+        private fun applyRate(bitRate: Int?) {
+            if (bitRate == null) return
+            Log.i(TAG, "bit rate: ${bitRate / 1000} kbit/s")
+            encoder?.setBitRate(bitRate)
         }
 
         // Numbered and queued under the same lock: a vibration sent meanwhile would otherwise pass
@@ -348,6 +370,7 @@ class GamePadStreamServer(
                 // Too slow a Wi-Fi: drop until the next key frame instead of falling behind.
                 waitingKeyFrame = true
                 queue.clear()
+                applyRate(rate.onLate())
                 encoder?.requestKeyFrame()
             }
         }
@@ -406,13 +429,14 @@ class GamePadStreamServer(
         @Synchronized
         fun send(message: ByteArray, important: Boolean): Boolean {
             if (closed) return false
-            if (queue.offer(message)) return true
+            val queued = Queued(message, System.nanoTime())
+            if (queue.offer(queued)) return true
             if (!important) return false
             // Images are lost here: the next ones cannot be decoded before a key frame.
             queue.clear()
             waitingKeyFrame = true
             encoder?.requestKeyFrame()
-            return queue.offer(message)
+            return queue.offer(queued)
         }
 
         fun readLoop(input: DataInputStream) {
@@ -513,6 +537,7 @@ class GamePadStreamServer(
     companion object {
         private const val TAG = "GamePadStream"
         const val PORT = 27016
+        private const val SEND_BUFFER = 64 * 1024
         const val VERSION = 1
 
         const val T_HELLO = 1
