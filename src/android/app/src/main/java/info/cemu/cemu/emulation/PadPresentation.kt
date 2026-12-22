@@ -16,6 +16,12 @@ class PadPresentation(
     private val holderCallback: SurfaceHolder.Callback,
     private val touchListener: CanvasOnTouchListener,
 ) : Presentation(context, display) {
+    // CemuDS-gcc: the two-finger double tap also works on this screen.
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        info.cemu.cemu.emulation.input.TouchShortcuts.onTouchEvent(event)
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 

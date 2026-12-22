@@ -398,8 +398,9 @@ private fun CheckboxItem(
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.6f)
             .clickable(enabled) { onCheckedChange(!checked) }
-            .padding(8.dp)
-            .minimumInteractiveComponentSize(),
+            // CemuDS-gcc: tighter lines, so the whole menu fits.
+            .padding(horizontal = 8.dp, vertical = 0.dp)
+            .heightIn(min = 36.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -410,10 +411,14 @@ private fun CheckboxItem(
             fontSize = 16.sp,
         )
 
-        Checkbox(
-            checked = checked,
-            onCheckedChange = null,
-        )
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 0.dp,
+        ) {
+            Checkbox(
+                checked = checked,
+                onCheckedChange = null,
+            )
+        }
     }
 }
 
@@ -429,8 +434,8 @@ private fun TextButtonItem(
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.6f)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(8.dp)
-            .heightIn(min = 48.dp)
+            .padding(horizontal = 8.dp, vertical = 0.dp)
+            .heightIn(min = 36.dp)
             .wrapContentHeight(align = Alignment.CenterVertically),
         fontSize = 16.sp,
     )
