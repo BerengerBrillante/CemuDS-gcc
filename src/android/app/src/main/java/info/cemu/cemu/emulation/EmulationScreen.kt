@@ -111,6 +111,7 @@ fun EmulationScreen(
     val secondDisplay = (LocalContext.current as? Activity)?.let { rememberPadDisplay(it) }
     val padDisplay = secondDisplay.takeIf { sideMenuState.isSecondScreenUsed }
     val hasSecondScreen = secondDisplay != null && !isPadStreaming && gamePadPosition != GamePadPosition.STREAM_OUT
+    var hasMotionCentre by remember { mutableStateOf(GyroCentre.isSet(GyroCentre.Source.CONSOLE)) }
     val areBothScreensShown by rememberUpdatedState((hasSecondScreen && padDisplay != null) || isPadStreaming)
     LaunchedEffect(areBothScreensShown) {
         val state = viewModel.sideMenuState.value
@@ -212,10 +213,12 @@ fun EmulationScreen(
                         areBothScreensShown = areBothScreensShown,
                         // Streamed, the GamePad's motion is centred from the menu of the device.
                         canCentreMotion = !isPadStreaming,
+                        hasMotionCentre = hasMotionCentre,
                         onSetMotionCentre = {
                             val wheel = NativeInput.usesWheelMotion()
                             val isDone = GyroCentre.setFromCurrent(GyroCentre.Source.CONSOLE, wheel)
                             if (isDone) NativeInput.resetDeviceMotion()
+                            hasMotionCentre = GyroCentre.isSet(GyroCentre.Source.CONSOLE)
                             snackbarHostState.showMessage(
                                 scope,
                                 if (isDone) tr("Motion centre saved for this game.")
@@ -225,6 +228,7 @@ fun EmulationScreen(
                         },
                         onClearMotionCentre = {
                             GyroCentre.clear(GyroCentre.Source.CONSOLE)
+                            hasMotionCentre = false
                             NativeInput.resetDeviceMotion()
                             closeDrawer()
                         },
@@ -417,6 +421,7 @@ private fun EmulationSideMenuContent(
     hasSecondScreen: Boolean,
     areBothScreensShown: Boolean,
     canCentreMotion: Boolean,
+    hasMotionCentre: Boolean,
     onSetMotionCentre: () -> Unit,
     onClearMotionCentre: () -> Unit,
     updateState: (SideMenuState) -> Unit,
@@ -441,7 +446,8 @@ private fun EmulationSideMenuContent(
     if (hasSecondScreen) CheckboxItem(
         label = tr("GamePad on the second screen"),
         checked = sideMenuState.isSecondScreenUsed,
-        onCheckedChange = { updateState(sideMenuState.copy(isSecondScreenUsed = it)) },
+        // Turned off, the TV has the whole main screen; "Show PAD" can still split it.
+        onCheckedChange = { updateState(sideMenuState.copy(isSecondScreenUsed = it, isPadVisible = false)) },
     )
 
     // CemuDS-gcc: these only make sense when a single screen is there for the TV and the GamePad.
@@ -490,15 +496,20 @@ private fun EmulationSideMenuContent(
     )
 
     if (canCentreMotion) {
-        TextButtonItem(
-            label = tr("Motion: this position is the centre"),
-            onClick = onSetMotionCentre,
-        )
+        // On one line, so that "Exit" stays on the screen.
+        Row(modifier = Modifier.fillMaxWidth()) {
+            TextButtonItem(
+                label = tr("Motion: centre here"),
+                onClick = onSetMotionCentre,
+                modifier = Modifier.weight(1f),
+            )
 
-        if (GyroCentre.isSet(GyroCentre.Source.CONSOLE)) TextButtonItem(
-            label = tr("Motion: usual centre"),
-            onClick = onClearMotionCentre,
-        )
+            if (hasMotionCentre) TextButtonItem(
+                label = tr("Undo"),
+                onClick = onClearMotionCentre,
+                modifier = Modifier,
+            )
+        }
     }
 
     MenuDivider()
@@ -577,11 +588,11 @@ private fun TextButtonItem(
     label: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
     Text(
         text = label,
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .alpha(if (enabled) 1f else 0.6f)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 0.dp)
