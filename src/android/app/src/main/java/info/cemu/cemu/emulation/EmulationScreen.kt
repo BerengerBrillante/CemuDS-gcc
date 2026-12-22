@@ -47,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -100,11 +101,28 @@ fun EmulationScreen(
     val emulationError by viewModel.emulationError.collectAsState()
     val isEmulationInitialized by viewModel.isEmulationInitialized.collectAsState()
     val sideMenuState by viewModel.sideMenuState.collectAsState()
+    val gamePadPosition by viewModel.gamePadPosition.collectAsState()
+    val isPadStreaming by viewModel.isPadStreaming.collectAsState()
+
+    // CemuDS-gcc: with a second screen, the GamePad goes there by itself: nothing to choose in the menu.
+    val padDisplay = (LocalContext.current as? Activity)?.let { rememberPadDisplay(it) }
+    val hasSecondScreen = padDisplay != null && !isPadStreaming && gamePadPosition != GamePadPosition.STREAM_OUT
+    val areBothScreensShown by rememberUpdatedState(hasSecondScreen || isPadStreaming)
+    LaunchedEffect(areBothScreensShown) {
+        val state = viewModel.sideMenuState.value
+        if (areBothScreensShown && state.isTVReplacedWithPad) {
+            viewModel.updateSideMenuState(state.copy(isTVReplacedWithPad = false))
+            NativeEmulation.setReplaceTVWithPadView(false)
+        }
+        // The second screen is gone with the TV on it: the TV comes back here.
+        if (!areBothScreensShown && state.areScreensSwapped) viewModel.swapScreens()
+    }
+
     // CemuDS-gcc: two-finger double tap = show screen (TV <-> GamePad).
     LaunchedEffect(Unit) {
         info.cemu.cemu.emulation.input.TouchShortcuts.showScreen.collect {
-            // Streamed to another device: both screens are visible, so they are swapped.
-            if (viewModel.isPadStreaming.value) {
+            // Second screen, or streamed to another device: both are visible, so they are swapped.
+            if (areBothScreensShown) {
                 viewModel.swapScreens()
                 return@collect
             }
@@ -113,8 +131,6 @@ fun EmulationScreen(
             NativeEmulation.setReplaceTVWithPadView(!state.isTVReplacedWithPad)
         }
     }
-    val gamePadPosition by viewModel.gamePadPosition.collectAsState()
-    val isPadStreaming by viewModel.isPadStreaming.collectAsState()
     LaunchedEffect(Unit) {
         // CemuDS-gcc: always on, there is nothing to choose.
         setMotionSensorEnabled(true)
@@ -188,6 +204,8 @@ fun EmulationScreen(
                 ) {
                     EmulationSideMenuContent(
                         sideMenuState = sideMenuState,
+                        hasSecondScreen = hasSecondScreen,
+                        areBothScreensShown = areBothScreensShown,
                         updateState = {
                             viewModel.updateSideMenuState(it)
                             NativeEmulation.setReplaceTVWithPadView(it.isTVReplacedWithPad)
@@ -232,6 +250,7 @@ fun EmulationScreen(
             viewModel = viewModel,
             isEmulationInitialized = isEmulationInitialized,
             isPadStreaming = isPadStreaming,
+            padDisplay = padDisplay,
         )
 
         InputOverlaySurface(
@@ -373,6 +392,8 @@ private fun EditInputsLayout(
 @Composable
 private fun EmulationSideMenuContent(
     sideMenuState: SideMenuState,
+    hasSecondScreen: Boolean,
+    areBothScreensShown: Boolean,
     updateState: (SideMenuState) -> Unit,
     onShowEmulatedUSBDevices: () -> Unit,
     onShowControllers: () -> Unit,
@@ -389,36 +410,31 @@ private fun EmulationSideMenuContent(
         enabled = false,
     )
 
-    CheckboxItem(
-        label = tr("Replace TV with PAD (or double tap with two fingers)"),
-        checked = sideMenuState.isTVReplacedWithPad,
-        onCheckedChange = { updateState(sideMenuState.copy(isTVReplacedWithPad = it)) },
-    )
+    // CemuDS-gcc: these only make sense when a single screen is there for the TV and the GamePad.
+    if (!areBothScreensShown) {
+        CheckboxItem(
+            label = tr("Replace TV with PAD (or double tap with two fingers)"),
+            checked = sideMenuState.isTVReplacedWithPad,
+            onCheckedChange = { updateState(sideMenuState.copy(isTVReplacedWithPad = it)) },
+        )
 
-    CheckboxItem(
-        label = tr("Show PAD"),
-        checked = sideMenuState.isPadVisible,
-        onCheckedChange = { updateState(sideMenuState.copy(isPadVisible = it)) },
-    )
+        CheckboxItem(
+            label = tr("Show PAD"),
+            checked = sideMenuState.isPadVisible,
+            onCheckedChange = { updateState(sideMenuState.copy(isPadVisible = it)) },
+        )
+    }
 
-    CheckboxItem(
-        label = tr("External PAD screen"),
-        checked = sideMenuState.isPadOnExternalDisplay,
-        onCheckedChange = { updateState(sideMenuState.copy(isPadOnExternalDisplay = it)) },
-        enabled = sideMenuState.isPadVisible,
-    )
-
-    CheckboxItem(
-        label = tr("Swap screens"),
+    if (areBothScreensShown || sideMenuState.isPadVisible) CheckboxItem(
+        label = tr("Swap screens (or double tap with two fingers)"),
         checked = sideMenuState.areScreensSwapped,
         onCheckedChange = { updateState(sideMenuState.copy(areScreensSwapped = it)) },
     )
 
-    CheckboxItem(
+    if (hasSecondScreen) CheckboxItem(
         label = tr("Rotate external screen left"),
         checked = sideMenuState.isExternalScreenRotatedLeft,
         onCheckedChange = { updateState(sideMenuState.copy(isExternalScreenRotatedLeft = it)) },
-        enabled = sideMenuState.isPadOnExternalDisplay,
     )
 
     TextButtonItem(
@@ -520,6 +536,7 @@ private fun EmulationSurfaces(
     viewModel: EmulationViewModel,
     isEmulationInitialized: Boolean,
     isPadStreaming: Boolean,
+    padDisplay: Display?,
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
@@ -530,12 +547,12 @@ private fun EmulationSurfaces(
 
     val currentGamePadPosition = gamePadPosition ?: return
 
-    val padDisplay = if (activity != null) rememberPadDisplay(activity) else null
     // CemuDS-gcc: while the GamePad screen is streamed to another device, it is not shown here.
-    val isPadVisibleEffective = sideMenuState.isPadVisible && isEmulationInitialized &&
+    // With a second screen it is always shown, on that screen.
+    val isPadVisibleEffective = (sideMenuState.isPadVisible || padDisplay != null) && isEmulationInitialized &&
         !isPadStreaming && gamePadPosition != GamePadPosition.STREAM_OUT
     val usePadPresentation =
-        isPadVisibleEffective && sideMenuState.isPadOnExternalDisplay && padDisplay != null
+        isPadVisibleEffective && padDisplay != null
 
     val mainTouchListener = remember { CanvasOnTouchListener() }
     val padTouchListener = remember { CanvasOnTouchListener() }
