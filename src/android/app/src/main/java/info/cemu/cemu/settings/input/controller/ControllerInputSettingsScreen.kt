@@ -111,7 +111,13 @@ fun ControllerInputSettingsScreen(
         viewModel.clearButtonMapping(buttonId)
     }
 
-    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refreshAvailableControllers() }
+    // The player who has the console's motion and motor: the refresh may give them to the GamePad.
+    var isRefreshed by remember { mutableStateOf(false) }
+    val consolePlayer = remember(controllerType, isRefreshed) { NativeInput.getDeviceControllerIndex() }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        viewModel.refreshAvailableControllers()
+        isRefreshed = true
+    }
 
     fun refreshControllers(onControllersAvailable: () -> Unit) {
         if (viewModel.refreshAvailableControllers()) {
@@ -194,7 +200,7 @@ fun ControllerInputSettingsScreen(
                 )
             },
         )
-        if (NativeInput.getDeviceControllerIndex() == controllerIndex) {
+        if (consolePlayer == controllerIndex) {
             PairRow(
                 left = { m -> info.cemu.cemu.settings.input.device.ConsoleRumbleSlider(m) },
                 right = { m ->

@@ -16,6 +16,10 @@ with the help of Claude (Anthropic).
 - Motion sensitivity, 50 to 200 %: in the controller's page and the in-game menu for the console, and in the menu of
   the device for the streamed GamePad.
 
+### Fixed
+- The console's motion and vibration could stay on a player using a Pro controller while another player was the
+  GamePad: games then got no motion.
+
 ### Changed
 - Merged the official Cemu up to c9f3f1b4 (22 December 2026): about 170 changes since the end of June, with fixes
   for graphics, sound, the CPU recompiler on ARM and stability.

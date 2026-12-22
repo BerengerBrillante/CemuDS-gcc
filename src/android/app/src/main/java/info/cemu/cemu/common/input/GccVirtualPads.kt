@@ -165,7 +165,23 @@ object GccVirtualPads {
             NativeInput.getControllerMapping(player, 2).isEmpty()
     }
 
+    /**
+     * The console's motion and motor belong to the Wii U GamePad. They could stay on a player who had
+     * become a Pro controller, while another player was the GamePad: no game got any motion.
+     */
+    private fun giveMotionToGamePad() {
+        if (info.cemu.cemu.gccstream.StreamPads.isDeviceRemote) return
+        fun isGamePad(player: Int) =
+            NativeInput.getControllerType(player) == NativeInput.EmulatedControllerType.VPAD
+        if (isGamePad(NativeInput.getDeviceControllerIndex())) return
+        val gamePad = (0 until NativeInput.MAX_CONTROLLERS).firstOrNull(::isGamePad) ?: return
+        NativeInput.setDeviceControllerIndex(gamePad)
+        NativeInput.saveInputs()
+        Log.i(TAG, "console motion -> player ${gamePad + 1}")
+    }
+
     fun bindPlayers(controllers: List<InputDevice>) {
+        giveMotionToGamePad()
         if (!isEnabled()) return
         controllers.forEach { device ->
             val player = playerOf(device.name) ?: return@forEach
