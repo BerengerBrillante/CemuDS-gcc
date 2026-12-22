@@ -10,7 +10,11 @@ import info.cemu.cemu.gccstream.GyroCentre
 import info.cemu.cemu.nativeinterface.NativeInput
 
 
-class DeviceMotionHandler(context: Context) : SensorEventListener {
+/**
+ * [rotation] is that of the screen, read for each sample: at the start of a game the screen may not have
+ * turned yet, and the player can turn the console upside down. A wrong one swaps the axes.
+ */
+class DeviceMotionHandler(context: Context, private val rotation: () -> Int) : SensorEventListener {
     private data class SensorValues(val x: Float, val y: Float, val z: Float)
 
     private val sensorManager =
@@ -19,12 +23,6 @@ class DeviceMotionHandler(context: Context) : SensorEventListener {
         sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
     private val gyroscope =
         sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
-
-    private var deviceRotation = Surface.ROTATION_0
-
-    fun setDeviceRotation(deviceRotation: Int) {
-        this.deviceRotation = deviceRotation
-    }
 
     private val hasMotionData = accelerometer != null && gyroscope != null
     private var gyroValues = SensorValues(0f, 0f, 0f)
@@ -118,7 +116,7 @@ class DeviceMotionHandler(context: Context) : SensorEventListener {
         val y: Float
         val z = values[2]
 
-        when (deviceRotation) {
+        when (rotation()) {
             Surface.ROTATION_0 -> {
                 x = values[0]
                 y = values[1]

@@ -33,7 +33,8 @@ object GyroCentre {
     private lateinit var prefs: SharedPreferences
 
     enum class Source(internal val prefix: String) {
-        CONSOLE("console_"), STREAM("");
+        // "console_" centres could be taken with swapped axes (see DeviceMotionHandler): not taken over.
+        CONSOLE("screen_"), STREAM("");
 
         /**
          * Rotation applied to the gyroscope and accelerometer (3x3, rows), then the sideways gravity

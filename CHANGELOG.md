@@ -17,6 +17,8 @@ with the help of Claude (Anthropic).
   the device for the streamed GamePad.
 
 ### Fixed
+- The console's motion axes could be swapped for a whole game, when it started before the screen had turned: leaning
+  back and forth steered. The console's centres have to be taken again.
 - With a motion centre, leaning the console back and forth no longer steers a little sideways too.
 - The console's motion and vibration could stay on a player using a Pro controller while another player was the
   GamePad: games then got no motion.

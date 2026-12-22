@@ -32,12 +32,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
-private class InputDelegateManager(context: Context) {
+private class InputDelegateManager(context: Context, rotation: () -> Int) {
     private val nativeInputDeviceListener = NativeInputDeviceListener(context)
     private val controllerCallbacks = ControllerCallbacks(context)
     private val controllerMotionHandler = ControllerMotionHandler(context)
     private val deviceControllerCallbacks = DeviceControllerCallbacks(context)
-    private val deviceMotionHandler = DeviceMotionHandler(context)
+    private val deviceMotionHandler = DeviceMotionHandler(context, rotation)
 
     fun setDeviceMotionEnabled(isListening: Boolean) =
         deviceMotionHandler.setIsListening(isListening)
@@ -56,9 +56,8 @@ private class InputDelegateManager(context: Context) {
         deviceControllerCallbacks.unregister()
     }
 
-    fun onResume(rotation: Int) {
+    fun onResume() {
         registerAll()
-        deviceMotionHandler.setDeviceRotation(rotation)
         deviceMotionHandler.resumeListening()
     }
 
@@ -138,7 +137,7 @@ class EmulationActivity : AppCompatActivity() {
 
         EmulationSessionState.onSessionStarted(this)
         DisplayUtils.init(this)
-        inputManager = InputDelegateManager(this)
+        inputManager = InputDelegateManager(this) { display?.rotation ?: android.view.Surface.ROTATION_0 }
 
         setupHotkeys()
 
@@ -172,7 +171,7 @@ class EmulationActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
-        inputManager.onResume(display.rotation)
+        inputManager.onResume()
         info.cemu.cemu.emulation.input.MicBlow.start(this)
     }
 
