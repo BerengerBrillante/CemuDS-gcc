@@ -623,3 +623,4 @@ While a device shows a part of the TV, no device shows the GamePad screen	Tant q
 not in Cemu	absent de Cemu	no existe en Cemu	assente in Cemu	nicht in Cemu	Cemu 中没有	нет в Cemu	ei Cemussa
 Automatic	Automatique	Automático	Automatico	Automatisch	自动	Автоматически	Automaattinen
 Player {0} is taken: this GamePad is player {1}	Le joueur {0} est déjà pris : ce GamePad est le joueur {1}	El jugador {0} ya está ocupado: este GamePad es el jugador {1}	Il giocatore {0} è già occupato: questo GamePad è il giocatore {1}	Spieler {0} ist schon vergeben: Dieses GamePad ist Spieler {1}	玩家 {0} 已被占用：此 GamePad 为玩家 {1}	Игрок {0} уже занят: этот GamePad — игрок {1}	Pelaaja {0} on jo varattu: tämä GamePad on pelaaja {1}
+Choose a controller	Choisir une manette	Elegir un mando	Scegli un controller	Controller wählen	选择手柄	Выберите контроллер	Valitse ohjain

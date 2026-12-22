@@ -170,7 +170,9 @@ fun ControllerInputSettingsScreen(
                     label = tr("Controller"),
                     choice = activeController?.controller,
                     choices = controllers,
-                    choiceToString = { it?.name ?: tr("No controllers available") },
+                    choiceToString = {
+                        it?.name ?: if (controllers.isEmpty()) tr("No controllers available") else tr("Choose a controller")
+                    },
                     onChoiceChanged = { viewModel.setActiveController(it) },
                 )
             },
@@ -202,7 +204,7 @@ fun ControllerInputSettingsScreen(
                 Button(onClick = {
                     val chosen = activeController?.controller
                     if (chosen == null) {
-                        snackbarHostState.showMessage(coroutineScope, tr("No controllers available"))
+                        snackbarHostState.showMessage(coroutineScope, if (controllers.isEmpty()) tr("No controllers available") else tr("Choose a controller"))
                     } else {
                         viewModel.mapAllInputs(chosen.id)
                         snackbarHostState.showMessage(coroutineScope, tr("{0}: all inputs set", chosen.name))
