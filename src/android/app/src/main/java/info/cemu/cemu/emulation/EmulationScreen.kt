@@ -382,9 +382,11 @@ private fun EmulationSideMenuContent(
     onResetInputOverlay: () -> Unit,
     onQuit: () -> Unit,
 ) {
+    // Greyed out: Cemu has no Wii U Home menu to open.
     TextButtonItem(
-        label = tr("Wii U Home button"),
+        label = tr("Wii U Home button") + " (" + tr("not in Cemu") + ")",
         onClick = onWiiUHome,
+        enabled = false,
     )
 
     CheckboxItem(

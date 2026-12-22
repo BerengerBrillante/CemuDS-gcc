@@ -48,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -510,12 +511,6 @@ class GamePadReceiverActivity : ComponentActivity() {
         receiver?.sendCommand(GamePadStreamServer.CMD_SWAP_SCREENS, 0)
     }
 
-    private fun pressHome() {
-        val r = receiver ?: return
-        r.sendCommand(GamePadStreamServer.CMD_HOME, 1)
-        window.decorView.postDelayed({ receiver?.sendCommand(GamePadStreamServer.CMD_HOME, 0) }, 150)
-    }
-
     private fun changePlayer(newPlayer: Int) {
         val console = currentConsole ?: return
         if (newPlayer == player) return
@@ -654,10 +649,11 @@ class GamePadReceiverActivity : ComponentActivity() {
                 ) {
                     when (menuPage) {
                         MenuPage.MAIN -> {
-                            MenuItem(tr("Wii U Home button"), onClick = {
-                                menuOpen = false
-                                pressHome()
-                            })
+                            // Greyed out: Cemu has no Wii U Home menu to open.
+                            MenuItem(
+                                tr("Wii U Home button") + " (" + tr("not in Cemu") + ")",
+                                modifier = Modifier.alpha(0.5f),
+                            )
                             MenuItem(tr("Swap screens"), onClick = {
                                 menuOpen = false
                                 swapScreens()
