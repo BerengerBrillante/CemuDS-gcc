@@ -41,6 +41,7 @@ class CemuApplication : Application() {
 
         info.cemu.cemu.common.input.GccVirtualPads.init(this)
         info.cemu.cemu.gccstream.GamePadStreamSettings.init(this)
+        info.cemu.cemu.gccstream.GyroCentre.init(this)
         registerActivityLifecycleCallbacks(storageSyncLifecycleCallbacks)
 
         NativeFiles.initialize(contentResolver)

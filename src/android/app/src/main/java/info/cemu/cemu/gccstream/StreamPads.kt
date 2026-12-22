@@ -128,7 +128,9 @@ object StreamPads {
             loggedMotion = true
             Log.i(TAG, "device motion received (controller ${slot + 1})")
         }
-        NativeInput.onDeviceMotion(android.os.SystemClock.elapsedRealtimeNanos(), v[0], v[1], v[2], v[3], v[4], v[5])
+        val m = v.copyOf()
+        GyroCentre.apply(m)
+        NativeInput.onDeviceMotion(android.os.SystemClock.elapsedRealtimeNanos(), m[0], m[1], m[2], m[3], m[4], m[5])
     }
 
     /** True when the vibration went to the device (then the console's motor stays still). */

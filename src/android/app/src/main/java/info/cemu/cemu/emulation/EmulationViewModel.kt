@@ -116,6 +116,8 @@ class EmulationViewModel(
             )
 
     init {
+        // CemuDS-gcc: the streamed GamePad's motion centre chosen for this game.
+        info.cemu.cemu.gccstream.GyroCentre.setGame(launchPath)
         viewModelScope.launch {
             val settings = dataStore.data.first()
             _sideMenuState.update {
@@ -365,6 +367,14 @@ class EmulationViewModel(
                 when (command) {
                     GamePadStreamServer.CMD_HOME -> StreamPads.onHome(value != 0)
                     GamePadStreamServer.CMD_RECENTER -> NativeInput.resetDeviceMotion()
+                    GamePadStreamServer.CMD_SET_CENTRE -> {
+                        info.cemu.cemu.gccstream.GyroCentre.setFromCurrent()
+                        NativeInput.resetDeviceMotion()
+                    }
+                    GamePadStreamServer.CMD_CLEAR_CENTRE -> {
+                        info.cemu.cemu.gccstream.GyroCentre.clear()
+                        NativeInput.resetDeviceMotion()
+                    }
                     GamePadStreamServer.CMD_PAD_VOLUME ->
                         info.cemu.cemu.nativeinterface.NativeSettings.setAudioDeviceVolume(value.coerceIn(0, 100), false)
                     GamePadStreamServer.CMD_BIT_RATE ->

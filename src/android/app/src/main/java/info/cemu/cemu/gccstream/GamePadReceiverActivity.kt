@@ -479,7 +479,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         ) {
             androidx.compose.material3.Surface(
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
+                    .align(Alignment.CenterStart)
                     .fillMaxHeight()
                     .width(380.dp)
                     .clickable(enabled = false) {},
@@ -503,6 +503,19 @@ class GamePadReceiverActivity : ComponentActivity() {
                     }) {
                         Text(tr("Hold the device straight, then tap"), style = MaterialTheme.typography.bodySmall)
                     }
+                    MenuItem(tr("Set this position as the centre"), onClick = {
+                        receiver?.sendCommand(GamePadStreamServer.CMD_SET_CENTRE, 0)
+                        menuOpen = false
+                    }) {
+                        Text(
+                            tr("Hold the device as you like to play, then tap. Kept for this game."),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    MenuItem(tr("Usual centre (upright)"), onClick = {
+                        receiver?.sendCommand(GamePadStreamServer.CMD_CLEAR_CENTRE, 0)
+                        menuOpen = false
+                    })
                     MenuItem(tr("Vibration: {0}%", (vibration * 100).toInt())) {
                         androidx.compose.material3.Slider(
                             value = vibration,

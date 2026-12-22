@@ -474,6 +474,10 @@ class GamePadStreamServer(
         const val CMD_PAD_VOLUME = 3
         /** Image quality: bit rate in bits per second. */
         const val CMD_BIT_RATE = 4
+        /** The device's position now is the motion's centre, kept for this game. */
+        const val CMD_SET_CENTRE = 5
+        /** Back to the usual centre (GamePad upright) for this game. */
+        const val CMD_CLEAR_CENTRE = 6
 
         const val MAX_PLAYERS = 8
 
