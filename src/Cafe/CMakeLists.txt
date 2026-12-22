@@ -2,6 +2,7 @@ add_library(CemuCafe
   Account/Account.cpp
   Account/AccountError.h
   Account/Account.h
+  CafeInput.cpp
   CafeSystem.cpp
   CafeSystem.h
   Filesystem/fsc.cpp
@@ -73,7 +74,6 @@ add_library(CemuCafe
   HW/Espresso/Recompiler/IML/IMLInstruction.cpp
   HW/Espresso/Recompiler/IML/IMLInstruction.h
   HW/Espresso/Recompiler/IML/IMLDebug.cpp
-  HW/Espresso/Recompiler/IML/IMLAnalyzer.cpp
   HW/Espresso/Recompiler/IML/IMLOptimizer.cpp
   HW/Espresso/Recompiler/IML/IMLRegisterAllocator.cpp
   HW/Espresso/Recompiler/IML/IMLRegisterAllocator.h
@@ -336,6 +336,7 @@ add_library(CemuCafe
   OS/libs/gx2/GX2_Texture.cpp
   OS/libs/gx2/GX2_Texture.h
   OS/libs/gx2/GX2_TilingAperture.cpp
+  OS/libs/gx2/GX2_TilingAperture.h
   OS/libs/h264_avc/H264Dec.cpp
   OS/libs/h264_avc/H264DecBackendAVC.cpp
   OS/libs/h264_avc/h264dec.h
@@ -356,7 +357,6 @@ add_library(CemuCafe
   OS/libs/nfc/TLV.cpp
   OS/libs/nfc/TLV.h
   OS/libs/nlibcurl/nlibcurl.cpp
-  OS/libs/nlibcurl/nlibcurlDebug.hpp
   OS/libs/nlibcurl/nlibcurl.h
   OS/libs/nlibnss/nlibnss.cpp
   OS/libs/nlibnss/nlibnss.h
@@ -429,6 +429,8 @@ add_library(CemuCafe
   OS/libs/nsyshid/Dimensions.h
   OS/libs/nsyshid/Infinity.cpp
   OS/libs/nsyshid/Infinity.h
+  OS/libs/nsyshid/Mouse.cpp
+  OS/libs/nsyshid/Mouse.h
   OS/libs/nsyshid/Skylander.cpp
   OS/libs/nsyshid/Skylander.h
   OS/libs/nsyshid/SkylanderXbox360.cpp

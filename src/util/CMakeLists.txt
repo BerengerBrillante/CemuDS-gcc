@@ -1,5 +1,4 @@
 add_library(CemuUtil
-  boost/bluetooth.h
   bootSound/BootSoundReader.cpp
   bootSound/BootSoundReader.h
   ChunkedHeap/ChunkedHeap.h
@@ -21,7 +20,6 @@ add_library(CemuUtil
   helpers/ClassWrapper.h
   helpers/ConcurrentQueue.h
   helpers/enum_array.hpp
-  helpers/fixedSizeList.h
   helpers/fspinlock.h
   helpers/helpers.cpp
   helpers/helpers.h
@@ -39,17 +37,19 @@ add_library(CemuUtil
   helpers/SystemException.h
   helpers/TempState.h
   helpers/ZArchiveHelpers.h
+  helpers/ZipArchive.h
   highresolutiontimer/HighResolutionTimer.cpp
   highresolutiontimer/HighResolutionTimer.h
   ImageWriter/bmp.h
   ImageWriter/tga.h
   IniParser/IniParser.cpp
   IniParser/IniParser.h
-  math/glm.h
   math/quaternion.h
   math/vector2.h
   math/vector3.h
   MemMapper/MemMapper.h
+  Socket/Socket.cpp
+  Socket/Socket.h
   SystemInfo/SystemInfo.cpp
   SystemInfo/SystemInfo.h
   ThreadPool/ThreadPool.h

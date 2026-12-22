@@ -15,6 +15,8 @@ class FileStreamAndroid
 
 	// helper function to load a file into memory
 	static std::optional<std::vector<uint8>> LoadIntoMemory(const fs::path& path);
+	// atomic helper, for files in the app's own folders (not content URIs)
+	static bool WriteFileAtomic(const fs::path& path, std::span<uint8> fileData, bool allowTargetFileRename = false);
 
 	// size and seek
 	void SetPosition(uint64 pos);

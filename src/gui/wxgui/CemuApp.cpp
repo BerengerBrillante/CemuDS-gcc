@@ -1,6 +1,7 @@
 #include "wxgui/CemuApp.h"
 #include "wxCemuConfig.h"
 #include "wxgui/MainWindow.h"
+#include "wxgui/PadViewFrame.h"
 #include "wxgui/wxgui.h"
 #include "config/CemuConfig.h"
 #ifdef ENABLE_VULKAN
@@ -266,6 +267,8 @@ bool CemuApp::OnInit()
 #if __WXGTK__
 	GTKSuppressDiagnostics(G_LOG_LEVEL_MASK & ~G_LOG_FLAG_FATAL);
 #endif
+	wxInitAllImageHandlers();
+
 	std::set<fs::path> failedWriteAccess;
 	DeterminePaths(failedWriteAccess);
 	// make sure default cemu directories exist
@@ -349,8 +352,6 @@ bool CemuApp::OnInit()
 	m_sdlEventPumpTimer->Start(5, wxTIMER_CONTINUOUS);
 #endif
 
-	wxInitAllImageHandlers();
-
 	// fill colour db
 	wxTheColourDatabase->AddColour("ERROR", wxColour(0xCC, 0, 0));
 	wxTheColourDatabase->AddColour("SUCCESS", wxColour(0, 0xbb, 0));
@@ -385,22 +386,6 @@ bool CemuApp::OnInit()
 		wxWlSetAppId(m_mainFrame, "info.cemu.Cemu");
 #endif
 
-	// show warning on macOS about state of builds
-#if BOOST_OS_MACOS
-	if (!config.did_show_macos_disclaimer)
-	{
-		const auto message = _(
-			"Thank you for testing the in-development build of Cemu for macOS.\n \n"
-			"The macOS port is currently purely experimental and should not be considered stable or ready for issue-free gameplay. "
-			"There are also known issues with degraded performance due to the use of MoltenVk and Rosetta for ARM Macs. We appreciate your patience while we improve Cemu for macOS.");
-		wxMessageDialog dialog(nullptr, message, _("Preview version"), wxCENTRE | wxOK | wxICON_WARNING);
-		dialog.SetOKLabel(_("I understand"));
-		dialog.ShowModal();
-		config.did_show_macos_disclaimer = true;
-		GetConfigHandle().Save();
-	}
-#endif
-
 	return true;
 }
 
@@ -424,6 +409,25 @@ int CemuApp::OnExit()
 #if BOOST_OS_MACOS
 	SDLControllerProvider::ShutdownSDL();
 #endif
+	// handle restart if requested
+	if (m_restartExecutable.has_value() && !m_restartExecutable->empty() && fs::exists(*m_restartExecutable))
+	{
+		fs::path restartPath = *m_restartExecutable;
+#if BOOST_OS_WINDOWS
+		PROCESS_INFORMATION pi{};
+		STARTUPINFOW si{};
+		si.cb = sizeof(si);
+		std::wstring cmdline;
+		cmdline = L"\"" + boost::nowide::widen(_pathToUtf8(restartPath)) + L"\"";
+		CreateProcessW(nullptr, (wchar_t*)cmdline.c_str(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi);
+#elif BOOST_OS_LINUX
+		std::string appPath = _pathToUtf8(restartPath);
+		execlp(appPath.c_str(), appPath.c_str(), (char *)NULL);
+#elif BOOST_OS_MACOS
+		std::string appPath = _pathToUtf8(restartPath);
+		execlp(appPath.c_str(), appPath.c_str(), (char *)NULL);
+#endif
+	}
 #if BOOST_OS_WINDOWS
 	ExitProcess(retValue);
 #else
@@ -458,24 +462,60 @@ void CemuApp::OnAssertFailure(const wxChar* file, int line, const wxChar* func, 
 	cemu_assert_debug(false);
 }
 
+static bool IsGameWindowEvent(const wxEvent& event)
+{
+	auto* window = wxDynamicCast(event.GetEventObject(), wxWindow);
+	if (!window || !g_mainFrame)
+		return false;
+	const wxWindow* topLevelWindow = wxGetTopLevelParent(window);
+	return topLevelWindow == g_mainFrame || topLevelWindow == g_mainFrame->GetPadView();
+}
+
+// while the game uses the USB keyboard its keys don't trigger menus, shortcuts or focus changes
+static bool IsUSBKeyboardEvent(const wxEvent& event)
+{
+	if (!CafeSystem::IsUSBKeyboardInUse() || !IsGameWindowEvent(event))
+		return false;
+	// the char hook has to pass, wxGTK only sends the key down event after it
+	const auto type = event.GetEventType();
+	if (type == wxEVT_NAVIGATION_KEY)
+		return true;
+	if (type == wxEVT_KEY_DOWN || type == wxEVT_CHAR)
+		return !CafeSystem::IsTextInputActive();
+	return false;
+}
+
 int CemuApp::FilterEvent(wxEvent& event)
 {
 	if(event.GetEventType() == wxEVT_KEY_DOWN)
 	{
 		const auto& key_event = (wxKeyEvent&)event;
 		g_window_info.set_keystate(fix_raw_keycode(key_event.GetRawKeyCode(), key_event.GetRawKeyFlags()), true);
+		const uint8 usage = RawKeycodeToHidKey(key_event.GetRawKeyCode(), key_event.GetRawKeyFlags());
+		if (usage != 0 && IsGameWindowEvent(event))
+			CafeSystem::NotifyKeyEvent(usage, true, KeyEventToUnicode(key_event));
 	}
 	else if(event.GetEventType() == wxEVT_KEY_UP)
 	{
 		const auto& key_event = (wxKeyEvent&)event;
 		g_window_info.set_keystate(fix_raw_keycode(key_event.GetRawKeyCode(), key_event.GetRawKeyFlags()), false);
+		// releases come from any window since the focus may have moved while the key was held
+		const uint8 usage = RawKeycodeToHidKey(key_event.GetRawKeyCode(), key_event.GetRawKeyFlags());
+		if (usage != 0)
+			CafeSystem::NotifyKeyEvent(usage, false);
 	}
 	else if(event.GetEventType() == wxEVT_ACTIVATE_APP)
 	{
 		const auto& activate_event = (wxActivateEvent&)event;
 		if(!activate_event.GetActive())
+		{
 			g_window_info.set_keystatesup();
+			CafeSystem::ReleaseInput();
+		}
 	}
+
+	if (IsUSBKeyboardEvent(event))
+		return Event_Processed;
 
 	// track if debugger window or its child windows are focused
 	if (s_debuggerWindow && (event.GetEventType() == wxEVT_SET_FOCUS || event.GetEventType() == wxEVT_ACTIVATE))
@@ -662,4 +702,14 @@ void CemuApp::ActivateApp(wxActivateEvent& event)
 {
 	g_window_info.app_active = event.GetActive();
 	event.Skip();
+}
+
+void CemuApp::RequestRestart(fs::path executablePath)
+{
+	m_restartExecutable = executablePath;
+	CallAfter([this, executablePath = std::move(executablePath)]() mutable
+	{
+		if (m_mainFrame && !m_mainFrame->IsBeingDeleted())
+			m_mainFrame->Close(true);
+	});
 }

@@ -1,16 +1,13 @@
 #include "EmulatedUSBDeviceFrame.h"
 
-#include <algorithm>
-
 #include "config/CemuConfig.h"
 #include "wxgui/helpers/wxHelpers.h"
 #include "wxgui/wxHelper.h"
 #include "util/helpers/helpers.h"
 
+#include "Cafe/CafeSystem.h"
 #include "Cafe/OS/libs/nsyshid/nsyshid.h"
 #include "Cafe/OS/libs/nsyshid/Dimensions.h"
-
-#include "Common/FileStream.h"
 
 #include <wx/arrstr.h>
 #include <wx/button.h>
@@ -42,11 +39,12 @@ EmulatedUSBDeviceFrame::EmulatedUSBDeviceFrame(wxWindow* parent)
 	auto& config = GetConfig();
 
 	auto* sizer = new wxBoxSizer(wxVERTICAL);
-	auto* notebook = new wxNotebook(this, wxID_ANY);
+	auto* notebook = m_notebook = new wxNotebook(this, wxID_ANY);
 
 	notebook->AddPage(AddSkylanderPage(notebook), _("Skylanders Portal"));
 	notebook->AddPage(AddInfinityPage(notebook), _("Infinity Base"));
 	notebook->AddPage(AddDimensionsPage(notebook), _("Dimensions Toypad"));
+	notebook->AddPage(AddMouseKeyboardPage(notebook), _("Mouse and Keyboard"));
 
 	sizer->Add(notebook, 1, wxEXPAND | wxALL, 2);
 
@@ -56,6 +54,11 @@ EmulatedUSBDeviceFrame::EmulatedUSBDeviceFrame(wxWindow* parent)
 }
 
 EmulatedUSBDeviceFrame::~EmulatedUSBDeviceFrame() {}
+
+void EmulatedUSBDeviceFrame::SelectPage(Page page)
+{
+	m_notebook->SetSelection(static_cast<size_t>(page));
+}
 
 wxPanel* EmulatedUSBDeviceFrame::AddSkylanderPage(wxNotebook* notebook)
 {
@@ -75,7 +78,7 @@ wxPanel* EmulatedUSBDeviceFrame::AddSkylanderPage(wxNotebook* notebook)
 			m_emulatePortal->IsChecked();
 		GetConfigHandle().Save();
 	});
-	row->Add(m_emulatePortal, 1, wxEXPAND | wxALL, 2);
+	row->Add(m_emulatePortal, 1, wxALIGN_TOP | wxALL, 2);
 	boxSizer->Add(row, 1, wxEXPAND | wxALL, 2);
 	for (int i = 0; i < nsyshid::MAX_SKYLANDERS; i++)
 	{
@@ -105,7 +108,7 @@ wxPanel* EmulatedUSBDeviceFrame::AddInfinityPage(wxNotebook* notebook)
 			m_emulateBase->IsChecked();
 		GetConfigHandle().Save();
 	});
-	row->Add(m_emulateBase, 1, wxEXPAND | wxALL, 2);
+	row->Add(m_emulateBase, 1, wxALIGN_TOP | wxALL, 2);
 	boxSizer->Add(row, 1, wxEXPAND | wxALL, 2);
 	boxSizer->Add(AddInfinityRow("Play Set/Power Disc", 0, box), 1, wxEXPAND | wxALL, 2);
 	boxSizer->Add(AddInfinityRow("Power Disc Two", 1, box), 1, wxEXPAND | wxALL, 2);
@@ -141,7 +144,7 @@ wxPanel* EmulatedUSBDeviceFrame::AddDimensionsPage(wxNotebook* notebook)
 			m_emulateToypad->IsChecked();
 		GetConfigHandle().Save();
 	});
-	row->Add(m_emulateToypad, 1, wxEXPAND | wxALL, 2);
+	row->Add(m_emulateToypad, 1, wxALIGN_TOP | wxALL, 2);
 	box_sizer->Add(row, 1, wxEXPAND | wxALL, 2);
 	auto* top_row = new wxBoxSizer(wxHORIZONTAL);
 	auto* bottom_row = new wxBoxSizer(wxHORIZONTAL);
@@ -162,6 +165,46 @@ wxPanel* EmulatedUSBDeviceFrame::AddDimensionsPage(wxNotebook* notebook)
 	box_sizer->Add(bottom_row, 1, wxEXPAND | wxALL, 2);
 	panel_sizer->Add(box_sizer, 1, wxEXPAND | wxALL, 2);
 	panel->SetSizerAndFit(panel_sizer);
+
+	return panel;
+}
+
+wxPanel* EmulatedUSBDeviceFrame::AddMouseKeyboardPage(wxNotebook* notebook)
+{
+	auto* panel = new wxPanel(notebook);
+	auto* panelSizer = new wxBoxSizer(wxVERTICAL);
+
+	auto* description = new wxStaticText(panel, wxID_ANY,
+		_("Sends input directly to games and homebrew that support USB mice or keyboards."));
+	description->Wrap(FromDIP(480));
+	panelSizer->Add(description, 0, wxALL, 8);
+
+	m_emulateMouse = new wxCheckBox(panel, wxID_ANY, _("Emulate USB mouse"));
+	m_emulateMouse->SetValue(GetConfig().emulated_usb_devices.emulate_mouse);
+	m_emulateMouse->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) {
+		CafeSystem::SetUSBMouseEnabled(m_emulateMouse->IsChecked());
+		GetConfigHandle().Save();
+	});
+	m_emulateMouse->Bind(wxEVT_UPDATE_UI, [](wxUpdateUIEvent& event) {
+		event.Check(GetConfig().emulated_usb_devices.emulate_mouse);
+	});
+	panelSizer->Add(m_emulateMouse, 0, wxEXPAND | wxALL, 2);
+	panelSizer->Add(new wxStaticText(panel, wxID_ANY,
+		_("Once the game uses the USB mouse, click the window to capture it (Windows only).\nSwitch to another window to release it.")), 0, wxLEFT | wxRIGHT | wxBOTTOM, 8);
+
+	m_emulateKeyboard = new wxCheckBox(panel, wxID_ANY, _("Emulate USB keyboard"));
+	m_emulateKeyboard->SetValue(GetConfig().emulated_usb_devices.emulate_keyboard);
+	m_emulateKeyboard->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent&) {
+		CafeSystem::SetUSBKeyboardEnabled(m_emulateKeyboard->IsChecked());
+		GetConfigHandle().Save();
+	});
+	m_emulateKeyboard->Bind(wxEVT_UPDATE_UI, [](wxUpdateUIEvent& event) {
+		event.Check(GetConfig().emulated_usb_devices.emulate_keyboard);
+	});
+	panelSizer->Add(m_emulateKeyboard, 0, wxEXPAND | wxALL, 2);
+	panelSizer->Add(new wxStaticText(panel, wxID_ANY,
+		_("Keyboard controls are paused while the game uses the keyboard.\nSome keys are translated with the US keyboard layout.")), 0, wxLEFT | wxRIGHT | wxBOTTOM, 8);
+	panel->SetSizerAndFit(panelSizer);
 
 	return panel;
 }
@@ -328,19 +371,20 @@ void EmulatedUSBDeviceFrame::ClearSkylander(uint8 slot)
 }
 
 CreateSkylanderDialog::CreateSkylanderDialog(wxWindow* parent, uint8 slot)
-	: wxDialog(parent, wxID_ANY, _("Skylander Figure Creator"), wxDefaultPosition, wxSize(500, 150))
+	: wxDialog(parent, wxID_ANY, _("Skylander Figure Creator"))
 {
 	auto* sizer = new wxBoxSizer(wxVERTICAL);
 
 	auto* comboRow = new wxBoxSizer(wxHORIZONTAL);
 
 	auto* comboBox = new wxComboBox(this, wxID_ANY);
-	comboBox->Append("---Select---", reinterpret_cast<void*>(0xFFFFFFFF));
+	comboBox->Append("---Select---");
+	std::vector<uint32> variants; // follows the placeholder entry
 	wxArrayString filterlist;
 	for (const auto& it : nsyshid::g_skyportal.GetListSkylanders())
 	{
-		const uint32 variant = uint32(uint32(it.first.first) << 16) | uint32(it.first.second);
-		comboBox->Append(it.second, reinterpret_cast<void*>(variant));
+		variants.push_back(uint32(uint32(it.first.first) << 16) | uint32(it.first.second));
+		comboBox->Append(it.second);
 		filterlist.Add(it.second);
 	}
 	comboBox->SetSelection(0);
@@ -406,12 +450,13 @@ CreateSkylanderDialog::CreateSkylanderDialog(wxWindow* parent, uint8 slot)
 		this->EndModal(0);
 	});
 
-	comboBox->Bind(wxEVT_COMBOBOX, [comboBox, editId, editVar, this](wxCommandEvent&) {
-		const uint64 sky_info = reinterpret_cast<uint64>(comboBox->GetClientData(comboBox->GetSelection()));
-		if (sky_info != 0xFFFFFFFF)
+	comboBox->Bind(wxEVT_COMBOBOX, [comboBox, editId, editVar, variants = std::move(variants)](wxCommandEvent&) {
+		const sint32 selection = comboBox->GetSelection();
+		if (selection > 0)
 		{
-			const uint16 skyId = sky_info >> 16;
-			const uint16 skyVar = sky_info & 0xFFFF;
+			const uint32 variant = variants[selection - 1];
+			const uint16 skyId = variant >> 16;
+			const uint16 skyVar = variant & 0xFFFF;
 
 			editId->SetValue(wxString::Format(wxT("%i"), skyId));
 			editVar->SetValue(wxString::Format(wxT("%i"), skyVar));
@@ -425,7 +470,7 @@ CreateSkylanderDialog::CreateSkylanderDialog(wxWindow* parent, uint8 slot)
 	sizer->Add(idVarRow, 1, wxEXPAND | wxALL, 2);
 	sizer->Add(buttonRow, 1, wxEXPAND | wxALL, 2);
 
-	this->SetSizer(sizer);
+	this->SetSizerAndFit(sizer);
 	this->Centre(wxBOTH);
 }
 
@@ -509,14 +554,15 @@ void EmulatedUSBDeviceFrame::ClearFigure(uint8 slot)
 }
 
 CreateInfinityFigureDialog::CreateInfinityFigureDialog(wxWindow* parent, uint8 slot)
-	: wxDialog(parent, wxID_ANY, _("Infinity Figure Creator"), wxDefaultPosition, wxSize(500, 150))
+	: wxDialog(parent, wxID_ANY, _("Infinity Figure Creator"))
 {
 	auto* sizer = new wxBoxSizer(wxVERTICAL);
 
 	auto* comboRow = new wxBoxSizer(wxHORIZONTAL);
 
 	auto* comboBox = new wxComboBox(this, wxID_ANY);
-	comboBox->Append("---Select---", reinterpret_cast<void*>(0xFFFFFF));
+	comboBox->Append("---Select---");
+	std::vector<uint32> figures; // follows the placeholder entry
 	wxArrayString filterlist;
 	for (const auto& it : nsyshid::g_infinitybase.GetFigureList())
 	{
@@ -528,7 +574,8 @@ CreateInfinityFigureDialog::CreateInfinityFigureDialog(wxWindow* parent, uint8 s
 			((slot == 4 || slot == 5 || slot == 7 || slot == 8) &&
 			 (figure > 0x2DC6C0 && figure < 0x3D08FF)))
 		{
-			comboBox->Append(it.second.second, reinterpret_cast<void*>(figure));
+			figures.push_back(figure);
+			comboBox->Append(it.second.second);
 			filterlist.Add(it.second.second);
 		}
 	}
@@ -556,6 +603,7 @@ CreateInfinityFigureDialog::CreateInfinityFigureDialog(wxWindow* parent, uint8 s
 			wxMessageDialog idError(this, "Error Converting Figure Number!", "Number Entered is Invalid");
 			idError.ShowModal();
 			this->EndModal(0);
+			return;
 		}
 		uint32 figNum = longFigNum & 0xFFFFFFFF;
 		auto figure = nsyshid::g_infinitybase.FindFigure(figNum);
@@ -565,7 +613,10 @@ CreateInfinityFigureDialog::CreateInfinityFigureDialog(wxWindow* parent, uint8 s
 						   "BIN files (*.bin)|*.bin", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
 		if (saveFileDialog.ShowModal() == wxID_CANCEL)
+		{
 			this->EndModal(0);
+			return;
+		}
 
 		m_filePath = saveFileDialog.GetPath();
 
@@ -578,11 +629,11 @@ CreateInfinityFigureDialog::CreateInfinityFigureDialog(wxWindow* parent, uint8 s
 		this->EndModal(0);
 	});
 
-	comboBox->Bind(wxEVT_COMBOBOX, [comboBox, editFigNum, this](wxCommandEvent&) {
-		const uint64 fig_info = reinterpret_cast<uint64>(comboBox->GetClientData(comboBox->GetSelection()));
-		if (fig_info != 0xFFFFFF)
+	comboBox->Bind(wxEVT_COMBOBOX, [comboBox, editFigNum, figures = std::move(figures)](wxCommandEvent&) {
+		const sint32 selection = comboBox->GetSelection();
+		if (selection > 0)
 		{
-			const uint32 figNum = fig_info & 0xFFFFFFFF;
+			const uint32 figNum = figures[selection - 1];
 
 			editFigNum->SetValue(wxString::Format(wxT("%i"), figNum));
 		}
@@ -595,7 +646,7 @@ CreateInfinityFigureDialog::CreateInfinityFigureDialog(wxWindow* parent, uint8 s
 	sizer->Add(figNumRow, 1, wxEXPAND | wxALL, 2);
 	sizer->Add(buttonRow, 1, wxEXPAND | wxALL, 2);
 
-	this->SetSizer(sizer);
+	this->SetSizerAndFit(sizer);
 	this->Centre(wxBOTH);
 }
 
@@ -684,19 +735,20 @@ void EmulatedUSBDeviceFrame::MoveMinifig(uint8 pad, uint8 index)
 }
 
 CreateDimensionFigureDialog::CreateDimensionFigureDialog(wxWindow* parent)
-	: wxDialog(parent, wxID_ANY, _("Dimensions Figure Creator"), wxDefaultPosition, wxSize(500, 200))
+	: wxDialog(parent, wxID_ANY, _("Dimensions Figure Creator"))
 {
 	auto* sizer = new wxBoxSizer(wxVERTICAL);
 
 	auto* comboRow = new wxBoxSizer(wxHORIZONTAL);
 
 	auto* comboBox = new wxComboBox(this, wxID_ANY);
-	comboBox->Append("---Select---", reinterpret_cast<void*>(0xFFFFFFFF));
+	comboBox->Append("---Select---");
+	std::vector<uint32> figures; // follows the placeholder entry
 	wxArrayString filterlist;
 	for (const auto& it : nsyshid::g_dimensionstoypad.GetListMinifigs())
 	{
-		const uint32 figure = it.first;
-		comboBox->Append(it.second, reinterpret_cast<void*>(figure));
+		figures.push_back(it.first);
+		comboBox->Append(it.second);
 		filterlist.Add(it.second);
 	}
 	comboBox->SetSelection(0);
@@ -723,6 +775,7 @@ CreateDimensionFigureDialog::CreateDimensionFigureDialog(wxWindow* parent)
 			wxMessageDialog idError(this, "Error Converting Figure Number!", "Number Entered is Invalid");
 			idError.ShowModal();
 			this->EndModal(0);
+			return;
 		}
 		uint16 figNum = longFigNum & 0xFFFF;
 		auto figure = nsyshid::g_dimensionstoypad.FindFigure(figNum);
@@ -732,7 +785,10 @@ CreateDimensionFigureDialog::CreateDimensionFigureDialog(wxWindow* parent)
 						   "BIN files (*.bin)|*.bin", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
 		if (saveFileDialog.ShowModal() == wxID_CANCEL)
+		{
 			this->EndModal(0);
+			return;
+		}
 
 		m_filePath = saveFileDialog.GetPath();
 
@@ -745,11 +801,11 @@ CreateDimensionFigureDialog::CreateDimensionFigureDialog(wxWindow* parent)
 		this->EndModal(0);
 	});
 
-	comboBox->Bind(wxEVT_COMBOBOX, [comboBox, editFigNum, this](wxCommandEvent&) {
-		const uint64 fig_info = reinterpret_cast<uint64>(comboBox->GetClientData(comboBox->GetSelection()));
-		if (fig_info != 0xFFFF)
+	comboBox->Bind(wxEVT_COMBOBOX, [comboBox, editFigNum, figures = std::move(figures)](wxCommandEvent&) {
+		const sint32 selection = comboBox->GetSelection();
+		if (selection > 0)
 		{
-			const uint16 figNum = fig_info & 0xFFFF;
+			const uint16 figNum = figures[selection - 1] & 0xFFFF;
 
 			editFigNum->SetValue(wxString::Format(wxT("%i"), figNum));
 		}
@@ -762,7 +818,7 @@ CreateDimensionFigureDialog::CreateDimensionFigureDialog(wxWindow* parent)
 	sizer->Add(figNumRow, 1, wxEXPAND | wxALL, 2);
 	sizer->Add(buttonRow, 1, wxEXPAND | wxALL, 2);
 
-	this->SetSizer(sizer);
+	this->SetSizerAndFit(sizer);
 	this->Centre(wxBOTH);
 }
 

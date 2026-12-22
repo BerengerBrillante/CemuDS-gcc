@@ -293,3 +293,10 @@ void FileStreamAndroid::writeLine(const char* str)
 {
 	m_impl->writeLine(str);
 }
+
+bool FileStreamAndroid::WriteFileAtomic(const fs::path& path, std::span<uint8> fileData, bool allowTargetFileRename)
+{
+	if (FilesystemAndroid::IsContentUri(path))
+		return false;
+	return FileStreamUnix::WriteFileAtomic(path, fileData, allowTargetFileRename);
+}
