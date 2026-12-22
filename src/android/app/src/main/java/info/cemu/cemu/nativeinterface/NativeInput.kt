@@ -178,6 +178,13 @@ object NativeInput {
     @JvmStatic
     external fun setControllerType(index: Int, emulatedControllerType: Int)
 
+    /**
+     * CemuDS-gcc: this player has a Pro Controller while [isLent], then its own controller again.
+     * What the user saved does not change.
+     */
+    @JvmStatic
+    external fun setPlayerLent(index: Int, isLent: Boolean)
+
     @JvmStatic
     external fun isControllerDisabled(index: Int): Boolean
 
@@ -279,6 +286,9 @@ object NativeInput {
     interface DeviceCallbacks {
         fun vibrate(milliseconds: Long, amplitude: Int)
         fun cancelVibration()
+
+        /** CemuDS-gcc: any player's vibration starts or stops. */
+        fun vibratePlayer(player: Int, isOn: Boolean)
     }
 
     @JvmStatic

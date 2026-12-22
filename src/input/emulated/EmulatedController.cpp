@@ -80,6 +80,10 @@ void EmulatedController::controllers_update_states()
 
 void EmulatedController::start_rumble()
 {
+#if __ANDROID__
+	if (!m_rumble)
+		DeviceController::player_rumble(m_player_index, true);
+#endif
 	m_rumble = true;
 	std::shared_lock lock(m_mutex);
 	for (const auto& controller : m_controllers)
@@ -94,6 +98,9 @@ void EmulatedController::stop_rumble()
 		return;
 
 	m_rumble = false;
+#if __ANDROID__
+	DeviceController::player_rumble(m_player_index, false);
+#endif
 
 	std::shared_lock lock(m_mutex);
 	for (const auto& controller : m_controllers)

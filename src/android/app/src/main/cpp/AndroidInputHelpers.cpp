@@ -134,6 +134,16 @@ void EmulatedControllerManager::SetDisabled()
 	m_emulatedController.reset();
 }
 
+void EmulatedControllerManager::SetLent(bool isLent)
+{
+	auto& inputManager = InputManager::instance();
+	if (isLent)
+		inputManager.lend_player(m_index);
+	else
+		inputManager.return_player(m_index);
+	m_emulatedController = inputManager.get_controller(m_index);
+}
+
 EmulatedControllerPtr EmulatedControllerManager::GetControllerPtr() const
 {
 	return m_emulatedController;

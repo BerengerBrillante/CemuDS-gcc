@@ -30,6 +30,15 @@ class PlayerSeatsTest {
     }
 
     @Test
+    fun everyPlayerHasTheirOwnController() {
+        for (gamePad in 0..1) {
+            val controllers = (0 until 8).map { PlayerSeats.controllerFor(it, gamePad) }
+            assertEquals(gamePad, controllers[0])
+            assertEquals((0 until 8).toList(), controllers.sorted())
+        }
+    }
+
+    @Test
     fun nobodyIsThrownOutWhenEverythingIsTaken() =
         assertEquals(null, seat(0, "z", (0 until 8).associateWith { "device $it" }))
 }

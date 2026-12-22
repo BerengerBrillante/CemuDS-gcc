@@ -23,6 +23,9 @@ class DeviceControllerCallbacks(context: Context) : NativeInput.DeviceCallbacks 
         vibrator.vibrate(effect)
     }
 
+    override fun vibratePlayer(player: Int, isOn: Boolean) =
+        info.cemu.cemu.gccstream.StreamPads.onPlayerRumble(player, isOn)
+
     override fun cancelVibration() {
         info.cemu.cemu.gccstream.StreamPads.vibrate(0, 0)
         vibrator.cancel()

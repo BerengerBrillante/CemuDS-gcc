@@ -391,12 +391,14 @@ class EmulationViewModel(
             override fun onAxis(player: Int, axis: Int, value: Float) =
                 StreamPads.onAxis(player, axis, value)
 
-            override fun onMotion(values: FloatArray) = StreamPads.onMotion(values)
+            override fun onMotion(player: Int, values: FloatArray) = StreamPads.onMotion(player, values)
 
             // CemuDS-gcc: the device's menu.
             override fun onCommand(player: Int, command: Int, value: Int) {
+                // Only the first player has the GamePad's motion.
+                if (player != 0 && command in GamePadStreamServer.MOTION_COMMANDS) return
                 when (command) {
-                    GamePadStreamServer.CMD_HOME -> StreamPads.onHome(value != 0)
+                    GamePadStreamServer.CMD_HOME -> StreamPads.onHome(player, value != 0)
                     GamePadStreamServer.CMD_RECENTER -> NativeInput.resetDeviceMotion()
                     GamePadStreamServer.CMD_SET_CENTRE -> {
                         info.cemu.cemu.gccstream.GyroCentre.setFromCurrent()

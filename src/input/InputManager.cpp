@@ -450,6 +450,13 @@ bool InputManager::save(size_t player_index, std::string_view filename)
 	if (m_is_gameprofile_set[player_index])
 		return true;
 
+	// CemuDS-gcc: a lent player keeps the profile of its own controller.
+	{
+		std::shared_lock lock(m_mutex);
+		if (m_lent[player_index].guest)
+			return true;
+	}
+
 	auto emulated_controller = get_controller(player_index);
 	if (!emulated_controller)
 		return false;
@@ -693,6 +700,87 @@ EmulatedControllerPtr InputManager::delete_controller(size_t player_index, bool 
 	return {};
 }
 
+
+// Removes the player's controller, leaving its profile on the disk. m_mutex is held.
+EmulatedControllerPtr InputManager::take_out(size_t player_index)
+{
+	auto take = [&](auto& pads) -> EmulatedControllerPtr {
+		for (auto& pad : pads)
+		{
+			if (pad && pad->player_index() == player_index)
+				return std::exchange(pad, {});
+		}
+		return {};
+	};
+	if (auto pad = take(m_vpad))
+		return pad;
+	return take(m_wpad);
+}
+
+void InputManager::put_in(EmulatedControllerPtr controller)
+{
+	auto put = [&](auto& pads) {
+		for (auto& pad : pads)
+		{
+			if (!pad)
+			{
+				pad = std::move(controller);
+				return;
+			}
+		}
+	};
+	if (controller->type() == EmulatedController::Type::VPAD)
+		put(m_vpad);
+	else
+		put(m_wpad);
+}
+
+// The games number the controllers by their place here: player 2 has to come before player 3.
+void InputManager::sort_wpads()
+{
+	const auto before = m_wpad;
+	std::stable_sort(m_wpad.begin(), m_wpad.end(), [](const auto& a, const auto& b) {
+		if (!a || !b)
+			return a && !b;
+		return a->player_index() < b->player_index();
+	});
+	for (size_t i = 0; i < m_wpad.size(); ++i)
+	{
+		if (!m_wpad[i] || m_wpad[i] == before[i])
+			continue;
+		// Tells the game that another controller is there now.
+		if (const auto wpad = std::dynamic_pointer_cast<WPADController>(m_wpad[i]))
+			wpad->m_status = WPADController::ConnectCallbackStatus::ReportDisconnect;
+	}
+}
+
+void InputManager::lend_player(size_t player_index)
+{
+	auto guest = ControllerFactory::CreateEmulatedController(player_index, EmulatedController::Type::Pro);
+	std::scoped_lock lock(m_mutex);
+	auto& lent = m_lent[player_index];
+	if (lent.guest)
+		return;
+	lent.own = take_out(player_index);
+	lent.guest = guest;
+	put_in(guest);
+	sort_wpads();
+}
+
+void InputManager::return_player(size_t player_index)
+{
+	std::scoped_lock lock(m_mutex);
+	auto lent = std::exchange(m_lent[player_index], {});
+	if (!lent.guest)
+		return;
+	auto current = take_out(player_index);
+	// The user chose another controller meanwhile: it stays.
+	if (current && current != lent.guest)
+		put_in(current);
+	else if (lent.own)
+		put_in(lent.own);
+	sort_wpads();
+}
 
 std::shared_ptr<VPADController> InputManager::get_vpad_controller(size_t index) const
 {

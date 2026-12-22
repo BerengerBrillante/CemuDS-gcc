@@ -14,6 +14,8 @@ class DeviceController : public Controller<DeviceControllerProvider>
 	  public:
 		virtual void start_rumble(sint64 duration, float rumble) = 0;
 		virtual void stop_rumble() = 0;
+		// CemuDS-gcc: any player's vibration, for the devices the GamePad is streamed to.
+		virtual void player_rumble(size_t player_index, bool is_on) = 0;
 	};
 
 	std::string_view api_name() const override
@@ -42,6 +44,8 @@ class DeviceController : public Controller<DeviceControllerProvider>
 	void start_rumble() override;
 
 	void stop_rumble() override;
+
+	static void player_rumble(size_t player_index, bool is_on);
 
 	static void process_motion(std::chrono::steady_clock::time_point timestamp, float gx, float gy, float gz, float accx, float accy, float accz);
 

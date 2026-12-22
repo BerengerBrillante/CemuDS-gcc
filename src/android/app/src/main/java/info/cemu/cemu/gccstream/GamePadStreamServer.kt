@@ -57,7 +57,7 @@ class GamePadStreamServer(
         fun onTouch(action: Int, x: Float, y: Float)
 
         /** Gyroscope (rad/s) x, y, z then accelerometer (g) x, y, z of the device. */
-        fun onMotion(values: FloatArray)
+        fun onMotion(player: Int, values: FloatArray)
 
         /** CemuDS-gcc: a command from the device's menu ([CMD_HOME]...). */
         fun onCommand(player: Int, command: Int, value: Int) {}
@@ -292,9 +292,9 @@ class GamePadStreamServer(
         }
     }
 
-    fun sendRumble(milliseconds: Int, amplitude: Int) {
-        val current = synchronized(lock) { sessions.values.toList() }
-        current.forEach { it.sendRumble(milliseconds, amplitude) }
+    /** The vibration of this player (0-7), for their device. */
+    fun sendRumble(player: Int, milliseconds: Int, amplitude: Int) {
+        synchronized(lock) { sessions[player] }?.sendRumble(milliseconds, amplitude)
     }
 
     private fun updateTv() = synchronized(lock) {
@@ -570,7 +570,7 @@ class GamePadStreamServer(
                         lastTouchCounter = counter
                         val motion = FloatArray(6) { b.getFloat(5 + 4 * it) }
                         // A value that is not a number would stay in Cemu's motion for good.
-                        if (motion.all { it.isFinite() }) listener.onMotion(motion)
+                        if (motion.all { it.isFinite() }) listener.onMotion(player, motion)
                     }
 
                     T_INPUT -> {
@@ -699,6 +699,9 @@ class GamePadStreamServer(
         const val CMD_RESOLUTION = 9
         /** What the device shows: [StreamView.toCommand]. */
         const val CMD_VIEW = 10
+
+        /** The commands about the GamePad's motion. */
+        val MOTION_COMMANDS = setOf(CMD_RECENTER, CMD_SET_CENTRE, CMD_CLEAR_CENTRE)
 
         const val MAX_PLAYERS = 8
 

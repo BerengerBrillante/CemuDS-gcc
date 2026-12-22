@@ -31,6 +31,9 @@ class EmulatedControllerManager
 
 	void SetDisabled();
 
+	// CemuDS-gcc: see InputManager::lend_player.
+	void SetLent(bool isLent);
+
 	EmulatedControllerPtr GetControllerPtr() const;
 
 	void ClearMapping(uint64 mapping);

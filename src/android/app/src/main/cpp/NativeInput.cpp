@@ -57,6 +57,7 @@ namespace NativeInput
 			jclass controllerCallbacksClass = env->FindClass("info/cemu/cemu/nativeinterface/NativeInput$DeviceCallbacks");
 			m_vibrateMId = env->GetMethodID(controllerCallbacksClass, "vibrate", "(JI)V");
 			m_cancelVibrationMId = env->GetMethodID(controllerCallbacksClass, "cancelVibration", "()V");
+			m_vibratePlayerMId = env->GetMethodID(controllerCallbacksClass, "vibratePlayer", "(IZ)V");
 			env->DeleteLocalRef(controllerCallbacksClass);
 		}
 
@@ -74,7 +75,15 @@ namespace NativeInput
 			});
 		}
 
+		void player_rumble(size_t player_index, bool is_on) override
+		{
+			JNIUtils::FiberSafeJNICall([&](JNIEnv* env) {
+				env->CallVoidMethod(*m_callbacksObject, m_vibratePlayerMId, static_cast<jint>(player_index), static_cast<jboolean>(is_on));
+			});
+		}
+
 	  private:
+		jmethodID m_vibratePlayerMId;
 		jmethodID m_vibrateMId;
 		jmethodID m_cancelVibrationMId;
 		JNIUtils::Scopedjobject m_callbacksObject;
@@ -219,6 +228,13 @@ Java_info_cemu_cemu_nativeinterface_NativeInput_setControllerType([[maybe_unused
 		androidEmulatedController.SetType(type);
 	else
 		androidEmulatedController.SetDisabled();
+}
+
+// CemuDS-gcc: a Pro Controller for this player while a GamePad is streamed to them.
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_setPlayerLent([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jint index, jboolean is_lent)
+{
+	EmulatedControllerManager::GetController(index).SetLent(is_lent);
 }
 
 extern "C" [[maybe_unused]] JNIEXPORT jint JNICALL

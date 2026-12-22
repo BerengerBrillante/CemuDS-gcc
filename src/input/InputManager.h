@@ -59,6 +59,11 @@ public:
 
 	EmulatedControllerPtr delete_controller(size_t player_index, bool delete_profile = false);
 	
+	// CemuDS-gcc: gives the player a Pro Controller for a while (a GamePad streamed to another
+	// device), then its own controller again. Nothing is saved nor deleted.
+	void lend_player(size_t player_index);
+	void return_player(size_t player_index);
+
 	EmulatedControllerPtr get_controller(size_t player_index) const;
 	std::shared_ptr<VPADController> get_vpad_controller(size_t index) const;
 	std::shared_ptr<WPADController> get_wpad_controller(size_t index) const;
@@ -110,6 +115,17 @@ private:
 	mutable std::shared_mutex m_mutex;
 	std::array<EmulatedControllerPtr, kMaxVPADControllers> m_vpad;
 	std::array<EmulatedControllerPtr, kMaxWPADControllers> m_wpad;
+
+	// CemuDS-gcc: see lend_player. guest is null when the player is not lent.
+	struct LentPlayer
+	{
+		EmulatedControllerPtr guest;
+		EmulatedControllerPtr own;
+	};
+	std::array<LentPlayer, kMaxController> m_lent;
+	EmulatedControllerPtr take_out(size_t player_index);
+	void put_in(EmulatedControllerPtr controller);
+	void sort_wpads();
 
 	std::array<bool, kMaxController> m_is_gameprofile_set{};
 

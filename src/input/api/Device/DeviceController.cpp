@@ -59,6 +59,16 @@ void DeviceController::stop_rumble()
 	}
 }
 
+void DeviceController::player_rumble(size_t player_index, bool is_on)
+{
+	std::scoped_lock lock{s_mutex};
+
+	if (s_callbacks)
+	{
+		s_callbacks->player_rumble(player_index, is_on);
+	}
+}
+
 void DeviceController::process_motion(std::chrono::steady_clock::time_point timestamp, float gx, float gy, float gz, float accx, float accy, float accz)
 {
 	using namespace std::chrono_literals;

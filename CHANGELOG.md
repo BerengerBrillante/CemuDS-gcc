@@ -10,6 +10,9 @@ with the help of Claude (Anthropic).
 ### Fixed
 - Two devices set to the same player threw each other out again and again. The second one now gets
   the first free player, and says so.
+- Every device drove the first player. Each one is now its own player: the first is the Wii U GamePad,
+  the others are Pro Controllers while they are connected, and each gets its own vibration. The
+  controllers you set up are not changed.
 - A device could fail to join while another one was already playing with sound.
 
 ## 0.2.4 (22 December 2026)
