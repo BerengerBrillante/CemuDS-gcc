@@ -170,9 +170,12 @@ class CemuApplication : Application() {
 
         override fun onActivityStopped(activity: Activity) {
             if (startedActivities.updateAndGet { (it - 1).coerceAtLeast(0) } == 0 &&
-                !EmulationSessionState.isEmulationRunning
+                !EmulationSessionState.isEmulationRunning && !activity.isChangingConfigurations
             ) {
-                CemuSaveSyncManager.flushNow(activity.applicationContext)
+                // CemuDS-gcc: away from the main thread, the copy can take several seconds. If it is
+                // cut, the saves stay marked as not synced and go at the next start.
+                val context = activity.applicationContext
+                Thread({ CemuSaveSyncManager.flushNow(context) }, "SaveSync").start()
             }
         }
 

@@ -41,8 +41,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Cemu">
+        <!-- CemuDS-gcc: a controller that comes or goes (keyboard, touchscreen...) must not restart
+             the screens: they froze when controllers reconnected at the start of a game. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|touchscreen"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -52,7 +55,7 @@
         </activity>
         <activity
             android:name=".emulation.EmulationActivity"
-            android:configChanges="orientation|screenSize"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation|touchscreen"
             android:exported="true"
             android:launchMode="singleTop"
             android:parentActivityName=".MainActivity"
@@ -78,7 +81,7 @@
 
         <activity
             android:name=".gccstream.GamePadReceiverActivity"
-            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation|touchscreen"
             android:exported="false"
             android:parentActivityName=".MainActivity"
             android:screenOrientation="userLandscape"

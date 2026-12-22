@@ -59,6 +59,7 @@ import info.cemu.cemu.common.ui.components.ActivityContent
 import info.cemu.cemu.common.ui.components.ScreenContent
 import info.cemu.cemu.common.ui.components.SettingsColumns
 import info.cemu.cemu.common.ui.localization.tr
+import info.cemu.cemu.emulation.input.TwoFingerDoubleTap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -467,6 +468,18 @@ class GamePadReceiverActivity : ComponentActivity() {
     private var currentConsole: StreamingConsole? = null
     private var currentCode = 0
 
+    /** Two quick taps with two fingers, as on the console. */
+    private val doubleTap = TwoFingerDoubleTap { swapScreens() }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (state is State.Playing && !menuOpen) doubleTap.onTouchEvent(event)
+        return super.dispatchTouchEvent(event)
+    }
+
+    private fun swapScreens() {
+        receiver?.sendCommand(GamePadStreamServer.CMD_SWAP_SCREENS, 0)
+    }
+
     private fun pressHome() {
         val r = receiver ?: return
         r.sendCommand(GamePadStreamServer.CMD_HOME, 1)
@@ -543,6 +556,12 @@ class GamePadReceiverActivity : ComponentActivity() {
                         menuOpen = false
                         pressHome()
                     })
+                    MenuItem(tr("Swap screens"), onClick = {
+                        menuOpen = false
+                        swapScreens()
+                    }) {
+                        Text(tr("Or double tap with two fingers"), style = MaterialTheme.typography.bodySmall)
+                    }
                     MenuItem(tr("Player {0}", player + 1), onClick = { askPlayer = true }) {
                         Text(tr("Change the player this GamePad plays as"), style = MaterialTheme.typography.bodySmall)
                     }

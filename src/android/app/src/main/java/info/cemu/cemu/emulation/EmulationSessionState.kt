@@ -22,9 +22,10 @@ object EmulationSessionState {
         activeSessions.incrementAndGet()
     }
 
-    fun onSessionStopped(context: Context) {
+    /** [restarting]: Android only recreates the screen, the game goes on: nothing to sync. */
+    fun onSessionStopped(context: Context, restarting: Boolean) {
         val remainingSessions = activeSessions.updateAndGet { count -> (count - 1).coerceAtLeast(0) }
-        if (remainingSessions == 0) {
+        if (remainingSessions == 0 && !restarting) {
             syncSavesToCustomRoot(context)
         }
     }

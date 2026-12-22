@@ -11,6 +11,7 @@ with the help of Claude (Anthropic).
 - **Boxes in the games list**: game icon, box or 3D box, in the Display menu. They come from
   ScreenScraper.fr and are downloaded once, only after you choose to show them.
 - **Italian, German, Chinese and Russian** complete, and **Finnish** added.
+- **Swap the screens from the streamed GamePad**: in its menu, or with a two-finger double tap.
 
 ### Changed
 - **"Create a WiiU Gamepad"** screen redone: without code and Wi-Fi Direct on the left, code and
@@ -23,6 +24,7 @@ with the help of Claude (Anthropic).
 ### Fixed
 - A controller that Android calls "Virtual-P2 Touchpad" or "Virtual-P2 Motion Sensors" is recognised
   as player 2's; Gaming Control Center's internal keyboards are no longer offered as controllers.
+- CemuDS froze ("not responding") when controllers reconnected at the start of a game.
 - Streamed GamePad: a vibration could make the device refuse an image; a full queue could leave the
   image damaged; a thread stayed after each connection.
 

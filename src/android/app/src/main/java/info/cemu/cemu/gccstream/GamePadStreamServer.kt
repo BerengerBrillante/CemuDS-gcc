@@ -550,6 +550,8 @@ class GamePadStreamServer(
         const val CMD_SET_CENTRE = 5
         /** Back to the usual centre (GamePad upright) for this game. */
         const val CMD_CLEAR_CENTRE = 6
+        /** Swaps the TV and the GamePad screens between the console and the device. */
+        const val CMD_SWAP_SCREENS = 7
 
         const val MAX_PLAYERS = 8
 

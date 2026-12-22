@@ -181,6 +181,13 @@ class EmulationViewModel(
         }
     }
 
+    /** The TV goes to the device that receives the GamePad, and the GamePad here; or back. */
+    fun swapScreens() {
+        val state = _sideMenuState.value
+        if (state.isTVReplacedWithPad) NativeEmulation.setReplaceTVWithPadView(false)
+        updateSideMenuState(state.copy(areScreensSwapped = !state.areScreensSwapped, isTVReplacedWithPad = false))
+    }
+
     val gamePadPosition = dataStore.data.map { it.emulationSettings.gamePadPosition }
         .stateIn(
             viewModelScope,
@@ -343,6 +350,8 @@ class EmulationViewModel(
                 mainHandler.post {
                     detachPadSurface()
                     _isPadStreaming.value = false
+                    // Nobody shows the TV any more: it comes back here.
+                    if (_sideMenuState.value.areScreensSwapped) swapScreens()
                     // Released away from the main thread: it waits for the encoder's thread.
                     Thread({ encoder.release() }, "GamePadStream-release").start()
                 }
@@ -377,6 +386,7 @@ class EmulationViewModel(
                         info.cemu.cemu.gccstream.GyroCentre.clear()
                         NativeInput.resetDeviceMotion()
                     }
+                    GamePadStreamServer.CMD_SWAP_SCREENS -> mainHandler.post { swapScreens() }
                     GamePadStreamServer.CMD_PAD_VOLUME ->
                         info.cemu.cemu.nativeinterface.NativeSettings.setAudioDeviceVolume(value.coerceIn(0, 100), false)
                     GamePadStreamServer.CMD_BIT_RATE ->
@@ -385,6 +395,8 @@ class EmulationViewModel(
             }
 
             override fun onTouch(action: Int, x: Float, y: Float) {
+                // The device shows the TV, which is not a touch screen; a finger is still lifted.
+                if (_sideMenuState.value.areScreensSwapped && action != 2) return
                 val encoder = padEncoder ?: return
                 val px = (x * encoder.width).toInt()
                 val py = (y * encoder.height).toInt()

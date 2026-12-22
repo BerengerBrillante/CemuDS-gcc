@@ -103,6 +103,11 @@ fun EmulationScreen(
     // CemuDS-gcc: two-finger double tap = show screen (TV <-> GamePad).
     LaunchedEffect(Unit) {
         info.cemu.cemu.emulation.input.TouchShortcuts.showScreen.collect {
+            // Streamed to another device: both screens are visible, so they are swapped.
+            if (viewModel.isPadStreaming.value) {
+                viewModel.swapScreens()
+                return@collect
+            }
             val state = viewModel.sideMenuState.value
             viewModel.updateSideMenuState(state.copy(isTVReplacedWithPad = !state.isTVReplacedWithPad))
             NativeEmulation.setReplaceTVWithPadView(!state.isTVReplacedWithPad)

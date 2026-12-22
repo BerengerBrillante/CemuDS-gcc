@@ -177,7 +177,7 @@ class EmulationActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        EmulationSessionState.onSessionStopped(this)
+        EmulationSessionState.onSessionStopped(this, restarting = isChangingConfigurations)
         super.onDestroy()
     }
 
