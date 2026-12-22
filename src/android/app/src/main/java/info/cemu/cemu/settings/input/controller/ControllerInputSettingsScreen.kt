@@ -79,6 +79,8 @@ fun ControllerInputSettingsScreen(
     navigateBack: () -> Unit,
     controllerIndex: Int,
     viewModel: ControllersViewModel = viewModel(
+        // One per player: during a game they all share the activity's store.
+        key = "controller$controllerIndex",
         factory = ControllersViewModel.Factory, extras = MutableCreationExtras().apply {
             set(ControllersViewModel.CONTROLLER_INDEX_KEY, controllerIndex)
         }),

@@ -30,7 +30,7 @@ corps donne le type. La console refuse un message entrant de plus de 1024 octets
 
 | type | sens | corps après le type |
 |---|---|---|
-| 1 HELLO | app → console | `GCCV` ‖ version 1 ‖ but (0) ‖ joueur (0 à 7) |
+| 1 HELLO | app → console | `GCCV` ‖ version 1 ‖ options (bit 0 = joue le son du GamePad) ‖ joueur (0 à 7) |
 | 2 PAKE_B | console → app | pB (32) |
 | 3 PAKE_A | app → console | pA (32) ‖ cA (16) |
 | 4 WELCOME | console → app | mode (1/0) ‖ cB (16, des zéros sans code) ‖ largeur (2) ‖ hauteur (2) |
@@ -100,3 +100,10 @@ pas affichée sur la console.
 - **12 RUMBLE** (console → appareil) : compteur ‖ durée ms int32 ‖ amplitude u8 (0 = arrêt) ‖ MAC (clé « video »,
   même compteur que VIDEO).
 - La console renvoie chaque **PING** (les deux côtés savent que l'autre est vivant ; délai de silence : 10 s).
+
+## Son du GamePad (ajout du 22/12)
+- **14 AUDIO** (console → appareil) : compteur ‖ 12 ms de son (48 kHz, stéréo, 16 bits LE, 2304 octets) ‖ MAC
+  (clé « video », compteur **à part** : le son ne fait pas la queue derrière les images).
+- Envoyé seulement aux appareils qui l'ont demandé dans HELLO (options, bit 0). Tant qu'il y en a un, la console
+  ne joue plus ce son elle-même. Rien n'est envoyé pendant les silences.
+- Le volume se règle sur l'appareil qui reçoit.

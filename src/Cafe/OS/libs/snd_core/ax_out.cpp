@@ -1,6 +1,7 @@
 #include "Cafe/OS/libs/snd_core/ax.h"
 #include "Cafe/OS/libs/snd_core/ax_internal.h"
 #include "Cafe/HW/MMU/MMU.h"
+#include "audio/PadAudioTap.h"
 #include "audio/IAudioAPI.h"
 //#include "ax.h"
 #include "config/CemuConfig.h"
@@ -311,9 +312,13 @@ namespace snd_core
 
 		const uint32 channels = g_padAudio ? g_padAudio->GetChannels() : AX_DRC_CHANNEL_COUNT;
 		sint16* outputChannel = tempDRCChannelData + AX_SAMPLES_PER_3MS_48KHZ * tempDRCAudioBlockCounter * channels;
+		// streamed to another device: silence here, the device's timing still paces the game
+		const bool isStreamed = PadAudioTap::IsActive();
+		if (isStreamed)
+			PadAudioTap::Push(sampleData, AX_SAMPLES_PER_3MS_48KHZ, sampleCount / AX_SAMPLES_PER_3MS_48KHZ);
 		for (sint32 i = 0; i < sampleCount; ++i)
 		{
-			outputChannel[i] = _swapEndianS16(sampleData[i]);
+			outputChannel[i] = isStreamed ? 0 : _swapEndianS16(sampleData[i]);
 		}
 
 		tempDRCAudioBlockCounter++;

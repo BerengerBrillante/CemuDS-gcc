@@ -9,6 +9,7 @@
 #include "Cafe/TitleList/TitleId.h"
 #include "Cafe/TitleList/TitleList.h"
 #include "Cemu/ncrypto/ncrypto.h"
+#include "audio/PadAudioTap.h"
 #include "config/ActiveSettings.h"
 #include "input/InputManager.h"
 #include "JNIUtils.h"
@@ -415,4 +416,22 @@ extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeEmulation_resumeTitle([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)
 {
 	CafeSystem::ResumeTitle();
+}
+
+// CemuDS-gcc: the GamePad's sound goes to the device that receives the stream.
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeEmulation_setPadAudioStreaming([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jboolean active)
+{
+	PadAudioTap::SetActive(active);
+}
+
+extern "C" [[maybe_unused]] JNIEXPORT jboolean JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeEmulation_readPadAudio(JNIEnv* env, [[maybe_unused]] jclass clazz, jbyteArray buffer, jint timeoutMs)
+{
+	const jsize size = env->GetArrayLength(buffer);
+	std::vector<sint16> samples(size / sizeof(sint16));
+	if (!PadAudioTap::Read(samples.data(), (sint32)samples.size() / 2, timeoutMs))
+		return false;
+	env->SetByteArrayRegion(buffer, 0, (jsize)(samples.size() * sizeof(sint16)), reinterpret_cast<const jbyte*>(samples.data()));
+	return true;
 }

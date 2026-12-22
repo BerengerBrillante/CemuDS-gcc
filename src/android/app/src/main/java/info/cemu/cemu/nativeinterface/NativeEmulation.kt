@@ -59,4 +59,12 @@ object NativeEmulation {
 
     @JvmStatic
     external fun supportsLoadingCustomDriver(): Boolean
+
+    /** CemuDS-gcc: the GamePad's sound is read with [readPadAudio] instead of played here. */
+    @JvmStatic
+    external fun setPadAudioStreaming(active: Boolean)
+
+    /** Fills [buffer] (48 kHz, stereo, 16 bits); false if there was not enough sound in time. */
+    @JvmStatic
+    external fun readPadAudio(buffer: ByteArray, timeoutMs: Int): Boolean
 }

@@ -95,6 +95,7 @@ fun EmulationScreen(
     var inputOverlayInputMode by rememberSaveable { mutableStateOf(DEFAULT) }
     var showEmulatedUSBDevices by remember { mutableStateOf(false) }
     var showGamePadSettings by remember { mutableStateOf(false) }
+    var showControllers by remember { mutableStateOf(false) }
 
     val emulationError by viewModel.emulationError.collectAsState()
     val isEmulationInitialized by viewModel.isEmulationInitialized.collectAsState()
@@ -142,8 +143,12 @@ fun EmulationScreen(
         }
     }
 
-    LaunchedEffect(drawerState.isClosed) {
-        setInputListeningEnabled(drawerState.isClosed)
+    LaunchedEffect(gamePadPosition, isEmulationInitialized) {
+        gamePadPosition?.let { viewModel.setStreamOut(it == GamePadPosition.STREAM_OUT) }
+    }
+
+    LaunchedEffect(drawerState.isClosed, showControllers) {
+        setInputListeningEnabled(drawerState.isClosed && !showControllers)
     }
 
     LaunchedEffect(sideMenuState.areScreensSwapped) {
@@ -198,6 +203,10 @@ fun EmulationScreen(
                         },
                         onShowEmulatedUSBDevices = {
                             showEmulatedUSBDevices = true
+                            closeDrawer()
+                        },
+                        onShowControllers = {
+                            showControllers = true
                             closeDrawer()
                         },
                         onShowGamePadSettings = {
@@ -293,6 +302,28 @@ fun EmulationScreen(
         }
     }
 
+    // CemuDS-gcc: the players' controllers during the game. Not a dialog: the buttons pressed to
+    // be assigned have to reach the activity.
+    if (showControllers) {
+        var player by remember { mutableStateOf<Int?>(null) }
+        BackHandler { if (player != null) player = null else showControllers = false }
+        androidx.compose.material3.Surface(modifier = Modifier.fillMaxSize()) {
+            val index = player
+            if (index == null) {
+                info.cemu.cemu.settings.ControlsScreen(
+                    goToControllerSettings = { player = it },
+                    goToInputSettings = null,
+                    navigateBack = { showControllers = false },
+                )
+            } else {
+                info.cemu.cemu.settings.input.controller.ControllerInputSettingsScreen(
+                    navigateBack = { player = null },
+                    controllerIndex = index,
+                )
+            }
+        }
+    }
+
     EmulationTextInputDialog()
 }
 
@@ -339,6 +370,7 @@ private fun EmulationSideMenuContent(
     sideMenuState: SideMenuState,
     updateState: (SideMenuState) -> Unit,
     onShowEmulatedUSBDevices: () -> Unit,
+    onShowControllers: () -> Unit,
     onShowGamePadSettings: () -> Unit,
     onWiiUHome: () -> Unit,
     onEditInputOverlay: () -> Unit,
@@ -386,6 +418,11 @@ private fun EmulationSideMenuContent(
         checked = sideMenuState.isExternalScreenRotatedLeft,
         onCheckedChange = { updateState(sideMenuState.copy(isExternalScreenRotatedLeft = it)) },
         enabled = sideMenuState.isPadOnExternalDisplay,
+    )
+
+    TextButtonItem(
+        label = tr("Controls"),
+        onClick = onShowControllers,
     )
 
     TextButtonItem(

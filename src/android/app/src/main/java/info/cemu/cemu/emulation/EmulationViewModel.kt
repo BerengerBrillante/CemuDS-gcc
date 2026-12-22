@@ -399,6 +399,18 @@ class EmulationViewModel(
         }
     }
 
+    /** The GamePad setting changed during the game: starts or stops the stream at once. */
+    fun setStreamOut(enabled: Boolean) {
+        if (enabled) {
+            if (_isEmulationInitialized.value) startPadStream()
+        } else {
+            StreamPads.rumbleSink = null
+            // Its sessions end by themselves: onPlayerLeft, then onDeviceGone frees the encoder.
+            padStreamServer?.stop()
+            padStreamServer = null
+        }
+    }
+
     private fun stopPadEncoder() {
         val encoder = synchronized(encoderLock) { padEncoder.also { padEncoder = null } }
         if (encoder != null) {
@@ -429,7 +441,11 @@ class EmulationViewModel(
     }.mapError { NativeError.RendererInitializationError(it) }
 
     private suspend fun prepareTitle(): Either<Unit, NativeError> =
-        attemptWithContext(Dispatchers.IO) { NativeEmulation.prepareTitle(launchPath) }
+        attemptWithContext(Dispatchers.IO) {
+            // CemuDS-gcc: the game must find the saves already synced.
+            info.cemu.cemu.common.storage.CemuDataStorage.awaitStartupSync()
+            NativeEmulation.prepareTitle(launchPath)
+        }
             .fold(
                 onSuccess = { result ->
                     when (result) {

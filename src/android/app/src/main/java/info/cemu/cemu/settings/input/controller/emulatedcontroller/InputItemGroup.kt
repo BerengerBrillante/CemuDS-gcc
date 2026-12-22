@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import info.cemu.cemu.common.ui.components.Header
@@ -114,8 +115,9 @@ fun InputItem(
             style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
         )
         Text(
-            text = mapping ?: "",
-            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium
+            text = mapping?.ifEmpty { null } ?: info.cemu.cemu.common.ui.localization.tr("Not assigned"),
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            modifier = if (mapping.isNullOrEmpty()) Modifier.alpha(0.5f) else Modifier,
         )
     }
 }

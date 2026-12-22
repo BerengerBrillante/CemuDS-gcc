@@ -3,6 +3,8 @@ add_library(CemuAudio
 	IAudioAPI.h
 	IAudioInputAPI.cpp
 	IAudioInputAPI.h
+	PadAudioTap.cpp
+	PadAudioTap.h
 )
 
 set_property(TARGET CemuAudio PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")

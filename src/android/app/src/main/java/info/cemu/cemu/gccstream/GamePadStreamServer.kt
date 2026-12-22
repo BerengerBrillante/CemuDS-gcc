@@ -87,7 +87,36 @@ class GamePadStreamServer(
         running = false
         try { server?.close() } catch (_: Exception) {}
         try { discovery?.close() } catch (_: Exception) {}
-        synchronized(lock) { sessions.values.forEach { it.close() }; sessions.clear() }
+        // Each session then leaves the list on its own thread, and tells the listener.
+        synchronized(lock) { sessions.values.forEach { it.close() } }
+        updateAudio()
+    }
+
+    // ---- The GamePad's sound, for the devices that play it (HELLO_AUDIO) ----
+
+    /** The running audio thread's number; 0 when no device wants the sound. */
+    @Volatile
+    private var audioRun = 0
+    private var lastAudioRun = 0
+
+    /** Starts or stops taking the sound from the game, when devices come and go. */
+    private fun updateAudio() = synchronized(lock) {
+        val wanted = running && sessions.values.any { it.wantsAudio }
+        if (wanted == (audioRun != 0)) return@synchronized
+        audioRun = if (wanted) ++lastAudioRun else 0
+        info.cemu.cemu.nativeinterface.NativeEmulation.setPadAudioStreaming(wanted)
+        val run = audioRun
+        if (wanted) Thread({ audioLoop(run) }, "GamePadStream-audio").start()
+    }
+
+    private fun audioLoop(run: Int) {
+        val block = ByteArray(AUDIO_BLOCK_BYTES)
+        while (audioRun == run) {
+            if (!info.cemu.cemu.nativeinterface.NativeEmulation.readPadAudio(block, 200)) continue
+            // Many games leave the GamePad silent: nothing to send then.
+            if (block.all { it.toInt() == 0 }) continue
+            synchronized(lock) { sessions.values.toList() }.forEach { it.sendAudio(block) }
+        }
     }
 
     // ---- Discovery: "GCCV?" -> "GCCV!" mode, name ----
@@ -209,7 +238,8 @@ class GamePadStreamServer(
             }
 
             socket.soTimeout = SILENCE_TIMEOUT_MS
-            val newSession = Session(socket, output, keys, player)
+            val wantsAudio = hello[6].toInt() and HELLO_AUDIO != 0
+            val newSession = Session(socket, output, keys, player, wantsAudio)
             synchronized(lock) {
                 // One device per player: the last one paired takes the place (a device that lost
                 // its Wi-Fi for a moment comes back without waiting).
@@ -232,6 +262,7 @@ class GamePadStreamServer(
                 .array()
             newSession.send(welcome, important = true)
             newSession.startWriter()
+            updateAudio()
             encoder.requestKeyFrame()
             Log.i(TAG, "streaming the GamePad screen to $address")
             newSession.readLoop(input)
@@ -249,6 +280,7 @@ class GamePadStreamServer(
                     wasLast = sessions.isEmpty()
                 }
             }
+            updateAudio()
             if (left >= 0) listener.onPlayerLeft(left)
             if (wasLast) listener.onDeviceGone()
         }
@@ -274,6 +306,7 @@ class GamePadStreamServer(
         val output: OutputStream,
         val keys: Keys,
         val player: Int,
+        val wantsAudio: Boolean,
     ) {
         private var lastButtons = 0
         private val lastAxes = FloatArray(StreamPads.STANDARD_AXES.size)
@@ -300,6 +333,7 @@ class GamePadStreamServer(
                     close()
                 }
             }, "GamePadStream-writer").start()
+            if (wantsAudio) Thread(::audioWriter, "GamePadStream-audio-writer").start()
         }
 
         fun sendVideo(data: ByteArray, isConfig: Boolean, isKey: Boolean, ptsUs: Long) {
@@ -317,6 +351,34 @@ class GamePadStreamServer(
                 waitingKeyFrame = true
                 queue.clear()
                 encoder?.requestKeyFrame()
+            }
+        }
+
+        // Its own queue, thread and counter: the sound never waits behind the images.
+        private val audioQueue = ArrayBlockingQueue<ByteArray>(QUEUE_AUDIO)
+        private var audioCounter = 0
+
+        /** Called by the audio thread only. */
+        fun sendAudio(pcm: ByteArray) {
+            if (closed || !wantsAudio) return
+            val body = ByteBuffer.allocate(1 + 4 + pcm.size).order(ByteOrder.LITTLE_ENDIAN)
+                .put(T_AUDIO.toByte())
+                .putInt(++audioCounter)
+                .put(pcm)
+                .array()
+            val message = body + mac(keys.video, body)
+            // Too slow a Wi-Fi: the oldest sound goes, not the newest.
+            while (!audioQueue.offer(message)) audioQueue.poll()
+        }
+
+        private fun audioWriter() {
+            try {
+                while (!closed) {
+                    val message = audioQueue.poll(200, TimeUnit.MILLISECONDS) ?: continue
+                    writeMessage(output, message)
+                }
+            } catch (_: Exception) {
+                close()
             }
         }
 
@@ -465,6 +527,14 @@ class GamePadStreamServer(
         const val T_RUMBLE = 12
         /** CemuDS-gcc: device -> console, a command from the device's menu. */
         const val T_COMMAND = 13
+        /** CemuDS-gcc: console -> device, the GamePad's sound (48 kHz, stereo, 16 bits). */
+        const val T_AUDIO = 14
+
+        /** Flag of HELLO's 7th byte: this device plays the GamePad's sound. */
+        const val HELLO_AUDIO = 1
+
+        /** 12 ms, the size of Cemu's own audio blocks. */
+        const val AUDIO_BLOCK_BYTES = 48 * 12 * 4
 
         /** Presses (value 1) or releases (0) the Wii U Home button. */
         const val CMD_HOME = 1
@@ -492,6 +562,7 @@ class GamePadStreamServer(
         private const val HANDSHAKE_TIMEOUT_MS = 5_000
         private const val SILENCE_TIMEOUT_MS = 10_000
         private const val QUEUE_FRAMES = 6
+        private const val QUEUE_AUDIO = 6
         private const val MAX_INCOMING = 1024
 
         private fun hmac(key: ByteArray, text: String): ByteArray =

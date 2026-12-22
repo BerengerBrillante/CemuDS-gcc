@@ -134,6 +134,19 @@ object GccVirtualPads {
         prefs.edit().putBoolean(key, true).apply()
     }
 
+    /**
+     * Once per player: a default mapping made without the buttons (see InputMapper.mapAllInputs,
+     * AYN Odin 2) has sticks but neither A nor B (ids 1 and 2 for every controller type).
+     */
+    private fun isMissingButtons(player: Int, device: InputDevice): Boolean {
+        val prefs = prefs ?: return false
+        val key = "buttons_checked_${player}_${stableDescriptor(device)}"
+        if (prefs.getBoolean(key, false)) return false
+        prefs.edit().putBoolean(key, true).apply()
+        return NativeInput.getControllerMapping(player, 1).isEmpty() &&
+            NativeInput.getControllerMapping(player, 2).isEmpty()
+    }
+
     fun bindPlayers(controllers: List<InputDevice>) {
         if (!isEnabled()) return
         controllers.forEach { device ->
@@ -152,7 +165,9 @@ object GccVirtualPads {
                 else
                     NativeInput.EmulatedControllerType.PRO
                 NativeInput.setControllerType(player, type)
-            } else if (NativeInput.getControllerMappings(player).isNotEmpty()) {
+            } else if (NativeInput.getControllerMappings(player).isNotEmpty() &&
+                !isMissingButtons(player, device)
+            ) {
                 return@forEach
             }
             InputMapper.mapAllInputs(device.id, player)

@@ -138,6 +138,14 @@ object InputMapper {
                 .zip(device.hasKeys(*buttonKeyCodes).toTypedArray())
                 .forEach { (button, hasKey) -> put(button, hasKey) }
 
+            // CemuDS-gcc: some firmwares (AYN Odin 2) say that a gamepad has no button at all,
+            // though it sends them: it is given the standard ones.
+            if (values.none { it } &&
+                device.sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
+            ) {
+                STANDARD_BUTTONS.forEach { put(it, true) }
+            }
+
             device.motionRanges.forEach { motionRange ->
                 AxisInputMapping.entries.filter {
                     val isPositive = motionRange.min < 0 && !it.isPositive
@@ -165,20 +173,13 @@ object InputMapper {
         if (NativeInput.isControllerDisabled(controllerIndex)) {
             return
         }
-        val standardButtons = setOf(
-            ButtonInputMapping.BUTTON_A, ButtonInputMapping.BUTTON_B,
-            ButtonInputMapping.BUTTON_X, ButtonInputMapping.BUTTON_Y,
-            ButtonInputMapping.BUTTON_L1, ButtonInputMapping.BUTTON_R1,
-            ButtonInputMapping.BUTTON_START, ButtonInputMapping.BUTTON_SELECT,
-            ButtonInputMapping.BUTTON_THUMBL, ButtonInputMapping.BUTTON_THUMBR,
-        )
         val standardAxes = setOf(
             MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ,
             MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_RTRIGGER,
             MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y,
         )
         val inputs = mutableMapOf<InputMapping, Boolean>()
-        standardButtons.forEach { inputs[it] = true }
+        STANDARD_BUTTONS.forEach { inputs[it] = true }
         AxisInputMapping.entries.filter { it.axisCode in standardAxes }.forEach { inputs[it] = true }
         mapInputs(controllerIndex, NativeInput.getControllerType(controllerIndex), descriptor, name, inputs)
     }
@@ -406,6 +407,15 @@ private enum class ButtonInputMapping(val keyCode: Int) : InputMapping {
     DPAD_RIGHT(KeyEvent.KEYCODE_DPAD_RIGHT),
     DPAD_UP(KeyEvent.KEYCODE_DPAD_UP),
 }
+
+/** The buttons every gamepad has; its triggers and directions are axes. */
+private val STANDARD_BUTTONS = setOf(
+    ButtonInputMapping.BUTTON_A, ButtonInputMapping.BUTTON_B,
+    ButtonInputMapping.BUTTON_X, ButtonInputMapping.BUTTON_Y,
+    ButtonInputMapping.BUTTON_L1, ButtonInputMapping.BUTTON_R1,
+    ButtonInputMapping.BUTTON_START, ButtonInputMapping.BUTTON_SELECT,
+    ButtonInputMapping.BUTTON_THUMBL, ButtonInputMapping.BUTTON_THUMBR,
+)
 
 private val FALLBACK_BUTTONS = arrayOf(
     ButtonInputMapping.BUTTON_1,

@@ -126,7 +126,10 @@ fun NavGraphBuilder.settingsNavigation(
             info.cemu.cemu.settings.general.GamePadSettingsScreen(navigateBack = { navController.popBackStack() })
         }
         composable<SettingsRoutes.ControlsRoute> {
-            ControlsScreen(actions = actions, navigateBack = { navController.popBackStack() })
+            ControlsScreen(
+                goToControllerSettings = actions.goToControllerSettings,
+                goToInputSettings = actions.goToInputSettings,
+                navigateBack = { navController.popBackStack() })
         }
         composable<SettingsRoutes.AudioSettingsScreenRoute> {
             AudioSettingsScreen(

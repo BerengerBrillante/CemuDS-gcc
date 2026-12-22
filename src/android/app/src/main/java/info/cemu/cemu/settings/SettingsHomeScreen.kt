@@ -141,7 +141,12 @@ fun EmulatedDevicesScreen(actions: SettingsHomeActions, navigateBack: () -> Unit
 }
 
 @Composable
-fun ControlsScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
+fun ControlsScreen(
+    goToControllerSettings: (Int) -> Unit,
+    /** Null during a game: only the players are shown then. */
+    goToInputSettings: (() -> Unit)?,
+    navigateBack: () -> Unit,
+) {
     remember { GccVirtualPads.applyDefaults() }
     var gcc by remember { mutableStateOf(GccVirtualPads.isEnabled()) }
     val players: Array<@Composable (Modifier) -> Unit> = Array(NativeInput.MAX_CONTROLLERS) { index ->
@@ -149,13 +154,13 @@ fun ControlsScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
             val type = if (NativeInput.isControllerDisabled(index)) NativeInput.EmulatedControllerType.DISABLED
             else NativeInput.getControllerType(index)
             Entry(R.drawable.ic_controller, tr("Player {0}", (index + 1).toString()), controllerTypeToString(type), onClick = {
-                actions.goToControllerSettings(index)
+                goToControllerSettings(index)
             }, modifier = m)
         }
     }
     ScreenContent(appBarText = tr("Controls"), navigateBack = navigateBack) {
-        TwoColumns(
-            *players,
+        TwoColumns(*players)
+        if (goToInputSettings != null) TwoColumns(
             {
                 SwitchEntry(
                     R.drawable.ic_controller,
@@ -168,7 +173,7 @@ fun ControlsScreen(actions: SettingsHomeActions, navigateBack: () -> Unit) {
                     GccVirtualPads.setEnabled(value)
                 }
             },
-            { Entry(R.drawable.ic_settings, tr("Other input settings"), tr("Hotkeys, on-screen controls"), actions.goToInputSettings, modifier = it) },
+            { Entry(R.drawable.ic_settings, tr("Other input settings"), tr("Hotkeys, on-screen controls"), goToInputSettings, modifier = it) },
         )
     }
 }

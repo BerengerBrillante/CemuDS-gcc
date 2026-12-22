@@ -125,11 +125,33 @@ class GamePadReceiverActivity : ComponentActivity() {
         }.distinct()
     }
 
+    /**
+     * Every address of the local networks (at most 254 each): some consoles never receive the
+     * message sent to everybody, but answer when they are asked directly.
+     */
+    private fun neighbours(): List<InetAddress> {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return emptyList()
+        @Suppress("DEPRECATION")
+        return cm.allNetworks.flatMap { network ->
+            cm.getLinkProperties(network)?.linkAddresses.orEmpty()
+                .filter { it.address is Inet4Address && it.address.isSiteLocalAddress }
+                .flatMap { link ->
+                    val own = link.address.address
+                    (1..254).filter { it != own[3].toInt() and 0xff }.map { last ->
+                        InetAddress.getByAddress(byteArrayOf(own[0], own[1], own[2], last.toByte()))
+                    }
+                }
+        }.distinct()
+    }
+
     @Composable
     private fun SearchScreen() {
         LaunchedEffect(Unit) {
+            var round = 0
             while (state == State.Searching) {
-                val extra = gateways() + listOfNotNull(typedAddress)
+                // One by one only now and then, and while nothing is found: it is a lot of messages.
+                val oneByOne = if (consoles.isEmpty() && round++ % 5 == 0) neighbours() else emptyList()
+                val extra = gateways() + listOfNotNull(typedAddress) + oneByOne
                 consoles = withContext(Dispatchers.IO) { GamePadReceiver.discover(extra) }
             }
         }
@@ -304,6 +326,7 @@ class GamePadReceiverActivity : ComponentActivity() {
                     state = State.Playing(width, height)
                     receiver?.let {
                         sensors.start(it)
+                        it.audio.setVolume(prefs().getInt(PREF_VOLUME, DEFAULT_VOLUME))
                         // The quality chosen in the menu, if not the console's own.
                         val quality = prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)
                         if (quality != QUALITY_BALANCED) {
@@ -462,7 +485,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         var latency by remember { mutableStateOf(-1) }
         var fps by remember { mutableStateOf(0) }
         var vibration by remember { mutableStateOf(sensors.strength) }
-        var volume by remember { mutableStateOf(prefs().getInt(PREF_VOLUME, 50)) }
+        var volume by remember { mutableStateOf(prefs().getInt(PREF_VOLUME, DEFAULT_VOLUME)) }
         var quality by remember { mutableStateOf(prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)) }
         LaunchedEffect(Unit) {
             while (true) {
@@ -530,13 +553,15 @@ class GamePadReceiverActivity : ComponentActivity() {
                     MenuItem(tr("GamePad sound: {0}%", volume)) {
                         androidx.compose.material3.Slider(
                             value = volume / 100f,
-                            onValueChange = { volume = (it * 100).toInt() },
+                            onValueChange = {
+                                volume = (it * 100).toInt()
+                                receiver?.audio?.setVolume(volume)
+                            },
                             onValueChangeFinished = {
                                 prefs().edit().putInt(PREF_VOLUME, volume).apply()
-                                receiver?.sendCommand(GamePadStreamServer.CMD_PAD_VOLUME, volume)
                             },
                         )
-                        Text(tr("The sound plays on the console that streams"), style = MaterialTheme.typography.bodySmall)
+                        Text(tr("The GamePad's sound plays on this device"), style = MaterialTheme.typography.bodySmall)
                     }
                     MenuItem(tr("Image quality")) {
                         androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -607,6 +632,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         const val EXTRA_PLAYER = "player"
         private const val PREF_VIBRATION = "menu_vibration"
         private const val PREF_VOLUME = "menu_pad_volume"
+        private const val DEFAULT_VOLUME = 50
         private const val PREF_QUALITY = "menu_quality"
         private const val QUALITY_BALANCED = 1
         private val QUALITY_BIT_RATES = intArrayOf(1_500_000, GamePadStreamSettings.BIT_RATE, 6_000_000)

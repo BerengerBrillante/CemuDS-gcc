@@ -85,6 +85,10 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
 
     fun refreshAvailableControllers(): Boolean {
         val gameControllers = listGameControllers()
+        // CemuDS-gcc: the GCC pads get their default mapping here too, not only in a game.
+        GccVirtualPads.bindPlayers(gameControllers)
+        _controllerType.value = NativeInput.getControllerType(controllerIndex)
+        refreshControllerData()
 
         val inputControllers = gameControllers.map {
             InputController(

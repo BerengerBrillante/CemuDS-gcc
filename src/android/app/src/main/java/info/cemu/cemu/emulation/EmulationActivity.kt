@@ -25,6 +25,7 @@ import info.cemu.cemu.emulation.input.DeviceControllerCallbacks
 import info.cemu.cemu.emulation.input.DeviceMotionHandler
 import info.cemu.cemu.emulation.input.HotkeyManager
 import info.cemu.cemu.emulation.input.InputHandler
+import info.cemu.cemu.common.input.GamepadInputSource
 import info.cemu.cemu.emulation.input.NativeInputDeviceListener
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -79,12 +80,26 @@ class EmulationActivity : AppCompatActivity() {
         return super.onGenericMotionEvent(event)
     }
 
+    // CemuDS-gcc: a button being assigned in the in-game controllers' pages.
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (GamepadInputSource.hasMotionSubscribers) {
+            GamepadInputSource.emitMotion(event)
+            return true
+        }
+        return super.dispatchGenericMotionEvent(event)
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         info.cemu.cemu.emulation.input.TouchShortcuts.onTouchEvent(event)
         return super.dispatchTouchEvent(event)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (GamepadInputSource.hasKeySubscribers) {
+            GamepadInputSource.emitKey(event)
+            return true
+        }
+
         HotkeyManager.onKeyEvent(event)
 
         if (processInputEvents && InputHandler.onKeyEvent(event)) {

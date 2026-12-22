@@ -64,6 +64,9 @@ class GamePadReceiver(
     var height = 0
         private set
 
+    /** The GamePad's sound, played here. */
+    val audio = StreamAudioPlayer()
+
     fun start() {
         Thread(::run, "GamePadReceiver").start()
     }
@@ -102,7 +105,7 @@ class GamePadReceiver(
 
             val hello = byteArrayOf(GamePadStreamServer.T_HELLO.toByte()) +
                 "GCCV".toByteArray(Charsets.US_ASCII) +
-                byteArrayOf(GamePadStreamServer.VERSION.toByte(), 0, player.toByte())
+                byteArrayOf(GamePadStreamServer.VERSION.toByte(), GamePadStreamServer.HELLO_AUDIO.toByte(), player.toByte())
             writeMessage(out, hello)
 
             reason = Reason.LOST
@@ -140,6 +143,7 @@ class GamePadReceiver(
 
             Thread(::pingLoop, "GamePadReceiver-ping").start()
             var lastCounter = 0L
+            var lastAudioCounter = 0L
             while (running) {
                 message = readMessage(input)
                 val type = message[0].toInt()
@@ -160,6 +164,19 @@ class GamePadReceiver(
                     if (rc <= lastCounter) continue
                     lastCounter = rc
                     listener.onRumble(r.getInt(5), message[9].toInt() and 0xFF)
+                    continue
+                }
+                if (type == GamePadStreamServer.T_AUDIO && message.size == 1 + 4 + GamePadStreamServer.AUDIO_BLOCK_BYTES + 8) {
+                    val an = message.size - 8
+                    val ak = videoKey
+                    if (ak != null &&
+                        !MessageDigest.isEqual(hmac(ak, message.copyOf(an)).copyOf(8), message.copyOfRange(an, message.size))
+                    ) continue
+                    // The sound has its own counter: it does not queue with the images.
+                    val ac = ByteBuffer.wrap(message).order(ByteOrder.LITTLE_ENDIAN).getInt(1).toLong() and 0xFFFFFFFFL
+                    if (ac <= lastAudioCounter) continue
+                    lastAudioCounter = ac
+                    audio.play(message, 5, an - 5)
                     continue
                 }
                 if (type != GamePadStreamServer.T_VIDEO || message.size < 1 + 4 + 1 + 8 + 8) continue
@@ -185,6 +202,7 @@ class GamePadReceiver(
             running = false
             try { socket?.close() } catch (_: Exception) {}
             synchronized(this) { releaseDecoder() }
+            audio.release()
             listener.onDisconnected(reason)
         }
     }
