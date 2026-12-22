@@ -449,9 +449,7 @@ private fun EmulationSurfaces(
     val mainSurfaceDimensions by viewModel.mainSurfaceDimensions.collectAsState()
     val padSurfaceDimensions by viewModel.padSurfaceDimensions.collectAsState()
 
-    if (gamePadPosition == null) {
-        return
-    }
+    val currentGamePadPosition = gamePadPosition ?: return
 
     val padDisplay = if (activity != null) rememberPadDisplay(activity) else null
     // CemuDS-gcc: while the GamePad screen is streamed to another device, it is not shown here.
