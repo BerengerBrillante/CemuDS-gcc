@@ -5,7 +5,7 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
-## 0.2.5
+## 0.2.5 (22 December 2026)
 
 ### Changed
 - Motion is always on during a game: its switch in the side menu is gone.
