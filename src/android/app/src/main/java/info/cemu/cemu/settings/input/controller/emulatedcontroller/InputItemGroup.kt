@@ -1,6 +1,7 @@
 package info.cemu.cemu.settings.input.controller.emulatedcontroller
 
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +35,40 @@ fun InputItemsGroup(
     } else {
         Header(groupName)
     }
+    // CemuDS-gcc: directions laid out like a keyboard's arrows:
+    //   (click)  up    -
+    //   left     down  right
+    val arrows = listOf("up", "down", "left", "right").map { info.cemu.cemu.common.ui.localization.tr(it) }
+    if (inputIds.size in 4..5 && inputIds.takeLast(4).map(inputIdToString) == arrows) {
+        val (up, down, left, right) = inputIds.takeLast(4)
+        val click = if (inputIds.size == 5) inputIds.first() else null
+        @Composable
+        fun Cell(id: Int?, highlighted: Boolean = false, modifier: Modifier) {
+            androidx.compose.foundation.layout.Box(modifier = modifier) {
+                if (id != null) {
+                    val buttonName = inputIdToString(id)
+                    InputItem(
+                        buttonName = buttonName,
+                        mapping = controlsMapping[id],
+                        onClick = { onInputClick(buttonName, id) },
+                        onLongClick = { onInputLongClick(id) },
+                        highlighted = highlighted,
+                    )
+                }
+            }
+        }
+        androidx.compose.foundation.layout.Row(modifier = Modifier.fillMaxWidth()) {
+            Cell(click, highlighted = true, modifier = Modifier.weight(1f))
+            Cell(up, modifier = Modifier.weight(1f))
+            Cell(null, modifier = Modifier.weight(1f))
+        }
+        androidx.compose.foundation.layout.Row(modifier = Modifier.fillMaxWidth()) {
+            Cell(left, modifier = Modifier.weight(1f))
+            Cell(down, modifier = Modifier.weight(1f))
+            Cell(right, modifier = Modifier.weight(1f))
+        }
+        return
+    }
     // CemuDS-gcc: three columns.
     info.cemu.cemu.common.ui.components.GridRows(items = inputIds, columns = 3) {
         val buttonName = inputIdToString(it)
@@ -54,11 +89,19 @@ fun InputItem(
     mapping: String?,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    highlighted: Boolean = false,
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .settingFrame()
+            .then(
+                // CemuDS-gcc: the stick click in another colour than the directions.
+                if (highlighted) Modifier.background(
+                    androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer,
+                    androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                ) else Modifier
+            )
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,

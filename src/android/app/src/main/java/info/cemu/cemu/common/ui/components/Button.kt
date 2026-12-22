@@ -13,41 +13,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.alpha
 
 @Composable
 fun Button(
     label: String,
     description: String? = null,
     enabled: Boolean = true,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
 ) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        ),
-        enabled = enabled,
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-    ) {
+    // CemuDS-gcc: the same frame as the other settings.
+    run {
         Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
+            modifier = modifier
+                .fillMaxWidth()
+                .settingFrame()
+                .clickable(enabled = enabled, onClick = onClick)
+                .padding(8.dp)
+                .alpha(if (enabled) 1f else 0.6f),
         ) {
             Text(
-                modifier = Modifier,
+                modifier = Modifier.padding(vertical = 8.dp),
                 text = label,
                 style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
             )
             if (description != null) {
                 Text(
-                    modifier = Modifier.padding(top = 8.dp),
-                    color = LocalContentColor.current.copy(alpha = 0.6f),
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    color = LocalContentColor.current.copy(alpha = 0.7f),
                     text = description,
-                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                 )
             }

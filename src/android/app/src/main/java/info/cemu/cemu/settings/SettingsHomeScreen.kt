@@ -120,8 +120,9 @@ fun AdvancedSettingsScreen(actions: SettingsHomeActions, navigateBack: () -> Uni
             { Entry(R.drawable.ic_package_2, tr("Graphics settings"), tr("Graphic API, resolution, upscaling, VSync"), actions.goToGraphicsSettings, modifier = it) },
             { Entry(R.drawable.ic_box, tr("Audio settings"), tr("TV and GamePad: volume, channels, latency"), actions.goToAudioSettings, modifier = it) },
             { Entry(R.drawable.ic_lists, tr("Overlay settings"), tr("FPS, CPU and GPU information on screen"), actions.goToOverlaySettings, modifier = it) },
-            { Entry(R.drawable.ic_check_circle, tr("Account settings"), tr("Online accounts"), actions.goToAccountSettings, modifier = it) },
         )
+        // Account settings on the whole width.
+        Entry(R.drawable.ic_check_circle, tr("Account settings"), tr("Online accounts"), actions.goToAccountSettings, modifier = Modifier.padding(horizontal = 4.dp))
     }
 }
 

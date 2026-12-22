@@ -63,7 +63,7 @@ fun FilledSearchToolbar(
     TopAppBar(
         actions = actions,
         title = {
-          Row(verticalAlignment = Alignment.CenterVertically) {
+          Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             // CemuDS-gcc: the app's name on the left of the search.
             if (appName != null) {
                 Text(
@@ -78,10 +78,9 @@ fun FilledSearchToolbar(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 ),
-                // A fixed width (CemuDS-gcc): it does not change size while typing, and the
-                // buttons after it share the line.
+                // CemuDS-gcc: all the room up to the buttons, so it does not change size while typing.
                 modifier = Modifier
-                    .width(360.dp)
+                    .weight(1f)
                     .height(IntrinsicSize.Min)
                     .padding(8.dp),
                 shape = RoundedCornerShape(24.dp),

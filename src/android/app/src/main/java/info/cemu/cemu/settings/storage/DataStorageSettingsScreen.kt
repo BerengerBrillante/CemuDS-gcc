@@ -17,6 +17,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import info.cemu.cemu.common.ui.components.settingFrame
 import androidx.lifecycle.viewmodel.compose.viewModel
 import info.cemu.cemu.common.ui.components.Button
 import info.cemu.cemu.common.ui.components.ScreenContent
@@ -49,10 +59,41 @@ fun DataStorageSettingsScreen(
             }
         }
 
+    // CemuDS-gcc: Gaming Control Center's vault; the picker opens on it.
+    val gccLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+                viewModel.chooseGccSaves(uri.toString())
+            } catch (_: SecurityException) {
+                viewModel.reportError("Unable to keep access to the Gaming Control Center folder.")
+            }
+        }
+    val gccInitialUri = remember {
+        android.provider.DocumentsContract.buildDocumentUri(
+            "com.android.externalstorage.documents",
+            "primary:GamingControlCenter/SAVEs",
+        )
+    }
+
     ScreenContent(
         appBarText = tr("Data storage"),
         navigateBack = navigateBack,
     ) {
+      // CemuDS-gcc: two columns, each in its own colour: the status on the left, the
+      // actions on the right; every status in its own frame.
+      Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+       Column(
+           modifier = Modifier
+               .weight(1f)
+               .padding(4.dp)
+               .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+               .padding(4.dp),
+       ) {
         InfoLabel(label = "Status", value = uiState.storageStatus)
         InfoLabel(label = "Current storage", value = uiState.activeLocation)
         uiState.configuredLocation?.let { InfoLabel(label = "Storage after restart", value = it) }
@@ -61,26 +102,20 @@ fun DataStorageSettingsScreen(
         InfoLabel(label = "Manual data sync", value = uiState.manualSyncSummary)
         InfoLabel(label = "Last save sync", value = uiState.lastSaveSync)
         InfoLabel(label = "Last manual sync", value = uiState.lastManualSync)
+        if (uiState.gccSavesUri != null) {
+            InfoLabel(label = "Last copy to Gaming Control Center", value = uiState.lastGccSync)
+        }
 
         if (uiState.restartRequiredForStorage) {
-            Text(
-                text = tr("Restart Cemu to activate the configured storage location."),
-                modifier = Modifier.padding(8.dp),
-            )
+            Notice(tr("Restart Cemu to activate the configured storage location."))
         }
 
         if (uiState.isSaveMirrorDirty) {
-            Text(
-                text = tr("Unsynced save changes"),
-                modifier = Modifier.padding(8.dp),
-            )
+            Notice(tr("Unsynced save changes"))
         }
 
         if (uiState.isEmulationRunning) {
-            Text(
-                text = tr("Close emulation before changing data storage or importing manual data."),
-                modifier = Modifier.padding(8.dp),
-            )
+            Notice(tr("Close emulation before changing data storage or importing manual data."))
         }
 
         if (uiState.isWorking) {
@@ -90,14 +125,18 @@ fun DataStorageSettingsScreen(
             LinearProgressIndicator(modifier = Modifier.padding(8.dp))
         }
 
-        uiState.message?.let {
-            Text(text = tr(it), modifier = Modifier.padding(8.dp))
-        }
+        uiState.message?.let { Notice(tr(it)) }
 
-        uiState.error?.let {
-            Text(text = tr(it), modifier = Modifier.padding(8.dp))
-        }
+        uiState.error?.let { Notice(tr(it), isError = true) }
 
+       }
+       Column(
+           modifier = Modifier
+               .weight(1f)
+               .padding(4.dp)
+               .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+               .padding(4.dp),
+       ) {
         Button(
             label = tr("Choose custom root"),
             description = tr("Choose a folder for portable Cemu data. Game saves sync automatically; other data syncs manually."),
@@ -106,6 +145,34 @@ fun DataStorageSettingsScreen(
                 customRootLauncher.launch(null)
             },
         )
+
+        // CemuDS-gcc: our own option, next to the free one.
+        Button(
+            label = tr("Export saves to Gaming Control Center automatically"),
+            description = if (uiState.gccSavesUri == null) {
+                tr("Keep the game saves in GamingControlCenter/SAVEs/wiiu/cemuds, where Gaming Control Center finds them. Choose the SAVEs folder.")
+            } else {
+                tr("Saves are copied to GamingControlCenter/SAVEs/wiiu/cemuds after each game, keeping the most recent file. Tap to copy them now.")
+            },
+            enabled = !uiState.isWorking,
+            onClick = {
+                if (uiState.gccSavesUri == null) gccLauncher.launch(gccInitialUri) else viewModel.syncGccNow()
+            },
+        )
+        if (uiState.gccSavesUri != null) {
+            Button(
+                label = tr("Import saves from Gaming Control Center now"),
+                description = tr("Bring back the saves kept in Gaming Control Center. For each file, the most recent one is kept."),
+                enabled = !isBlocked,
+                onClick = { viewModel.importFromGccNow() },
+            )
+            Button(
+                label = tr("Stop using Gaming Control Center"),
+                description = tr("The saves already copied stay in Gaming Control Center."),
+                enabled = !uiState.isWorking,
+                onClick = { viewModel.chooseGccSaves(null) },
+            )
+        }
 
         if (hasCustomRoot) {
             Button(
@@ -166,6 +233,8 @@ fun DataStorageSettingsScreen(
                 },
             )
         }
+       }
+      }
     }
 
     if (showImportManualConfirmation) {
@@ -252,12 +321,35 @@ fun DataStorageSettingsScreen(
 
 @Composable
 private fun InfoLabel(label: String, value: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .settingFrame()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = tr(label),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = LocalContentColor.current.copy(alpha = 0.75f),
+            modifier = Modifier.padding(top = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun Notice(text: String, isError: Boolean = false) {
     Text(
-        text = tr(label),
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-    )
-    Text(
-        text = value,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (isError) MaterialTheme.colorScheme.error else LocalContentColor.current,
+        modifier = Modifier
+            .fillMaxWidth()
+            .settingFrame()
+            .padding(12.dp),
     )
 }

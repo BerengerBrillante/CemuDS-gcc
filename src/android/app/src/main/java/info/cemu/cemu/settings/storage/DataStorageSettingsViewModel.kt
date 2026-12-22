@@ -23,6 +23,8 @@ data class DataStorageUiState(
     val activeLocation: String = "",
     val configuredLocation: String? = null,
     val customRootUri: String? = null,
+    val gccSavesUri: String? = null,
+    val lastGccSync: String = "Never",
     val mirrorRootPath: String? = null,
     val pendingDeleteRootPath: String? = null,
     val isSaveMirrorDirty: Boolean = false,
@@ -93,6 +95,47 @@ class DataStorageSettingsViewModel(application: Application) : AndroidViewModel(
                     message = if (synced) "Saves synced." else null,
                     error = if (synced) null else "Unable to sync saves. Check SAF access.",
                 )
+            }
+        }
+    }
+
+    /** CemuDS-gcc: keep the saves in Gaming Control Center's vault too (or stop, with null). */
+    fun chooseGccSaves(uri: String?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiState.update { it.copy(isWorking = true, workingMessage = "Copying saves to Gaming Control Center...", error = null, message = null) }
+            val ok = CemuDataStorage.setGccSavesUri(appContext, uri)
+            _uiState.update {
+                it.copy(
+                    isWorking = false,
+                    workingMessage = null,
+                    message = if (!ok) null else if (uri == null) "Gaming Control Center no longer receives the saves." else "Saves copied to Gaming Control Center.",
+                    error = if (ok) null else "Unable to copy the saves to Gaming Control Center.",
+                )
+            }
+        }
+    }
+
+    fun importFromGccNow() {
+        if (!ensureNoEmulation("Close emulation before importing saves.")) return
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiState.update { it.copy(isWorking = true, workingMessage = "Importing saves from Gaming Control Center...", error = null, message = null) }
+            val copied = CemuDataStorage.importSavesFromGcc(appContext)
+            _uiState.update {
+                it.copy(isWorking = false, workingMessage = null,
+                    message = copied?.let { n -> if (n == 0) "Saves already up to date." else "$n save file(s) imported from Gaming Control Center." },
+                    error = if (copied == null) "Unable to import the saves from Gaming Control Center." else null)
+            }
+        }
+    }
+
+    fun syncGccNow() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiState.update { it.copy(isWorking = true, workingMessage = "Copying saves to Gaming Control Center...", error = null, message = null) }
+            val ok = CemuDataStorage.syncSavesToGcc(appContext)
+            _uiState.update {
+                it.copy(isWorking = false, workingMessage = null,
+                    message = if (ok) "Saves copied to Gaming Control Center." else null,
+                    error = if (ok) null else "Unable to copy the saves to Gaming Control Center.")
             }
         }
     }
@@ -283,6 +326,8 @@ class DataStorageSettingsViewModel(application: Application) : AndroidViewModel(
                 activeLocation = activeRoot.absolutePath,
                 configuredLocation = configuredRoot.absolutePath.takeIf { restartRequiredForStorage },
                 customRootUri = settings.customRootUri,
+                gccSavesUri = settings.gccSavesUri,
+                lastGccSync = formatTimestamp(settings.lastGccSyncAtMillis),
                 mirrorRootPath = settings.mirrorRootPath,
                 pendingDeleteRootPath = pendingDeletePath,
                 isSaveMirrorDirty = isSaveMirrorDirty,

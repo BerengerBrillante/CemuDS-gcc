@@ -132,6 +132,7 @@ fun GameListActions(
     goToSettings: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        VerticalDivider(modifier = Modifier.height(32.dp).padding(horizontal = 8.dp))
         ConnectButton(onConnect)
         VerticalDivider(modifier = Modifier.height(32.dp).padding(horizontal = 8.dp))
         DisplayMenu(display, onDisplayChanged)

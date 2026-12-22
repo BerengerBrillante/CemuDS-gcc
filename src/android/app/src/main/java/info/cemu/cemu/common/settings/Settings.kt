@@ -36,6 +36,9 @@ data class StorageSettings(
     @Deprecated("Kept only to decode settings written by older data-storage prototypes.")
     val isMirrorDirty: Boolean = false,
     val lastStorageError: String? = null,
+    // CemuDS-gcc: the folder of Gaming Control Center's save vault (SAF tree), if chosen.
+    val gccSavesUri: String? = null,
+    val lastGccSyncAtMillis: Long? = null,
 )
 
 @Serializable

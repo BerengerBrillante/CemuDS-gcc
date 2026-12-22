@@ -245,6 +245,7 @@ object CemuDataStorage {
         force: Boolean = false,
         clearDirty: Boolean = true,
     ): Boolean = withContext(Dispatchers.IO) {
+        syncSavesToGcc(context)
         val settings = AppSettingsStore.dataStore.data.first().storageSettings
         val customRootUri = settings.customRootUri ?: return@withContext true
         if (!force && !settings.isSaveMirrorDirty) {
@@ -451,6 +452,107 @@ object CemuDataStorage {
         AppSettingsStore.dataStore.updateData {
             it.copy(storageSettings = it.storageSettings.copy(lastStorageError = message))
         }
+    }
+
+    // ── CemuDS-gcc: saves kept in Gaming Control Center's vault ─────────────────────────────
+    // GCC keeps each emulator's saves in GamingControlCenter/SAVEs/<ES-DE console>/<emulator id>/Saves
+    // (SaveManager.backup copies mlc01/usr/save there). CemuDS writes the same folder, so GCC
+    // finds the saves without a backup of its own.
+    const val GCC_VAULT_PATH = "GamingControlCenter/SAVEs/wiiu/cemuds"
+
+    /** The tree the user picked may be SAVEs, wiiu or cemuds itself: go down to cemuds. */
+    private fun gccEmulatorDir(root: DocumentFile): DocumentFile = when (root.name) {
+        "cemuds" -> root
+        "wiiu" -> ensureDocumentDirectory(root, "cemuds")
+        "SAVEs" -> ensureDocumentDirectory(root, "wiiu/cemuds")
+        "GamingControlCenter" -> ensureDocumentDirectory(root, "SAVEs/wiiu/cemuds")
+        else -> ensureDocumentDirectory(root, "cemuds")
+    }
+
+    suspend fun setGccSavesUri(context: Context, uri: String?) = withContext(Dispatchers.IO) {
+        AppSettingsStore.dataStore.updateData {
+            it.copy(storageSettings = it.storageSettings.copy(gccSavesUri = uri))
+        }
+        if (uri != null) syncSavesToGcc(context) else true
+    }
+
+    suspend fun syncSavesToGcc(context: Context): Boolean = withContext(Dispatchers.IO) {
+        val settings = AppSettingsStore.dataStore.data.first().storageSettings
+        val gccUri = settings.gccSavesUri ?: return@withContext true
+        val documentRoot = documentRootOrNull(context, gccUri)
+        if (documentRoot == null) {
+            setLastStorageError("The Gaming Control Center folder is not available. Choose it again.")
+            return@withContext false
+        }
+        runCatching {
+            val root = getActiveRoot() ?: resolveCurrentRoot(context, settings)
+            // Newest wins: a file goes to the vault only when ours is more recent (or new);
+            // nothing is deleted there.
+            val vault = gccEmulatorDir(documentRoot)
+            val vaultSaves = vault.findFile("Saves")?.takeIf { it.isDirectory }
+                ?: vault.createDirectory("Saves") ?: error("Unable to create Saves")
+            fun walk(dir: File, into: DocumentFile) {
+                for (local in dir.listFiles().orEmpty()) {
+                    val existing = into.findFile(local.name)
+                    if (local.isDirectory) {
+                        val sub = existing?.takeIf { it.isDirectory }
+                            ?: into.createDirectory(local.name) ?: continue
+                        walk(local, sub)
+                    } else if (existing == null || local.lastModified() > existing.lastModified()) {
+                        val doc = existing ?: into.createFile("application/octet-stream", local.name) ?: continue
+                        context.contentResolver.openOutputStream(doc.uri, "wt")?.use { output ->
+                            local.inputStream().use { input -> input.copyTo(output) }
+                        }
+                    }
+                }
+            }
+            walk(saveRoot(root), vaultSaves)
+            AppSettingsStore.dataStore.updateData {
+                it.copy(storageSettings = it.storageSettings.copy(lastGccSyncAtMillis = System.currentTimeMillis()))
+            }
+            true
+        }.getOrElse { throwable ->
+            setLastStorageError(throwable.message ?: "Unable to copy the saves to Gaming Control Center.")
+            false
+        }
+    }
+
+    /**
+     * CemuDS-gcc: brings back the saves of Gaming Control Center's vault, file by file, keeping
+     * the most recent one: a file of the vault replaces ours only when it is newer.
+     * Returns the number of files copied, or null when the vault is not reachable.
+     */
+    suspend fun importSavesFromGcc(context: Context): Int? = withContext(Dispatchers.IO) {
+        val settings = AppSettingsStore.dataStore.data.first().storageSettings
+        val gccUri = settings.gccSavesUri ?: return@withContext null
+        val documentRoot = documentRootOrNull(context, gccUri) ?: return@withContext null
+        val vaultSaves = gccEmulatorDir(documentRoot).findFile("Saves")
+            ?.takeIf { it.isDirectory } ?: return@withContext 0
+        val root = getActiveRoot() ?: resolveCurrentRoot(context, settings)
+        val target = saveRoot(root).also { it.mkdirs() }
+        var copied = 0
+        fun walk(dir: DocumentFile, into: File) {
+            for (child in dir.listFiles()) {
+                val name = child.name ?: continue
+                val local = into.resolve(name)
+                if (child.isDirectory) {
+                    local.mkdirs()
+                    walk(child, local)
+                } else if (!local.exists() || child.lastModified() > local.lastModified()) {
+                    into.mkdirs()
+                    context.contentResolver.openInputStream(child.uri)?.use { input ->
+                        local.outputStream().use { output -> input.copyTo(output) }
+                    }
+                    if (child.lastModified() > 0) local.setLastModified(child.lastModified())
+                    copied++
+                }
+            }
+        }
+        runCatching { walk(vaultSaves, target) }.getOrElse { throwable ->
+            setLastStorageError(throwable.message ?: "Unable to import the saves from Gaming Control Center.")
+            return@withContext null
+        }
+        copied
     }
 
     private fun documentRootOrNull(context: Context, customRootUri: String): DocumentFile? {
