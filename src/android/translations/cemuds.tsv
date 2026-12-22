@@ -1,425 +1,599 @@
-About title	À propos du titre	Acerca del título
-Above	Au-dessus	Arriba
-AccountId missing (The account is not connected to a NNID/PNID)	AccountId manquant (le compte n’est pas relié à un NNID/PNID)	Falta AccountId (la cuenta no está vinculada a un NNID/PNID)
-Accurate barriers	Barrières précises	Barreras precisas
-Add game path	Ajouter un dossier de jeux	Añadir carpeta de juegos
-Advanced settings	Paramètres avancés	Ajustes avanzados
-Alphabetical	Alphabétique	Alfabético
-Anybody on this network can then watch the screen and touch it.	Toute personne sur ce réseau peut alors voir l’écran et le toucher.	Cualquiera en esta red podrá ver la pantalla y tocarla.
-Are you really sure you want to delete the following entry?	Veux-tu vraiment supprimer l’entrée suivante ?	¿Seguro que quieres eliminar la siguiente entrada?
-Are you sure you want to delete the account {0} with id {1}?	Supprimer le compte {0} avec l’identifiant {1} ?	¿Eliminar la cuenta {0} con el identificador {1}?
-Are you sure you want to exit?	Veux-tu vraiment quitter ?	¿Seguro que quieres salir?
-Audio settings	Audio	Audio
-Author	Auteur	Autor
-Balance Board	Balance Board	Balance Board
-Balanced	Équilibrée	Equilibrada
-Base	Base	Base
-Below	En dessous	Abajo
-Black (true blacks)	Noir (vrais noirs)	Negro (negros puros)
-Blow into the microphone	Souffler dans le micro	Soplar en el micrófono
-Blow mic	Souffle micro	Soplar micro
-Blowing into this console's microphone presses "blow mic". The sound is only measured, never kept.	Souffler dans le micro de cette console appuie sur « souffle micro ». Le son est seulement mesuré, jamais gardé.	Soplar en el micrófono de esta consola pulsa «soplar micro». El sonido solo se mide, nunca se guarda.
-Bring back the saves kept in Gaming Control Center. For each file, the most recent one is kept.	Reprend les sauvegardes gardées dans Gaming Control Center. Pour chaque fichier, le plus récent est gardé.	Recupera las partidas guardadas en Gaming Control Center. De cada archivo se conserva el más reciente.
-Buttons	Boutons	Botones
-CPU mode	Mode du processeur	Modo de CPU
-Cancel compressing title	Annuler la compression du titre	Cancelar la compresión del título
-Cancel installing title	Annuler l’installation du titre	Cancelar la instalación del título
-Carousel	Carrousel	Carrusel
-Cemu's files in the file manager	Les fichiers de Cemu dans le gestionnaire de fichiers	Los archivos de Cemu en el gestor de archivos
-CemuDS-gcc finds this console by itself. Another device can also join this network in its Wi-Fi settings, or by scanning this code.	CemuDS-gcc trouve cette console tout seul. Un autre appareil peut aussi rejoindre ce réseau dans ses réglages Wi-Fi, ou en scannant ce code.	CemuDS-gcc encuentra esta consola por sí solo. Otro dispositivo también puede unirse a esta red en sus ajustes Wi-Fi o escaneando este código.
-Change the player this GamePad plays as	Change le joueur que contrôle ce GamePad	Cambia el jugador que controla este GamePad
-Choose a custom folder to enable manual import and export	Choisis un dossier pour activer l’import et l’export manuels	Elige una carpeta para activar la importación y exportación manual
-Choose a custom folder to enable save sync	Choisis un dossier pour activer la synchro des sauvegardes	Elige una carpeta para activar la sincronización de partidas
-Choose a folder for portable Cemu data. Game saves sync automatically; other data syncs manually.	Choisis un dossier pour les données de Cemu. Les sauvegardes se synchronisent toutes seules ; le reste se copie à la main.	Elige una carpeta para los datos de Cemu. Las partidas se sincronizan solas; el resto se copia a mano.
-Choose custom root	Choisir un dossier personnalisé	Elegir una carpeta propia
-Choose where Cemu stores saves, MLC, settings and cache	Où Cemu range les sauvegardes, le MLC, les réglages et le cache	Dónde guarda Cemu las partidas, el MLC, los ajustes y la caché
-Close emulation before changing data storage or importing manual data.	Ferme le jeu avant de changer le stockage ou d’importer des données.	Cierra el juego antes de cambiar el almacenamiento o importar datos.
-Close emulation before changing the data storage location.	Ferme le jeu avant de changer l’emplacement des données.	Cierra el juego antes de cambiar la ubicación de los datos.
-Close emulation before deleting the previous data location.	Ferme le jeu avant de supprimer l’ancien emplacement.	Cierra el juego antes de eliminar la ubicación anterior.
-Close emulation before exporting manual data.	Ferme le jeu avant d’exporter les données.	Cierra el juego antes de exportar los datos.
-Close emulation before importing manual data.	Ferme le jeu avant d’importer les données.	Cierra el juego antes de importar los datos.
-Close emulation before importing saves.	Ferme le jeu avant d’importer les sauvegardes.	Cierra el juego antes de importar las partidas.
-Compressing title	Compression du titre	Comprimiendo el título
-Configuring custom root...	Mise en place du dossier personnalisé…	Configurando la carpeta…
-Connect	Connecter	Conectar
-Connecting to {0}…	Connexion à {0}…	Conectando con {0}…
-Connection	Connexion	Conexión
-Console language	Langue de la console	Idioma de la consola
-Console without code	Console sans code	Consola sin código
-Console's address	Adresse de la console	Dirección de la consola
-Controller has no motion sensors	La manette n’a pas de capteur de mouvement	El mando no tiene sensores de movimiento
-Controller {0}	Manette {0}	Mando {0}
-Controls	Contrôles	Controles
-Controls the accuracy of floating point multiplication in shaders	Règle la précision des multiplications à virgule flottante dans les shaders	Ajusta la precisión de las multiplicaciones de coma flotante en los shaders
-Convert to WUA	Convertir en WUA	Convertir a WUA
-Copied to clipboard	Copié dans le presse-papiers	Copiado al portapapeles
-Copy game saves from the custom folder into Cemu.	Copie les sauvegardes du dossier personnalisé dans Cemu.	Copia las partidas de la carpeta propia a Cemu.
-Copy settings, controller profiles, and keys from the custom folder. Saves, games, updates, graphic packs, logs, and shader cache are not copied.	Copie les réglages, les profils de manettes et les clés depuis le dossier personnalisé. Rien d’autre n’est copié.	Copia los ajustes, los perfiles de mandos y las claves desde la carpeta propia. No se copia nada más.
-Copy settings, controller profiles, and keys to the custom folder. Saves, games, updates, graphic packs, logs, and shader cache are not copied.	Copie les réglages, les profils de manettes et les clés dans le dossier personnalisé. Rien d’autre n’est copié.	Copia los ajustes, los perfiles de mandos y las claves a la carpeta propia. No se copia nada más.
-Copy the latest game saves to the custom folder.	Copie les dernières sauvegardes dans le dossier personnalisé.	Copia las últimas partidas a la carpeta propia.
-Copying saves to Gaming Control Center...	Copie des sauvegardes dans Gaming Control Center…	Copiando las partidas a Gaming Control Center…
-Couldn't create shortcut for game	Impossible de créer le raccourci du jeu	No se pudo crear el acceso directo del juego
-Create a network to play	Créer un réseau pour jouer	Crear una red para jugar
-Create shortcut	Créer un raccourci	Crear acceso directo
-Current choice	Choix actuel	Elección actual
-Custom driver	Pilote personnalisé	Controlador personalizado
-Custom drivers	Pilotes personnalisés	Controladores personalizados
-Custom root configured. Restart Cemu before launching games from the new location.	Dossier personnalisé en place. Redémarre Cemu avant de lancer un jeu.	Carpeta configurada. Reinicia Cemu antes de iniciar un juego.
-DLC {0}	DLC {0}	DLC {0}
-Data storage	Stockage des données	Almacenamiento de datos
-Day	Jour	Día
-Default app storage	Stockage de l’application	Almacenamiento de la aplicación
-Default app storage configured. Restart Cemu before launching games from the new location.	Stockage de l’application en place. Redémarre Cemu avant de lancer un jeu.	Almacenamiento de la aplicación configurado. Reinicia Cemu antes de iniciar un juego.
-Delete previous data location	Supprimer l’ancien emplacement	Eliminar la ubicación anterior
-Deleted title entry	Entrée supprimée	Entrada eliminada
-Deleting	Suppression	Eliminando
-Deleting previous data location...	Suppression de l’ancien emplacement…	Eliminando la ubicación anterior…
-Deleting: {0}	Suppression : {0}	Eliminando: {0}
-Device controller	Manette de l’appareil	Mando del dispositivo
-Device settings	Réglages de l’appareil	Ajustes del dispositivo
-Dimensions Figure Mover	Déplacer les figurines Dimensions	Mover figuras de Dimensions
-Dimensions Toypad	Dimensions Toypad	Dimensions Toypad
-Dimensions figure	Figurine Dimensions	Figura de Dimensions
-Dimensions figure creator	Créateur de figurines Dimensions	Creador de figuras de Dimensions
-Dimensions figures	Figurines Dimensions	Figuras de Dimensions
-Disabling the accurate barriers option will lead to flickering graphics but may improve performance. It is highly recommended to leave it turned on	Couper les barrières précises fait clignoter l’image, mais peut améliorer les performances. Il est très conseillé de les laisser activées	Desactivar las barreras precisas hace parpadear la imagen, pero puede mejorar el rendimiento. Se recomienda dejarlas activadas
-Display	Affichage	Pantalla
-Do you really want to cancel compressing the title?	Veux-tu vraiment annuler la compression du titre ?	¿Seguro que quieres cancelar la compresión del título?
-Dolphin Bar	Dolphin Bar	Dolphin Bar
-Done	Terminé	Listo
-Downloaded latest graphic packs	Derniers packs graphiques téléchargés	Últimos paquetes gráficos descargados
-Driver already installed	Pilote déjà installé	Controlador ya instalado
-Driver installed successfully	Pilote installé	Controlador instalado
-Driver version	Version du pilote	Versión del controlador
-Edit game profile	Modifier le profil du jeu	Editar perfil del juego
-Edit input positions	Déplacer les commandes	Mover los controles
-Edit input size	Changer la taille des commandes	Cambiar el tamaño de los controles
-Edit inputs	Modifier les commandes	Editar los controles
-Emulate Dimensions Toypad	Émuler le Toypad Dimensions	Emular el Toypad de Dimensions
-Emulate Infinity Base	Émuler la base Infinity	Emular la base Infinity
-Emulate Skylander Portal	Émuler le portail Skylander	Emular el portal Skylander
-Emulated USB Devices	Appareils USB émulés	Dispositivos USB emulados
-Emulated USB device	Appareil USB émulé	Dispositivo USB emulado
-Emulated devices	Appareils émulés	Dispositivos emulados
-Enable audio output for the Wii U Gamepad	Active le son du GamePad de la Wii U	Activa el sonido del GamePad de Wii U
-Enable audio output for the Wii U TV	Active le son de la TV de la Wii U	Activa el sonido de la TV de Wii U
-Enable input overlay	Commandes à l’écran	Controles en pantalla
-Enable motion	Activer les mouvements	Activar el movimiento
-Enable vibrate on touch	Vibrer au toucher	Vibrar al tocar
-Enter the console's address	Taper l’adresse de la console	Escribir la dirección de la consola
-Error installing	Erreur d’installation	Error al instalar
-Error while converting	Erreur de conversion	Error al convertir
-Exit confirmation	Confirmer pour quitter	Confirmar salida
-Exited input edit mode	Modification des commandes terminée	Edición de controles terminada
-Export manual data	Exporter les réglages	Exportar los ajustes
-Export saves to Gaming Control Center automatically	Exporter automatiquement les sauvegardes vers Gaming Control Center	Exportar automáticamente las partidas a Gaming Control Center
-Exporting manual data...	Export des réglages…	Exportando los ajustes…
-External PAD screen	GamePad sur l’écran externe	GamePad en la pantalla externa
-Extra	Autres	Otros
-FPS, CPU and GPU information on screen	Images par seconde, processeur et GPU à l’écran	FPS, CPU y GPU en pantalla
-Failed creating renderer: {0}	Échec de la création du moteur de rendu : {0}	Error al crear el renderizador: {0}
-Failed creating surface: {0}	Échec de la création de la surface : {0}	Error al crear la superficie: {0}
-Failed to create figure	Impossible de créer la figurine	No se pudo crear la figura
-Failed to delete title entry	Impossible de supprimer l’entrée	No se pudo eliminar la entrada
-Failed to download graphic packs	Échec du téléchargement des packs graphiques	Error al descargar los paquetes gráficos
-Failed to initialize	Échec de l’initialisation	Error de inicialización
-Failed to install driver	Échec de l’installation du pilote	Error al instalar el controlador
-Failed to launch title	Impossible de lancer le titre	No se pudo iniciar el título
-Failed to load figure	Impossible de charger la figurine	No se pudo cargar la figura
-Failed to open Cemu folder	Impossible d’ouvrir le dossier de Cemu	No se pudo abrir la carpeta de Cemu
-Failed to open log file	Impossible d’ouvrir le journal	No se pudo abrir el registro
-Favorite	Favori	Favorito
-Favorites first	Favoris en premier	Favoritos primero
-Figure number	Numéro de figurine	Número de figura
-Finished converting	Conversion terminée	Conversión terminada
-Finished installing	Installation terminée	Instalación terminada
-Follow the system	Comme le système	Como el sistema
-Formats	Formats	Formatos
-From GCC	Depuis GCC	Desde GCC
-GPU driver manager	Gestionnaire de pilotes GPU	Gestor de controladores GPU
-Game paths, language, console language	Dossiers de jeux, langue, langue de la console	Carpetas de juegos, idioma, idioma de la consola
-Game saves sync automatically	Les sauvegardes se synchronisent toutes seules	Las partidas se sincronizan solas
-Game saves sync automatically with the custom folder.	Les sauvegardes se synchronisent toutes seules avec le dossier personnalisé.	Las partidas se sincronizan solas con la carpeta propia.
-GamePad position	Position du GamePad	Posición del GamePad
-GamePad sound: {0}%	Son du GamePad : {0} %	Sonido del GamePad: {0} %
-GamePad: waiting for the other device	GamePad : en attente de l’autre appareil	GamePad: esperando al otro dispositivo
-Gamepad	GamePad	GamePad
-Gamepad channels	Canaux du GamePad	Canales del GamePad
-Gamepad volume	Volume du GamePad	Volumen del GamePad
-Games path already added	Dossier de jeux déjà ajouté	Carpeta de juegos ya añadida
-Gaming Control Center controllers	Manettes de Gaming Control Center	Mandos de Gaming Control Center
-Gaming Control Center no longer receives the saves.	Gaming Control Center ne reçoit plus les sauvegardes.	Gaming Control Center ya no recibe las partidas.
-Global	Global	Global
-Graphic API, resolution, upscaling, VSync	API graphique, résolution, mise à l’échelle, synchro verticale	API gráfica, resolución, escalado, VSync
-Graphic packs download	Téléchargement des packs graphiques	Descarga de paquetes gráficos
-Graphics settings	Graphismes	Gráficos
-Grid	Grille	Cuadrícula
-Grid, title on the picture	Grille, titre sur l’image	Cuadrícula, título en la imagen
-Hold the device as you like to play, then tap. Kept for this game.	Tiens l’appareil comme tu aimes jouer, puis appuie. Gardé pour ce jeu.	Sujeta el dispositivo como te guste jugar y toca. Se guarda para este juego.
-Hold the device straight, then tap	Tiens l’appareil droit, puis appuie	Sujeta el dispositivo recto y toca
-Hold to confirm	Maintenir pour confirmer	Mantén pulsado para confirmar
-Home	Home	Home
-Hotkey settings	Raccourcis	Atajos
-Hotkeys, on-screen controls	Raccourcis, commandes à l’écran	Atajos, controles en pantalla
-Hours: {0} Minutes: {1}	Heures : {0} Minutes : {1}	Horas: {0} Minutos: {1}
-ID	ID	ID
-Image quality	Qualité de l’image	Calidad de imagen
-Import manual data	Importer les réglages	Importar los ajustes
-Import saves from Gaming Control Center now	Importer maintenant les sauvegardes de Gaming Control Center	Importar ahora las partidas de Gaming Control Center
-Import saves from custom root	Importer les sauvegardes du dossier personnalisé	Importar las partidas de la carpeta propia
-Importing manual data...	Import des réglages…	Importando los ajustes…
-Importing saves from Gaming Control Center...	Import des sauvegardes de Gaming Control Center…	Importando las partidas de Gaming Control Center…
-Importing saves...	Import des sauvegardes…	Importando las partidas…
-Infinity Base	Base Infinity	Base Infinity
-Infinity figure	Figurine Infinity	Figura de Infinity
-Infinity figure creator	Créateur de figurines Infinity	Creador de figuras de Infinity
-Infinity figures	Figurines Infinity	Figuras de Infinity
-Initializing emulation	Démarrage de l’émulation	Iniciando la emulación
-Input binding	Association de la touche	Asignación del botón
-Input overlay	Commandes à l’écran	Controles en pantalla
-Input overlay settings	Commandes à l’écran	Controles en pantalla
-Input settings	Autres réglages des contrôles	Otros ajustes de control
-Input text	Saisir du texte	Introducir texto
-Inputs opacity	Opacité des commandes	Opacidad de los controles
-Install other GPU drivers	Installer d’autres pilotes GPU	Instalar otros controladores GPU
-Install other GPU drivers, straight from Gaming Control Center's DRIVERs folder	Installer d’autres pilotes GPU, directement depuis le dossier DRIVERs de Gaming Control Center	Instalar otros controladores GPU desde la carpeta DRIVERs de Gaming Control Center
-Installed games, updates, DLC and saves	Jeux installés, mises à jour, DLC et sauvegardes	Juegos instalados, actualizaciones, DLC y partidas
-Installed only	Installés seulement	Solo instalados
-Installing driver in progress	Installation du pilote en cours	Instalando el controlador
-Installing title	Installation du titre	Instalando el título
-Invalid title	Titre invalide	Título no válido
-Its screen next to the TV, or streamed to another device	Son écran à côté de la TV, ou envoyé vers un autre appareil	Su pantalla junto a la TV, o enviada a otro dispositivo
-Join	Rejoindre	Unirse
-Joined. The console appears above in a few seconds.	Réseau rejoint. La console apparaît au-dessus dans quelques secondes.	Conectado. La consola aparecerá arriba en unos segundos.
-Joining {0}…	Connexion à {0}…	Uniéndose a {0}…
-Keep the game saves in GamingControlCenter/SAVEs/wiiu/cemuds, where Gaming Control Center finds them. Choose the SAVEs folder.	Garde les sauvegardes dans GamingControlCenter/SAVEs/wiiu/cemuds, là où Gaming Control Center les trouve. Choisis le dossier SAVEs.	Guarda las partidas en GamingControlCenter/SAVEs/wiiu/cemuds, donde las encuentra Gaming Control Center. Elige la carpeta SAVEs.
-Kotlin libraries:	Bibliothèques Kotlin :	Bibliotecas de Kotlin:
-Last copy to Gaming Control Center	Dernière copie vers Gaming Control Center	Última copia a Gaming Control Center
-Last manual import or export	Dernier import ou export des réglages	Última importación o exportación de ajustes
-Last played	Dernière partie	Última partida
-Last played {0}	Dernière partie : {0}	Última partida: {0}
-Last save sync	Dernière synchro des sauvegardes	Última sincronización de partidas
-Latency: {0}	Latence : {0}	Latencia: {0}
-Leave	Quitter	Salir
-Leave the GamePad	Quitter le GamePad	Salir del GamePad
-Leave the GamePad?	Quitter le GamePad ?	¿Salir del GamePad?
-Left	Gauche	Izquierda
-Left Axis	Stick gauche	Stick izquierdo
-Left joystick	Stick gauche	Stick izquierdo
-Left stick click	Clic du stick gauche	Clic del stick izquierdo
-List with details	Liste détaillée	Lista con detalles
-Load libraries from the cafeLibs directory	Charge les bibliothèques du dossier cafeLibs	Carga las bibliotecas de la carpeta cafeLibs
-Location of the data	Emplacement des données	Ubicación de los datos
-Locations	Emplacements	Ubicaciones
-Lock the touch screen	Verrouiller l’écran tactile	Bloquear la pantalla táctil
-Log file doesn't exist	Il n’y a pas de journal	No hay archivo de registro
-Look for consoles nearby (Wi-Fi Direct)	Chercher les consoles proches (Wi-Fi Direct)	Buscar consolas cercanas (Wi-Fi Direct)
-Looking for a console streaming its GamePad screen (Controller settings, "Show the second screen on it")…	Recherche d’une console qui envoie l’écran de son GamePad (Réglages, Appareils émulés, Wii U GamePad, Stream out)…	Buscando una consola que envíe la pantalla de su GamePad (Ajustes, Dispositivos emulados, Wii U GamePad, Stream out)…
-Looking… On the console: General settings, GamePad position, Stream out, "Create a network to play".	Recherche… Sur la console : Réglages, Appareils émulés, Wii U GamePad, Stream out, « Créer un réseau pour jouer ».	Buscando… En la consola: Ajustes, Dispositivos emulados, Wii U GamePad, Stream out, «Crear una red para jugar».
-Makes the "show screen" button toggle between the TV and gamepad screens. A double tap with two fingers on the game always switches them too.	Le bouton « afficher l’écran » bascule entre la TV et le GamePad. Un double appui à deux doigts sur le jeu les échange toujours aussi.	El botón «mostrar pantalla» alterna entre la TV y el GamePad. Un doble toque con dos dedos en el juego también los cambia siempre.
-Manage list	Gérer la liste	Gestionar la lista
-Manual data exported.	Réglages exportés.	Ajustes exportados.
-Manual data imported. Restart Cemu before launching games.	Réglages importés. Redémarre Cemu avant de lancer un jeu.	Ajustes importados. Reinicia Cemu antes de iniciar un juego.
-Manual data is stored locally	Les réglages sont gardés sur la console	Los ajustes se guardan en la consola
-Many	Plusieurs	Varias
-Migrate data back to default app-specific storage. Restart Cemu after migration.	Ramène les données dans le stockage de l’application. Redémarre Cemu ensuite.	Devuelve los datos al almacenamiento de la aplicación. Reinicia Cemu después.
-Min api	API minimale	API mínima
-Minus	Moins	Menos
-Minutes: {0}	Minutes : {0}	Minutos: {0}
-Motion and vibration	Mouvement et vibration	Movimiento y vibración
-Motion needs the Wii U GamePad type; vibration is on.	Le mouvement demande le type Wii U GamePad ; la vibration est active.	El movimiento necesita el tipo Wii U GamePad; la vibración está activa.
-Move	Déplacer	Mover
-Move here	Déplacer ici	Mover aquí
-Nearest neighbor	Plus proche voisin	Vecino más cercano
-Network service	Service réseau	Servicio de red
-Network: {0}	Réseau : {0}	Red: {0}
-Never	Jamais	Nunca
-Never played	Jamais joué	Nunca jugado
-New code	Nouveau code	Código nuevo
-Night	Nuit	Noche
-No Wi-Fi around?	Pas de Wi-Fi ?	¿Sin Wi-Fi?
-No available figures	Aucune figurine disponible	No hay figuras disponibles
-No controllers available	Aucune manette disponible	No hay mandos disponibles
-No emulated USB device is enabled	Aucun appareil USB émulé n’est activé	No hay ningún dispositivo USB emulado activado
-Not assigned	Pas assigné	Sin asignar
-Not available yet in Cemu for Android	Pas encore disponible dans Cemu pour Android	Aún no disponible en Cemu para Android
-Not enough space	Pas assez d’espace	No hay espacio suficiente
-Not set	Non défini	Sin definir
-Notifications	Notifications	Notificaciones
-OTP and SEEPROM present but no certificate files were found	OTP et SEEPROM présents, mais aucun fichier de certificat trouvé	OTP y SEEPROM presentes, pero no se encontraron certificados
-OTP.bin or SEEPROM.bin is missing	Il manque OTP.bin ou SEEPROM.bin	Falta OTP.bin o SEEPROM.bin
-Off	Désactivé	Desactivado
-Offline	Hors ligne	Sin conexión
-On by default for every controller of this player that has them.	Actifs par défaut sur toutes les manettes de ce joueur qui les ont.	Activos por defecto en todos los mandos de este jugador que los tengan.
-On the other device: CemuDS-gcc, GamePad icon at the top of the game list.	Sur l’autre appareil : CemuDS-gcc, icône du GamePad en haut de la liste des jeux.	En el otro dispositivo: CemuDS-gcc, icono del GamePad arriba de la lista de juegos.
-Online accounts	Comptes en ligne	Cuentas en línea
-Online play is not set up. Follow the guide below to get started	Le jeu en ligne n’est pas configuré. Suis le guide ci-dessous pour commencer	El juego en línea no está configurado. Sigue la guía de abajo para empezar
-Online play requirements	Conditions du jeu en ligne	Requisitos del juego en línea
-Online status	État en ligne	Estado en línea
-Only do this after restarting Cemu and confirming the new data location works.	À faire seulement après avoir redémarré Cemu et vérifié que le nouvel emplacement marche.	Hazlo solo después de reiniciar Cemu y comprobar que la nueva ubicación funciona.
-Only do this when emulation is closed. Cemu will migrate current local data back to default app storage.	À faire seulement quand aucun jeu ne tourne. Cemu ramène les données actuelles dans le stockage de l’application.	Hazlo solo si no hay ningún juego en marcha. Cemu devolverá los datos actuales al almacenamiento de la aplicación.
-Open Cemu folder	Ouvrir le dossier de Cemu	Abrir la carpeta de Cemu
-Operation failed	L’opération a échoué	La operación falló
-Original authors: {0}	Auteurs d’origine : {0}	Autores originales: {0}
-Other input settings	Autres réglages des contrôles	Otros ajustes de control
-Overlay controller	Manette à l’écran	Mando en pantalla
-Overlay settings	Infos à l’écran	Información en pantalla
-Package version	Version du paquet	Versión del paquete
-Pairing code	Code d’appairage	Código de emparejamiento
-Pairing code: {0}	Code d’appairage : {0}	Código de emparejamiento: {0}
-Parsing title content...	Lecture du contenu du titre…	Leyendo el contenido del título…
-Password: {0}	Mot de passe : {0}	Contraseña: {0}
-Path	Chemin	Ruta
-Permission refused.	Autorisation refusée.	Permiso denegado.
-Permission refused: the network cannot be made.	Autorisation refusée : le réseau ne peut pas être créé.	Permiso denegado: no se puede crear la red.
-PersistentId	PersistentId	PersistentId
-Pick a date	Choisir une date	Elegir una fecha
-Pick up and place	Prendre et poser	Coger y colocar
-Play as	Jouer en tant que	Jugar como
-Play with the GamePad of another console	Jouer avec le GamePad d’une autre console	Jugar con el GamePad de otra consola
-Player {0}	Joueur {0}	Jugador {0}
-Players 1 to 8 (with motion and vibration), Gaming Control Center controllers	Joueurs 1 à 8 (avec mouvement et vibration), manettes de Gaming Control Center	Jugadores 1 a 8 (con movimiento y vibración), mandos de Gaming Control Center
-Plus	Plus	Más
-Portuguese	Portugais	Portugués
-Press a button	Appuie sur un bouton	Pulsa un botón
-Press a key combination	Appuie sur une combinaison de touches	Pulsa una combinación de botones
-Previous data location deleted.	Ancien emplacement supprimé.	Ubicación anterior eliminada.
-Processing...	En cours…	Procesando…
-Quit	Quitter	Salir
-Range	Plage	Rango
-Recenter the motion	Recentrer le mouvement	Recentrar el movimiento
-Recently added	Ajoutés récemment	Añadidos recientemente
-Refreshing titles	Mise à jour des titres	Actualizando los títulos
-Remove the shader caches for {0}?	Supprimer les caches de shaders de {0} ?	¿Eliminar las cachés de shaders de {0}?
-Replace TV with PAD (or double tap with two fingers)	Remplacer la TV par le GamePad (ou double appui à deux doigts)	Cambiar la TV por el GamePad (o doble toque con dos dedos)
-Requires Wii U GamePad	Demande le Wii U GamePad	Requiere el Wii U GamePad
-Reset input overlay	Réinitialiser les commandes à l’écran	Restablecer los controles en pantalla
-Resize	Redimensionner	Cambiar tamaño
-Resolution, FPS and other game patches	Résolution, images par seconde et autres modifications des jeux	Resolución, FPS y otros parches de juegos
-Restart Cemu before deleting the previous data location.	Redémarre Cemu avant de supprimer l’ancien emplacement.	Reinicia Cemu antes de eliminar la ubicación anterior.
-Restart Cemu to activate the configured storage location.	Redémarre Cemu pour utiliser l’emplacement choisi.	Reinicia Cemu para usar la ubicación elegida.
-Restart Cemu to finish changing the storage location.	Redémarre Cemu pour terminer le changement d’emplacement.	Reinicia Cemu para terminar el cambio de ubicación.
-Right	Droite	Derecha
-Right Axis	Stick droit	Stick derecho
-Right joystick	Stick droit	Stick derecho
-Right stick click	Clic du stick droit	Clic del stick derecho
-Rotate external screen left	Tourner l’écran externe à gauche	Girar la pantalla externa a la izquierda
-Rumble	Vibration	Vibración
-Rumble (no motor in this controller: the console vibrates)	Vibration (pas de moteur dans cette manette : la console vibre)	Vibración (este mando no tiene motor: vibra la consola)
-Saves already up to date.	Sauvegardes déjà à jour.	Partidas ya actualizadas.
-Saves are copied to GamingControlCenter/SAVEs/wiiu/cemuds after each game, keeping the most recent file. Tap to copy them now.	Les sauvegardes sont copiées dans GamingControlCenter/SAVEs/wiiu/cemuds après chaque partie, en gardant le fichier le plus récent. Appuie pour les copier maintenant.	Las partidas se copian a GamingControlCenter/SAVEs/wiiu/cemuds después de cada juego, conservando el archivo más reciente. Toca para copiarlas ahora.
-Saves copied to Gaming Control Center.	Sauvegardes copiées dans Gaming Control Center.	Partidas copiadas a Gaming Control Center.
-Saves imported from custom root.	Sauvegardes importées du dossier personnalisé.	Partidas importadas de la carpeta propia.
-Saves synced.	Sauvegardes synchronisées.	Partidas sincronizadas.
-Search games	Chercher un jeu	Buscar juegos
-Search graphic packs	Chercher un pack graphique	Buscar paquetes gráficos
-Search titles	Chercher un titre	Buscar títulos
-Select	Choisir	Elegir
-Select a controller	Choisir une manette	Elegir un mando
-Select a figure	Choisir une figurine	Elegir una figura
-Selected account is a valid online account	Le compte choisi est un compte en ligne valide	La cuenta elegida es una cuenta en línea válida
-Selected account is not linked to a NNID or PNID	Le compte choisi n’est pas relié à un NNID ou PNID	La cuenta elegida no está vinculada a un NNID o PNID
-Set this position as the centre	Prendre cette position comme centre	Usar esta posición como centro
-Set up your controllers as you like: streaming does not change them. The other device becomes the Wii U GamePad. If one of your controllers is already a GamePad, both share it.	Règle tes manettes comme tu veux : l’envoi ne les change pas. L’autre appareil devient le Wii U GamePad. Si une de tes manettes est déjà un GamePad, les deux le partagent.	Configura tus mandos como quieras: el envío no los cambia. El otro dispositivo pasa a ser el Wii U GamePad. Si uno de tus mandos ya es un GamePad, ambos lo comparten.
-Settings, controller profiles, and keys sync only when you tap import or export	Les réglages, profils de manettes et clés ne se copient que par import ou export	Los ajustes, perfiles de mandos y claves solo se copian al importar o exportar
-Setup all inputs	Tout assigner	Asignar todo
-Share Cemu's log to debug issues	Partager le journal de Cemu pour comprendre un problème	Compartir el registro de Cemu para analizar problemas
-Share log file	Partager le journal	Compartir el registro
-Sharp	Nette	Nítida
-Show Emulated USB Devices dialog	Afficher les appareils USB émulés	Mostrar los dispositivos USB emulados
-Show PAD	Afficher le GamePad	Mostrar el GamePad
-Show game titles	Afficher les titres des jeux	Mostrar los títulos de los juegos
-Show input overlay	Afficher les commandes à l’écran	Mostrar los controles en pantalla
-Show online status	Afficher l’état en ligne	Mostrar el estado en línea
-Shown on the console, under "Show the second screen on it".	Affiché sur la console, dans Wii U GamePad.	Se muestra en la consola, en Wii U GamePad.
-Skylander Portal	Portail Skylander	Portal Skylander
-Skylander figure	Figurine Skylander	Figura Skylander
-Skylander figure creator	Créateur de figurines Skylander	Creador de figuras Skylander
-Skylanders Portal	Portail Skylanders	Portal Skylanders
-Skylanders figures	Figurines Skylanders	Figuras Skylanders
-Smooth	Fluide	Fluida
-Sort	Trier	Ordenar
-Starting...	Démarrage…	Iniciando…
-Stop the network	Arrêter le réseau	Detener la red
-Stop using Gaming Control Center	Ne plus utiliser Gaming Control Center	Dejar de usar Gaming Control Center
-Stream out (another device)	Stream out (autre appareil)	Stream out (otro dispositivo)
-Swap screens	Inverser les écrans	Intercambiar pantallas
-Switching to default app storage...	Retour au stockage de l’application…	Volviendo al almacenamiento de la aplicación…
-Sync saves now	Synchroniser les sauvegardes maintenant	Sincronizar las partidas ahora
-Syncing saves...	Synchronisation des sauvegardes…	Sincronizando las partidas…
-System	Système	Sistema
-System driver	Pilote du système	Controlador del sistema
-TV and GamePad: volume, channels, latency	TV et GamePad : volume, canaux, latence	TV y GamePad: volumen, canales, latencia
-TV channels	Canaux de la TV	Canales de la TV
-TV volume	Volume de la TV	Volumen de la TV
-The GamePad's sound plays on this device	Le son du GamePad sort de cet appareil	El sonido del GamePad sale por este dispositivo
-The code is shown on the console's screen while the game waits, and in General settings, GamePad position.	Le code est affiché sur l’écran de la console pendant que le jeu attend, et dans Réglages, Appareils émulés, Wii U GamePad.	El código aparece en la pantalla de la consola mientras el juego espera, y en Ajustes, Dispositivos emulados, Wii U GamePad.
-The following content will be converted to a compressed Wii U archive file (.wua)	Le contenu suivant sera converti en archive Wii U compressée (.wua)	El siguiente contenido se convertirá en un archivo comprimido de Wii U (.wua)
-The persistent id must be greater than {0}!	L’identifiant persistant doit être plus grand que {0} !	¡El identificador persistente debe ser mayor que {0}!
-The persistent id {0} is already in use by account {1}!	L’identifiant persistant {0} est déjà utilisé par le compte {1} !	¡El identificador persistente {0} ya lo usa la cuenta {1}!
-The saves already copied stay in Gaming Control Center.	Les sauvegardes déjà copiées restent dans Gaming Control Center.	Las partidas ya copiadas permanecen en Gaming Control Center.
-Theme	Thème	Tema
-There is no previous data location to delete.	Il n’y a pas d’ancien emplacement à supprimer.	No hay ninguna ubicación anterior que eliminar.
-This console can make its own network. The other devices join it from their "WiiU GamePad" icons, by this console's name.	Cette console peut créer son propre réseau. Les autres appareils le rejoignent depuis leur icône « Connecter », avec le nom de cette console.	Esta consola puede crear su propia red. Los demás dispositivos se unen desde su icono «Conectar», con el nombre de esta consola.
-This console's address: {0}	Adresse de cette console : {0}	Dirección de esta consola: {0}
-This console's rumble	Vibration de cette console	Vibración de esta consola
-This device stops being the GamePad. The game goes on on the console.	Cet appareil ne sera plus le GamePad. Le jeu continue sur la console.	Este dispositivo dejará de ser el GamePad. El juego sigue en la consola.
-This updates local settings, controller profiles, and keys from the custom folder. Saves, games, updates, graphic packs, logs, account data, and shader cache are not replaced by this action.	Remplace les réglages, les profils de manettes et les clés par ceux du dossier personnalisé. Rien d’autre n’est remplacé.	Reemplaza los ajustes, los perfiles de mandos y las claves por los de la carpeta propia. No se reemplaza nada más.
-Thread quantum	Quantum des threads	Quantum de hilos
-Title manager	Gestionnaire de titres	Gestor de títulos
-Title name	Nom du titre	Nombre del título
-To use motion input, the controller type must be set to Wii U GamePad	Pour utiliser le mouvement, le type de manette doit être Wii U GamePad	Para usar el movimiento, el tipo de mando debe ser Wii U GamePad
-Toggle menu	Ouvrir ou fermer le menu	Abrir o cerrar el menú
-Toggle screen	Basculer l’écran	Alternar pantalla
-Touches are ignored, buttons still work	Les appuis à l’écran sont ignorés, les boutons marchent toujours	Se ignoran los toques; los botones siguen funcionando
-Trigger	Gâchette	Gatillo
-Trigger an input to bind it to {0}	Appuie sur une touche pour l’assigner à {0}	Pulsa un botón para asignarlo a {0}
-Type the code shown on the console's screen.	Tape le code affiché sur l’écran de la console.	Escribe el código que aparece en la pantalla de la consola.
-Types	Types	Tipos
-Unable to configure custom root.	Impossible d’utiliser ce dossier.	No se pudo configurar la carpeta.
-Unable to copy the saves to Gaming Control Center.	Impossible de copier les sauvegardes dans Gaming Control Center.	No se pudieron copiar las partidas a Gaming Control Center.
-Unable to delete previous data location.	Impossible de supprimer l’ancien emplacement.	No se pudo eliminar la ubicación anterior.
-Unable to export manual data.	Impossible d’exporter les réglages.	No se pudieron exportar los ajustes.
-Unable to import manual data.	Impossible d’importer les réglages.	No se pudieron importar los ajustes.
-Unable to import saves.	Impossible d’importer les sauvegardes.	No se pudieron importar las partidas.
-Unable to import the saves from Gaming Control Center.	Impossible d’importer les sauvegardes de Gaming Control Center.	No se pudieron importar las partidas de Gaming Control Center.
-Unable to launch game\nPath: {0}	Impossible de lancer le jeu\nChemin : {0}	No se pudo iniciar el juego\nRuta: {0}
-Unable to sync saves. Check SAF access.	Impossible de synchroniser les sauvegardes. Vérifie l’accès au dossier.	No se pudieron sincronizar las partidas. Comprueba el acceso a la carpeta.
-Unable to use default app storage.	Impossible d’utiliser le stockage de l’application.	No se pudo usar el almacenamiento de la aplicación.
-Unsynced save changes	Sauvegardes pas encore synchronisées	Partidas sin sincronizar
-Use default	Utiliser	Usar
-Use default app storage	Utiliser le stockage de l’application	Usar el almacenamiento de la aplicación
-Used libraries:	Bibliothèques utilisées :	Bibliotecas utilizadas:
-Using default app storage.	Stockage de l’application utilisé.	Se usa el almacenamiento de la aplicación.
-Usual centre (upright)	Centre habituel (appareil droit)	Centro habitual (vertical)
-Variant	Variante	Variante
-Vendor	Fabricant	Fabricante
-Version {0}	Version {0}	Versión {0}
-Version, credits and licences	Version, crédits et licences	Versión, créditos y licencias
-Version: {0}	Version : {0}	Versión: {0}
-Vibrate	Vibrer	Vibrar
-Vibration: {0}%	Vibration : {0} %	Vibración: {0} %
-Virtual-P1 to Virtual-P8 always go to players 1 to 8.	Virtual-P1 à Virtual-P8 vont toujours aux joueurs 1 à 8.	Virtual-P1 a Virtual-P8 siempre van a los jugadores 1 a 8.
-Visible Inputs	Commandes visibles	Controles visibles
-WUHB	WUHB	WUHB
-Wii U Classic Controller	Wii U Classic Controller	Wii U Classic Controller
-Wii U GamePad	Wii U GamePad	Wii U GamePad
-Wii U GamePad, Skylander Portal, Infinity Base, Dimensions Toypad…	Wii U GamePad, portail Skylander, base Infinity, Toypad Dimensions…	Wii U GamePad, portal Skylander, base Infinity, Toypad de Dimensions…
-Wii U Home button	Bouton Home de la Wii U	Botón Home de Wii U
-Wii U Pro Controller	Wii U Pro Controller	Wii U Pro Controller
-Wii U settings	Réglages Wii U	Ajustes de Wii U
-Wii U, graphics, audio, overlay, account	Wii U, graphismes, audio, infos à l’écran, compte	Wii U, gráficos, audio, información en pantalla, cuenta
-WiiU GamePad Player {0}	WiiU GamePad joueur {0}	WiiU GamePad jugador {0}
-Wiimote	Wiimote	Wiimote
-Without pairing code	Sans code d’appairage	Sin código de emparejamiento
-Wrong code. The code is shown on the console's screen while the game waits, and in General settings, GamePad position.	Mauvais code. Le code est affiché sur l’écran de la console pendant que le jeu attend, et dans Réglages, Appareils émulés, Wii U GamePad.	Código incorrecto. El código aparece en la pantalla de la consola mientras el juego espera, y en Ajustes, Dispositivos emulados, Wii U GamePad.
-code {0}	code {0}	código {0}
-network {0}	réseau {0}	red {0}
-otp.bin missing in Cemu directory	otp.bin manque dans le dossier de Cemu	Falta otp.bin en la carpeta de Cemu
-seeprom.bin missing in Cemu directory	seeprom.bin manque dans le dossier de Cemu	Falta seeprom.bin en la carpeta de Cemu
-without code	sans code	sin código
-{0} h {1} min	{0} h {1} min	{0} h {1} min
-{0} images/s	{0} images/s	{0} imágenes/s
-{0} min	{0} min	{0} min
-{0} save file(s) imported from Gaming Control Center.	{0} fichier(s) de sauvegarde importé(s) depuis Gaming Control Center.	{0} archivo(s) de guardado importado(s) desde Gaming Control Center.
-{0}: all inputs set	{0} : toutes les touches sont assignées	{0}: todos los botones asignados
+3D box	Jaquette 3D	Carátula 3D	Copertina 3D	3D-Cover	3D 封面	3D-обложка	3D-kansikuva
+About Cemu							Tietoja Cemusta
+About title	À propos du titre	Acerca del título	Informazioni sul titolo	Über den Titel	关于此游戏	О игре	Tietoja pelistä
+Above	Au-dessus	Arriba	Sopra	Darüber	上方	Сверху	Yläpuolella
+Account information							Tilin tiedot
+Account name may not be empty!							Tilin nimi ei voi olla tyhjä!
+Account settings							Tiliasetukset
+AccountId missing (The account is not connected to a NNID/PNID)	AccountId manquant (le compte n’est pas relié à un NNID/PNID)	Falta AccountId (la cuenta no está vinculada a un NNID/PNID)	AccountId mancante (l'account non è collegato a un NNID/PNID)		缺少 AccountId(帐户未关联 NNID/PNID)		AccountId puuttuu (tiliä ei ole yhdistetty NNID/PNID-tunnukseen)
+AccountPasswordCache is empty (The remember password option on your Wii U must be enabled for this account before dumping it)							AccountPasswordCache on tyhjä (Muista salasana -asetuksen on oltava käytössä tällä tilillä Wii U:ssa ennen vedostamista)
+Accurate barriers	Barrières précises	Barreras precisas	Barriere accurate	Genaue Barrieren	精确同步屏障	Точные барьеры	Tarkat esteet
+Active account							Aktiivinen tili
+Active preset							Aktiivinen esiasetus
+Add game path	Ajouter un dossier de jeux	Añadir carpeta de juegos	Aggiungi cartella dei giochi	Spielordner hinzufügen	添加游戏路径	Добавить папку с играми	Lisää pelikansio
+Add the root directory of your game(s). It will scan all directories in it for games							Lisää peliesi juurikansio. Kaikki sen kansiot käydään läpi pelien löytämiseksi
+Advanced settings	Paramètres avancés	Ajustes avanzados	Impostazioni avanzate	Erweiterte Einstellungen	高级设置	Расширенные настройки	Lisäasetukset
+Alphabetical	Alphabétique	Alfabético	Alfabetico	Alphabetisch	按字母顺序	По алфавиту	Aakkosjärjestys
+Anybody on this network can then watch the screen and touch it.	Toute personne sur ce réseau peut alors voir l’écran et le toucher.	Cualquiera en esta red podrá ver la pantalla y tocarla.	Chiunque su questa rete potrà guardare lo schermo e toccarlo.	Jeder in diesem Netzwerk kann dann den Bildschirm sehen und bedienen.	此网络中的任何人都可以观看并触控屏幕。	Любой в этой сети сможет видеть экран и касаться его.	Kuka tahansa tässä verkossa voi silloin katsella näyttöä ja koskettaa sitä.
+Are you really sure you want to delete the following entry?	Veux-tu vraiment supprimer l’entrée suivante ?	¿Seguro que quieres eliminar la siguiente entrada?	Vuoi davvero eliminare la voce seguente?	Möchtest du den folgenden Eintrag wirklich löschen?	确定要删除以下条目吗?	Вы действительно хотите удалить следующую запись?	Haluatko varmasti poistaa seuraavan kohteen?
+Are you sure you want to delete the account {0} with id {1}?	Supprimer le compte {0} avec l’identifiant {1} ?	¿Eliminar la cuenta {0} con el identificador {1}?	Vuoi davvero eliminare l'account {0} con ID {1}?	Möchtest du das Konto {0} mit der ID {1} wirklich löschen?	确定要删除 ID 为 {1} 的帐户 {0} 吗?	Вы действительно хотите удалить аккаунт {0} с ID {1}?	Haluatko varmasti poistaa tilin {0}, jonka tunnus on {1}?
+Are you sure you want to exit?	Veux-tu vraiment quitter ?	¿Seguro que quieres salir?	Vuoi davvero uscire?	Möchtest du wirklich beenden?	确定要退出吗?	Вы действительно хотите выйти?	Haluatko varmasti poistua?
+Async shader compile							Asynkroninen varjostinten kääntäminen
+Audio settings	Audio	Audio	Impostazioni audio	Audioeinstellungen	音频设置	Настройки звука	Ääniasetukset
+Australia							Australia
+Author	Auteur	Autor	Autore	Autor	作者	Автор	Tekijä
+Auto							Automaattinen
+Auto (recommended)							Automaattinen (suositus)
+Axis							Akseli
+Balance Board	Balance Board	Balance Board	Balance Board	Balance Board	平衡板	Balance Board	Balance Board
+Balanced	Équilibrée	Equilibrada	Bilanciata	Ausgewogen	均衡	Сбалансированно	Tasapainoinen
+Base	Base	Base	Base	Basis	本体	Основа	Perus
+Base game							Peruspeli
+Below	En dessous	Abajo	Sotto	Darunter	下方	Снизу	Alapuolella
+Bicubic							Bikuutiollinen
+Bilinear				Bilinear			Bilineaarinen
+Birthday							Syntymäpäivä
+Black (true blacks)	Noir (vrais noirs)	Negro (negros puros)	Nero (neri assoluti)	Schwarz (echtes Schwarz)	纯黑	Чёрная (настоящий чёрный)	Musta (täysin musta)
+Blow into the microphone	Souffler dans le micro	Soplar en el micrófono	Soffia nel microfono	Ins Mikrofon pusten	向麦克风吹气	Дуть в микрофон	Puhalla mikrofoniin
+Blow mic	Souffle micro	Soplar micro	Soffia nel microfono	Mikrofon anpusten	麦克风吹气	Дуть в микрофон	Mikrofoniin puhallus
+Blowing into this console's microphone presses \"blow mic\". The sound is only measured, never kept.	Souffler dans le micro de cette console appuie sur « souffle micro ». Le son est seulement mesuré, jamais gardé.	Soplar en el micrófono de esta consola pulsa «soplar micro». El sonido solo se mide, nunca se guarda.	Soffiare nel microfono di questa console attiva \"soffia\". Il suono viene solo misurato, mai conservato.	Pusten ins Mikrofon dieser Konsole drückt „Mikrofon pusten“. Der Ton wird nur gemessen, nie gespeichert.	向本机麦克风吹气会触发“麦克风”。声音仅用于测量,绝不保存。	Дуновение в микрофон этой консоли нажимает «имитация микрофона». Звук только измеряется и никогда не сохраняется.	Tämän konsolin mikrofoniin puhaltaminen painaa ”puhallus” -painiketta. Ääni vain mitataan, sitä ei koskaan tallenneta.
+Bottom center							Alhaalla keskellä
+Bottom left							Alhaalla vasemmalla
+Bottom right							Alhaalla oikealla
+Box	Jaquette	Carátula	Copertina	Cover	封面	Обложка	Kansikuva
+Boxes downloaded from ScreenScraper.fr	Jaquettes téléchargées sur ScreenScraper.fr	Carátulas descargadas de ScreenScraper.fr	Copertine scaricate da ScreenScraper.fr	Cover von ScreenScraper.fr heruntergeladen	封面下载自 ScreenScraper.fr	Обложки загружены с ScreenScraper.fr	Kansikuvat ladattu ScreenScraper.fr-sivustolta
+Bring back the saves kept in Gaming Control Center. For each file, the most recent one is kept.	Reprend les sauvegardes gardées dans Gaming Control Center. Pour chaque fichier, le plus récent est gardé.	Recupera las partidas guardadas en Gaming Control Center. De cada archivo se conserva el más reciente.	Recupera i salvataggi conservati in Gaming Control Center. Per ogni file viene mantenuto il più recente.	Holt die in Gaming Control Center aufbewahrten Spielstände zurück. Von jeder Datei bleibt die neueste erhalten.	取回保存在 Gaming Control Center 中的存档。每个文件保留最新的版本。	Вернуть сохранения из Gaming Control Center. Для каждого файла остаётся самая новая версия.	Tuo takaisin Gaming Control Centerissä säilytetyt tallennukset. Kustakin tiedostosta säilytetään uusin.
+Buttons	Boutons	Botones	Pulsanti	Tasten	按键	Кнопки	Painikkeet
+CPU mode	Mode du processeur	Modo de CPU	Modalità CPU	CPU-Modus	CPU 模式	Режим ЦП	Suoritintila
+CPU usage							Suorittimen käyttö
+CPU usage of Cemu in percent							Cemun suoritinkäyttö prosentteina
+Cancel							Peruuta
+Cancel compressing title	Annuler la compression du titre	Cancelar la compresión del título	Annulla la compressione del titolo	Komprimieren des Titels abbrechen	取消压缩游戏	Отменить сжатие игры	Peruuta pelin pakkaus
+Cancel installing title	Annuler l’installation du titre	Cancelar la instalación del título	Annulla l'installazione del titolo	Installation des Titels abbrechen	取消安装游戏	Отменить установку игры	Peruuta pelin asennus
+Carousel	Carrousel	Carrusel	Carosello	Karussell	轮播	Карусель	Karuselli
+Cemu RAM usage in MB							Cemun RAM-muistin käyttö megatavuina
+Cemu is a Wii U emulator.\n\nWii and Wii U are trademarks of Nintendo.\nCemu is not affiliated with Nintendo.							Cemu on Wii U -emulaattori.\n\nWii ja Wii U ovat Nintendon tavaramerkkejä.\nCemulla ei ole yhteyttä Nintendoon.
+Cemu's files in the file manager	Les fichiers de Cemu dans le gestionnaire de fichiers	Los archivos de Cemu en el gestor de archivos	I file di Cemu nel gestore file	Cemus Dateien im Dateimanager	在文件管理器中查看 Cemu 的文件	Файлы Cemu в файловом менеджере	Cemun tiedostot tiedostonhallinnassa
+CemuDS-gcc finds this console by itself. Another device can also join this network in its Wi-Fi settings, or by scanning this code.	CemuDS-gcc trouve cette console tout seul. Un autre appareil peut aussi rejoindre ce réseau dans ses réglages Wi-Fi, ou en scannant ce code.	CemuDS-gcc encuentra esta consola por sí solo. Otro dispositivo también puede unirse a esta red en sus ajustes Wi-Fi o escaneando este código.	CemuDS-gcc trova questa console da solo. Un altro dispositivo può anche unirsi a questa rete dalle impostazioni Wi-Fi o scansionando questo codice.	CemuDS-gcc findet diese Konsole von selbst. Ein anderes Gerät kann diesem Netzwerk auch über seine WLAN-Einstellungen oder durch Scannen dieses Codes beitreten.	CemuDS-gcc 会自动找到本机。其他设备也可以在 Wi-Fi 设置中或扫描此二维码加入该网络。	CemuDS-gcc находит эту консоль сам. Другое устройство может также подключиться к этой сети в настройках Wi-Fi или отсканировав этот код.	CemuDS-gcc löytää tämän konsolin itse. Toinen laite voi liittyä tähän verkkoon myös Wi-Fi-asetuksistaan tai skannaamalla tämän koodin.
+Change the player this GamePad plays as	Change le joueur que contrôle ce GamePad	Cambia el jugador que controla este GamePad	Cambia il giocatore controllato da questo GamePad	Ändert, als welcher Spieler dieses GamePad spielt	更改此 GamePad 对应的玩家	Сменить игрока, за которого играет этот GamePad	Vaihda pelaaja, jona tämä GamePad pelaa
+Checking version...							Tarkistetaan versiota...
+China							Kiina
+Chinese							Kiina
+Choose a custom folder to enable manual import and export	Choisis un dossier pour activer l’import et l’export manuels	Elige una carpeta para activar la importación y exportación manual	Scegli una cartella personalizzata per attivare importazione ed esportazione manuali	Wähle einen eigenen Ordner, um manuellen Import und Export zu aktivieren	选择自定义文件夹以启用手动导入和导出	Выберите свою папку, чтобы включить ручной импорт и экспорт	Valitse oma kansio, jotta voit tuoda ja viedä käsin
+Choose a custom folder to enable save sync	Choisis un dossier pour activer la synchro des sauvegardes	Elige una carpeta para activar la sincronización de partidas	Scegli una cartella personalizzata per attivare la sincronizzazione dei salvataggi	Wähle einen eigenen Ordner, um die Spielstand-Synchronisierung zu aktivieren	选择自定义文件夹以启用存档同步	Выберите свою папку, чтобы включить синхронизацию сохранений	Valitse oma kansio, jotta tallennusten synkronointi toimii
+Choose a folder for portable Cemu data. Game saves sync automatically; other data syncs manually.	Choisis un dossier pour les données de Cemu. Les sauvegardes se synchronisent toutes seules ; le reste se copie à la main.	Elige una carpeta para los datos de Cemu. Las partidas se sincronizan solas; el resto se copia a mano.	Scegli una cartella per i dati portatili di Cemu. I salvataggi si sincronizzano da soli; gli altri dati manualmente.	Wähle einen Ordner für portable Cemu-Daten. Spielstände werden automatisch synchronisiert, andere Daten manuell.	选择用于存放 Cemu 便携数据的文件夹。存档自动同步;其他数据需手动同步。	Выберите папку для переносимых данных Cemu. Сохранения синхронизируются автоматически, остальные данные — вручную.	Valitse kansio Cemun siirrettäville tiedoille. Pelitallennukset synkronoidaan automaattisesti, muut tiedot käsin.
+Choose custom root	Choisir un dossier personnalisé	Elegir una carpeta propia	Scegli cartella personalizzata	Eigenen Stammordner wählen	选择自定义根目录	Выбрать свою корневую папку	Valitse oma juurikansio
+Choose where Cemu stores saves, MLC, settings and cache	Où Cemu range les sauvegardes, le MLC, les réglages et le cache	Dónde guarda Cemu las partidas, el MLC, los ajustes y la caché	Scegli dove Cemu conserva salvataggi, MLC, impostazioni e cache	Wähle, wo Cemu Spielstände, MLC, Einstellungen und Cache speichert	选择 Cemu 存放存档、MLC、设置和缓存的位置	Выберите, где Cemu хранит сохранения, MLC, настройки и кэш	Valitse, minne Cemu tallentaa tallennukset, MLC:n, asetukset ja välimuistin
+Clear							Tyhjennä
+Close							Sulje
+Close emulation before changing data storage or importing manual data.	Ferme le jeu avant de changer le stockage ou d’importer des données.	Cierra el juego antes de cambiar el almacenamiento o importar datos.	Chiudi l'emulazione prima di cambiare l'archiviazione dei dati o importare dati manualmente.	Beende die Emulation, bevor du den Datenspeicher änderst oder Daten manuell importierst.	更改数据存储或手动导入数据前,请先关闭模拟。	Закройте эмуляцию, прежде чем менять хранилище данных или импортировать данные вручную.	Sulje emulointi ennen tietojen tallennuspaikan vaihtamista tai tietojen tuontia käsin.
+Close emulation before changing the data storage location.	Ferme le jeu avant de changer l’emplacement des données.	Cierra el juego antes de cambiar la ubicación de los datos.	Chiudi l'emulazione prima di cambiare la posizione dei dati.	Beende die Emulation, bevor du den Speicherort der Daten änderst.	更改数据存储位置前,请先关闭模拟。	Закройте эмуляцию, прежде чем менять место хранения данных.	Sulje emulointi ennen tietojen sijainnin vaihtamista.
+Close emulation before deleting the previous data location.	Ferme le jeu avant de supprimer l’ancien emplacement.	Cierra el juego antes de eliminar la ubicación anterior.	Chiudi l'emulazione prima di eliminare la posizione precedente dei dati.	Beende die Emulation, bevor du den vorherigen Speicherort löschst.	删除先前的数据位置前,请先关闭模拟。	Закройте эмуляцию, прежде чем удалять прежнее место хранения данных.	Sulje emulointi ennen aiemman tietosijainnin poistamista.
+Close emulation before exporting manual data.	Ferme le jeu avant d’exporter les données.	Cierra el juego antes de exportar los datos.	Chiudi l'emulazione prima di esportare i dati manualmente.	Beende die Emulation, bevor du Daten manuell exportierst.	手动导出数据前,请先关闭模拟。	Закройте эмуляцию, прежде чем экспортировать данные вручную.	Sulje emulointi ennen tietojen vientiä käsin.
+Close emulation before importing manual data.	Ferme le jeu avant d’importer les données.	Cierra el juego antes de importar los datos.	Chiudi l'emulazione prima di importare i dati manualmente.	Beende die Emulation, bevor du Daten manuell importierst.	手动导入数据前,请先关闭模拟。	Закройте эмуляцию, прежде чем импортировать данные вручную.	Sulje emulointi ennen tietojen tuontia käsin.
+Close emulation before importing saves.	Ferme le jeu avant d’importer les sauvegardes.	Cierra el juego antes de importar las partidas.	Chiudi l'emulazione prima di importare i salvataggi.	Beende die Emulation, bevor du Spielstände importierst.	导入存档前,请先关闭模拟。	Закройте эмуляцию, прежде чем импортировать сохранения.	Sulje emulointi ennen tallennusten tuontia.
+Collecting list of files...							Kerätään tiedostoluetteloa...
+Compressing title	Compression du titre	Comprimiendo el título	Compressione del titolo	Titel wird komprimiert	正在压缩游戏	Сжатие игры	Pakataan peliä
+Configuring custom root...	Mise en place du dossier personnalisé…	Configurando la carpeta…	Configurazione della cartella personalizzata...	Eigener Stammordner wird eingerichtet...	正在配置自定义根目录...	Настройка своей корневой папки...	Määritetään omaa juurikansiota...
+Confirmation							Vahvistus
+Connect	Connecter	Conectar					Yhdistä
+Connecting to {0}…	Connexion à {0}…	Conectando con {0}…	Connessione a {0}…	Verbindung mit {0}…	正在连接到 {0}…	Подключение к {0}…	Yhdistetään: {0}…
+Connection	Connexion	Conexión	Connessione	Verbindung	连接	Соединение	Yhteys
+Console language	Langue de la console	Idioma de la consola	Lingua della console	Konsolensprache	主机语言	Язык консоли	Konsolin kieli
+Console without code	Console sans code	Consola sin código	Console senza codice	Konsole ohne Code	无需配对码的主机	Консоль без кода	Konsoli ilman koodia
+Console's address	Adresse de la console	Dirección de la consola	Indirizzo della console	Adresse der Konsole	主机地址	Адрес консоли	Konsolin osoite
+Controller							Ohjain
+Controller has no motion sensors	La manette n’a pas de capteur de mouvement	El mando no tiene sensores de movimiento	Il controller non ha sensori di movimento	Der Controller hat keine Bewegungssensoren	控制器没有体感传感器	В контроллере нет датчиков движения	Ohjaimessa ei ole liiketunnistimia
+Controller profiles							Ohjainprofiilit
+Controller settings							Ohjaimen asetukset
+Controller {0}	Manette {0}	Mando {0}	Controller {0}	Controller {0}	控制器 {0}	Контроллер {0}	Ohjain {0}
+Controls	Contrôles	Controles	Controlli	Steuerung	控制	Управление	Ohjaus
+Controls the accuracy of floating point multiplication in shaders	Règle la précision des multiplications à virgule flottante dans les shaders	Ajusta la precisión de las multiplicaciones de coma flotante en los shaders	Controlla la precisione della moltiplicazione in virgola mobile negli shader	Bestimmt die Genauigkeit der Gleitkomma-Multiplikation in Shadern	控制着色器中浮点乘法的精度	Управляет точностью умножения с плавающей запятой в шейдерах	Määrittää liukulukukertolaskun tarkkuuden varjostimissa
+Convert to WUA	Convertir en WUA	Convertir a WUA	Converti in WUA	In WUA umwandeln	转换为 WUA	Преобразовать в WUA	Muunna WUA-muotoon
+Converting files...							Muunnetaan tiedostoja...
+Copied to clipboard	Copié dans le presse-papiers	Copiado al portapapeles	Copiato negli appunti	In die Zwischenablage kopiert	已复制到剪贴板	Скопировано в буфер обмена	Kopioitu leikepöydälle
+Copy game saves from the custom folder into Cemu.	Copie les sauvegardes du dossier personnalisé dans Cemu.	Copia las partidas de la carpeta propia a Cemu.	Copia i salvataggi dalla cartella personalizzata in Cemu.	Kopiert Spielstände aus dem eigenen Ordner in Cemu.	将存档从自定义文件夹复制到 Cemu。	Скопировать сохранения из своей папки в Cemu.	Kopioi pelitallennukset omasta kansiosta Cemuun.
+Copy settings, controller profiles, and keys from the custom folder. Saves, games, updates, graphic packs, logs, and shader cache are not copied.	Copie les réglages, les profils de manettes et les clés depuis le dossier personnalisé. Rien d’autre n’est copié.	Copia los ajustes, los perfiles de mandos y las claves desde la carpeta propia. No se copia nada más.	Copia impostazioni, profili dei controller e chiavi dalla cartella personalizzata. Salvataggi, giochi, aggiornamenti, pacchetti grafici, log e cache degli shader non vengono copiati.	Kopiert Einstellungen, Controller-Profile und Schlüssel aus dem eigenen Ordner. Spielstände, Spiele, Updates, Grafikpacks, Protokolle und Shader-Cache werden nicht kopiert.	从自定义文件夹复制设置、控制器配置和密钥。不会复制存档、游戏、更新、图形插件、日志和着色器缓存。	Скопировать настройки, профили контроллеров и ключи из своей папки. Сохранения, игры, обновления, графические пакеты, журналы и кэш шейдеров не копируются.	Kopioi asetukset, ohjainprofiilit ja avaimet omasta kansiosta. Tallennuksia, pelejä, päivityksiä, grafiikkapaketteja, lokeja ja varjostinvälimuistia ei kopioida.
+Copy settings, controller profiles, and keys to the custom folder. Saves, games, updates, graphic packs, logs, and shader cache are not copied.	Copie les réglages, les profils de manettes et les clés dans le dossier personnalisé. Rien d’autre n’est copié.	Copia los ajustes, los perfiles de mandos y las claves a la carpeta propia. No se copia nada más.	Copia impostazioni, profili dei controller e chiavi nella cartella personalizzata. Salvataggi, giochi, aggiornamenti, pacchetti grafici, log e cache degli shader non vengono copiati.	Kopiert Einstellungen, Controller-Profile und Schlüssel in den eigenen Ordner. Spielstände, Spiele, Updates, Grafikpacks, Protokolle und Shader-Cache werden nicht kopiert.	将设置、控制器配置和密钥复制到自定义文件夹。不会复制存档、游戏、更新、图形插件、日志和着色器缓存。	Скопировать настройки, профили контроллеров и ключи в свою папку. Сохранения, игры, обновления, графические пакеты, журналы и кэш шейдеров не копируются.	Kopioi asetukset, ohjainprofiilit ja avaimet omaan kansioon. Tallennuksia, pelejä, päivityksiä, grafiikkapaketteja, lokeja ja varjostinvälimuistia ei kopioida.
+Copy the latest game saves to the custom folder.	Copie les dernières sauvegardes dans le dossier personnalisé.	Copia las últimas partidas a la carpeta propia.	Copia gli ultimi salvataggi nella cartella personalizzata.	Kopiert die neuesten Spielstände in den eigenen Ordner.	将最新存档复制到自定义文件夹。	Скопировать последние сохранения в свою папку.	Kopioi uusimmat pelitallennukset omaan kansioon.
+Copying saves to Gaming Control Center...	Copie des sauvegardes dans Gaming Control Center…	Copiando las partidas a Gaming Control Center…	Copia dei salvataggi in Gaming Control Center...	Spielstände werden nach Gaming Control Center kopiert...	正在将存档复制到 Gaming Control Center...	Копирование сохранений в Gaming Control Center...	Kopioidaan tallennuksia Gaming Control Centeriin...
+Could not decrypt title because title.tik is missing.					缺少 title.tik,无法解密游戏。		Pelin salausta ei voitu purkaa, koska title.tik puuttuu.
+Could not decrypt title. Make sure that keys.txt contains the correct disc key for this title.					无法解密游戏。请确认 keys.txt 中包含该游戏正确的光盘密钥。		Pelin salausta ei voitu purkaa. Varmista, että keys.txt sisältää tämän pelin oikean levyavaimen.
+Couldn't create shortcut for game	Impossible de créer le raccourci du jeu	No se pudo crear el acceso directo del juego	Impossibile creare il collegamento al gioco	Verknüpfung für das Spiel konnte nicht erstellt werden	无法为游戏创建快捷方式	Не удалось создать ярлык игры	Pelin pikakuvaketta ei voitu luoda
+Country							Maa
+Create							Luo
+Create a WiiU Gamepad	Créer un WiiU Gamepad	Crear un WiiU Gamepad	Crea un WiiU Gamepad	WiiU Gamepad erstellen	创建 WiiU Gamepad	Создать WiiU Gamepad	Luo WiiU Gamepad
+Create a network to play	Créer un réseau pour jouer	Crear una red para jugar	Crea una rete per giocare	Netzwerk zum Spielen erstellen	创建网络来游玩	Создать сеть для игры	Luo verkko pelaamista varten
+Create new account							Luo uusi tili
+Create shortcut	Créer un raccourci	Crear acceso directo	Crea collegamento	Verknüpfung erstellen	创建快捷方式	Создать ярлык	Luo pikakuvake
+Current choice	Choix actuel	Elección actual	Scelta attuale	Aktuelle Auswahl	当前选择	Текущий выбор	Nykyinen valinta
+Custom							Mukautettu
+Custom driver	Pilote personnalisé	Controlador personalizado	Driver personalizzato	Eigener Treiber	自定义驱动	Свой драйвер	Mukautettu ajuri
+Custom drivers	Pilotes personnalisés	Controladores personalizados	Driver personalizzati	Eigene Treiber	自定义驱动	Свои драйверы	Mukautetut ajurit
+Custom root configured. Restart Cemu before launching games from the new location.	Dossier personnalisé en place. Redémarre Cemu avant de lancer un jeu.	Carpeta configurada. Reinicia Cemu antes de iniciar un juego.	Cartella personalizzata configurata. Riavvia Cemu prima di avviare giochi dalla nuova posizione.	Eigener Stammordner eingerichtet. Starte Cemu neu, bevor du Spiele vom neuen Speicherort startest.	自定义根目录已配置。从新位置启动游戏前,请重启 Cemu。	Своя корневая папка настроена. Перезапустите Cemu, прежде чем запускать игры из нового места.	Oma juurikansio määritetty. Käynnistä Cemu uudelleen ennen pelien käynnistämistä uudesta sijainnista.
+D-pad							Ristiohjain
+DLC							DLC
+DLC {0}	DLC {0}	DLC {0}	DLC {0}	DLC {0}	DLC {0}	DLC {0}	DLC {0}
+Data storage	Stockage des données	Almacenamiento de datos	Archiviazione dei dati	Datenspeicher	数据存储	Хранилище данных	Tietojen tallennus
+Day	Jour	Día	Giorno	Tag	日间	День	Päivä
+Deadzone							Kuollut alue
+Debug							Virheenkorjaus
+Default app storage	Stockage de l’application	Almacenamiento de la aplicación	Archiviazione predefinita dell'app	Standardspeicher der App	应用默认存储	Стандартное хранилище приложения	Sovelluksen oletustallennustila
+Default app storage configured. Restart Cemu before launching games from the new location.	Stockage de l’application en place. Redémarre Cemu avant de lancer un jeu.	Almacenamiento de la aplicación configurado. Reinicia Cemu antes de iniciar un juego.	Archiviazione predefinita configurata. Riavvia Cemu prima di avviare giochi dalla nuova posizione.	Standardspeicher eingerichtet. Starte Cemu neu, bevor du Spiele vom neuen Speicherort startest.	应用默认存储已配置。从新位置启动游戏前,请重启 Cemu。	Стандартное хранилище настроено. Перезапустите Cemu, прежде чем запускать игры из нового места.	Oletustallennustila määritetty. Käynnistä Cemu uudelleen ennen pelien käynnistämistä uudesta sijainnista.
+Delete							Poista
+Delete previous data location	Supprimer l’ancien emplacement	Eliminar la ubicación anterior	Elimina la posizione precedente dei dati	Vorherigen Speicherort löschen	删除先前的数据位置	Удалить прежнее место хранения данных	Poista aiempi tietosijainti
+Deleted title entry	Entrée supprimée	Entrada eliminada	Voce eliminata	Titeleintrag gelöscht	已删除游戏条目	Запись об игре удалена	Pelin kohde poistettu
+Deleting	Suppression	Eliminando	Eliminazione	Wird gelöscht	正在删除	Удаление	Poistetaan
+Deleting previous data location...	Suppression de l’ancien emplacement…	Eliminando la ubicación anterior…	Eliminazione della posizione precedente dei dati...	Vorheriger Speicherort wird gelöscht...	正在删除先前的数据位置...	Удаление прежнего места хранения данных...	Poistetaan aiempaa tietosijaintia...
+Deleting: {0}	Suppression : {0}	Eliminando: {0}	Eliminazione: {0}	Wird gelöscht: {0}	正在删除:{0}	Удаление: {0}	Poistetaan: {0}
+Description							Kuvaus
+Device controller	Manette de l’appareil	Mando del dispositivo	Controller della console	Geräte-Controller	设备控制器	Контроллер устройства	Laitteen ohjain
+Device settings	Réglages de l’appareil	Ajustes del dispositivo	Impostazioni del dispositivo	Geräteeinstellungen	设备设置	Настройки устройства	Laitteen asetukset
+Dimensions Figure Mover	Déplacer les figurines Dimensions	Mover figuras de Dimensions	Spostamento personaggi Dimensions		Dimensions 人偶移动		Dimensions-hahmojen siirto
+Dimensions Toypad	Dimensions Toypad	Dimensions Toypad	Toypad di Dimensions	Dimensions-Toypad	Dimensions 玩具底座		Dimensions Toypad
+Dimensions figure	Figurine Dimensions	Figura de Dimensions	Personaggio Dimensions	Dimensions-Figur	Dimensions 人偶	Фигурка Dimensions	Dimensions-hahmo
+Dimensions figure creator	Créateur de figurines Dimensions	Creador de figuras de Dimensions	Creazione personaggi Dimensions	Dimensions-Figur erstellen	Dimensions 人偶创建	Создание фигурки Dimensions	Dimensions-hahmon luonti
+Dimensions figures	Figurines Dimensions	Figuras de Dimensions	Personaggi Dimensions	Dimensions-Figuren	Dimensions 人偶	Фигурки Dimensions	Dimensions-hahmot
+Disabled							Pois käytöstä
+Disabling the accurate barriers option will lead to flickering graphics but may improve performance. It is highly recommended to leave it turned on	Couper les barrières précises fait clignoter l’image, mais peut améliorer les performances. Il est très conseillé de les laisser activées	Desactivar las barreras precisas hace parpadear la imagen, pero puede mejorar el rendimiento. Se recomienda dejarlas activadas	Disattivare le barriere accurate causa sfarfallii ma può migliorare le prestazioni. Si consiglia vivamente di lasciarle attive	Das Deaktivieren der genauen Barrieren führt zu Grafikflackern, kann aber die Leistung verbessern. Es wird dringend empfohlen, sie eingeschaltet zu lassen	禁用精确同步屏障会导致画面闪烁,但可能提升性能。强烈建议保持开启	Отключение точных барьеров вызывает мерцание графики, но может повысить производительность. Настоятельно рекомендуется оставить их включёнными	Tarkkojen esteiden poistaminen käytöstä aiheuttaa grafiikan välkkymistä, mutta voi parantaa suorituskykyä. On erittäin suositeltavaa pitää ne päällä
+Display	Affichage	Pantalla	Visualizzazione	Anzeige	显示	Отображение	Näyttö
+Displays internal debug information (Vulkan only)							Näyttää sisäiset virheenkorjaustiedot (vain Vulkan)
+Displays the active controller profile when starting a game							Näyttää aktiivisen ohjainprofiilin peliä käynnistettäessä
+Do you really want to cancel compressing the title?	Veux-tu vraiment annuler la compression du titre ?	¿Seguro que quieres cancelar la compresión del título?	Vuoi davvero annullare la compressione del titolo?	Möchtest du das Komprimieren des Titels wirklich abbrechen?	确定要取消压缩游戏吗?	Вы действительно хотите отменить сжатие игры?	Haluatko varmasti peruuttaa pelin pakkauksen?
+Do you really want to cancel the installation process?\n\nCanceling the process will delete the applied files.							Haluatko varmasti peruuttaa asennuksen?\n\nPeruuttaminen poistaa jo asennetut tiedostot.
+Dolphin Bar	Dolphin Bar	Dolphin Bar	Dolphin Bar	Dolphin Bar	Dolphin Bar	Dolphin Bar	Dolphin Bar
+Done	Terminé	Listo	Fatto	Fertig	完成	Готово	Valmis
+Double buffering							Kaksoispuskurointi
+Downloaded latest graphic packs	Derniers packs graphiques téléchargés	Últimos paquetes gráficos descargados	Ultimi pacchetti grafici scaricati	Neueste Grafikpacks heruntergeladen	已下载最新的图形插件	Последние графические пакеты загружены	Uusimmat grafiikkapaketit ladattu
+Downloading graphic packs...							Ladataan grafiikkapaketteja...
+Downscale filter							Pienennyssuodatin
+Draw calls per frame							Piirtokutsuja kuvaa kohden
+Driver already installed	Pilote déjà installé	Controlador ya instalado	Driver già installato	Treiber bereits installiert	驱动已安装	Драйвер уже установлен	Ajuri on jo asennettu
+Driver installed successfully	Pilote installé	Controlador instalado	Driver installato correttamente	Treiber erfolgreich installiert	驱动安装成功	Драйвер успешно установлен	Ajuri asennettu
+Driver version	Version du pilote	Versión del controlador	Versione del driver	Treiberversion	驱动版本	Версия драйвера	Ajurin versio
+Dutch							Hollanti
+Edit game profile	Modifier le profil du jeu	Editar perfil del juego					Muokkaa peliprofiilia
+Edit input positions	Déplacer les commandes	Mover los controles	Modifica posizione dei comandi	Position der Eingaben bearbeiten	编辑按键位置	Изменить положение кнопок	Muokkaa painikkeiden sijaintia
+Edit input size	Changer la taille des commandes	Cambiar el tamaño de los controles	Modifica dimensione dei comandi	Größe der Eingaben bearbeiten	编辑按键大小	Изменить размер кнопок	Muokkaa painikkeiden kokoa
+Edit inputs	Modifier les commandes	Editar los controles	Modifica comandi	Eingaben bearbeiten	编辑按键	Изменить кнопки	Muokkaa painikkeita
+Email							Sähköposti
+Emulate Dimensions Toypad	Émuler le Toypad Dimensions	Emular el Toypad de Dimensions	Emula il Toypad di Dimensions		模拟 Dimensions 玩具底座		Emuloi Dimensions Toypadia
+Emulate Infinity Base	Émuler la base Infinity	Emular la base Infinity	Emula la base Infinity				Emuloi Infinity-alustaa
+Emulate Skylander Portal	Émuler le portail Skylander	Emular el portal Skylander	Emula il portale Skylander				Emuloi Skylander-portaalia
+Emulated USB Devices	Appareils USB émulés	Dispositivos USB emulados	Dispositivi USB emulati				Emuloidut USB-laitteet
+Emulated USB device	Appareil USB émulé	Dispositivo USB emulado	Dispositivo USB emulato	Emuliertes USB-Gerät	模拟 USB 设备	Эмулируемое USB-устройство	Emuloitu USB-laite
+Emulated controller							Emuloitu ohjain
+Emulated devices	Appareils émulés	Dispositivos emulados	Dispositivi emulati	Emulierte Geräte	模拟设备	Эмулируемые устройства	Emuloidut laitteet
+Enable audio output for the Wii U Gamepad	Active le son du GamePad de la Wii U	Activa el sonido del GamePad de Wii U	Attiva l'uscita audio per il Wii U GamePad	Audioausgabe für das Wii U GamePad aktivieren	启用 Wii U GamePad 的音频输出	Включить вывод звука для Wii U GamePad	Ota käyttöön Wii U GamePadin äänilähtö
+Enable audio output for the Wii U TV	Active le son de la TV de la Wii U	Activa el sonido de la TV de Wii U	Attiva l'uscita audio per la TV della Wii U	Audioausgabe für den Wii-U-Fernseher aktivieren	启用 Wii U 电视的音频输出	Включить вывод звука для ТВ Wii U	Ota käyttöön Wii U:n TV-äänilähtö
+Enable input overlay	Commandes à l’écran	Controles en pantalla	Attiva i comandi su schermo	Eingabe-Overlay aktivieren	启用屏幕按键	Включить экранные кнопки	Ota näyttöpainikkeet käyttöön
+Enable motion	Activer les mouvements	Activar el movimiento	Attiva il movimento	Bewegungssteuerung aktivieren	启用体感	Включить датчик движения	Ota liikeohjaus käyttöön
+Enable vibrate on touch	Vibrer au toucher	Vibrar al tocar	Attiva la vibrazione al tocco	Vibration bei Berührung aktivieren	启用触摸震动	Включить вибрацию при касании	Ota värinä käyttöön kosketettaessa
+Enabled					已启用		Käytössä
+Enables async shader and pipeline compilation. Reduces stutter at the cost of objects not rendering for a short time.\nVulkan only							Ottaa käyttöön asynkronisen varjostinten ja liukuhihnojen kääntämisen. Vähentää nykimistä, mutta kohteita voi hetkellisesti jäädä piirtymättä.\nVain Vulkan
+English							Englanti
+Enter the console's address	Taper l’adresse de la console	Escribir la dirección de la consola	Inserisci l'indirizzo della console	Adresse der Konsole eingeben	输入主机地址	Введите адрес консоли	Anna konsolin osoite
+Error							Virhe
+Error installing	Erreur d’installation	Error al instalar	Errore durante l'installazione	Fehler bei der Installation	安装出错	Ошибка установки	Virhe asennuksessa
+Error while converting	Erreur de conversion	Error al convertir	Errore durante la conversione	Fehler beim Umwandeln	转换出错	Ошибка преобразования	Virhe muunnoksessa
+Europe							Eurooppa
+Exit							Poistu
+Exit confirmation	Confirmer pour quitter	Confirmar salida	Conferma di uscita	Beenden bestätigen	退出确认	Подтверждение выхода	Poistumisen vahvistus
+Exited input edit mode	Modification des commandes terminée	Edición de controles terminada	Uscito dalla modifica dei comandi	Bearbeitungsmodus der Eingaben beendet	已退出按键编辑模式	Режим изменения кнопок закрыт	Painikkeiden muokkaustila suljettu
+Export manual data	Exporter les réglages	Exportar los ajustes	Esporta dati manualmente	Daten manuell exportieren	手动导出数据	Экспортировать данные вручную	Vie tiedot käsin
+Export saves to Gaming Control Center automatically	Exporter automatiquement les sauvegardes vers Gaming Control Center	Exportar automáticamente las partidas a Gaming Control Center	Esporta automaticamente i salvataggi in Gaming Control Center	Spielstände automatisch nach Gaming Control Center exportieren	自动将存档导出到 Gaming Control Center	Автоматически экспортировать сохранения в Gaming Control Center	Vie tallennukset automaattisesti Gaming Control Centeriin
+Exporting manual data...	Export des réglages…	Exportando los ajustes…	Esportazione manuale dei dati...	Daten werden manuell exportiert...	正在手动导出数据...	Экспорт данных...	Viedään tietoja...
+External PAD screen	GamePad sur l’écran externe	GamePad en la pantalla externa	Schermo del GamePad esterno	Externer GamePad-Bildschirm	外接 GamePad 屏幕	Внешний экран GamePad	Ulkoinen GamePad-näyttö
+Extra	Autres	Otros	Extra	Extra	附加	Дополнительно	Lisät
+Extracting...							Puretaan...
+FPS							FPS
+FPS, CPU and GPU information on screen	Images par seconde, processeur et GPU à l’écran	FPS, CPU y GPU en pantalla	Informazioni su FPS, CPU e GPU sullo schermo	FPS-, CPU- und GPU-Informationen auf dem Bildschirm	在屏幕上显示 FPS、CPU 和 GPU 信息	Сведения о FPS, ЦП и ГП на экране	FPS-, suoritin- ja näytönohjaintiedot näytöllä
+Failed creating renderer: {0}	Échec de la création du moteur de rendu : {0}	Error al crear el renderizador: {0}	Impossibile creare il renderer: {0}	Renderer konnte nicht erstellt werden: {0}	创建渲染器失败:{0}	Не удалось создать рендерер: {0}	Renderöijän luonti epäonnistui: {0}
+Failed creating surface: {0}	Échec de la création de la surface : {0}	Error al crear la superficie: {0}	Impossibile creare la superficie: {0}	Oberfläche konnte nicht erstellt werden: {0}	创建显示表面失败:{0}	Не удалось создать поверхность: {0}	Pinnan luonti epäonnistui: {0}
+Failed to create figure	Impossible de créer la figurine	No se pudo crear la figura	Impossibile creare il personaggio	Figur konnte nicht erstellt werden	创建人偶失败	Не удалось создать фигурку	Hahmon luonti epäonnistui
+Failed to delete title entry	Impossible de supprimer l’entrée	No se pudo eliminar la entrada	Impossibile eliminare la voce	Titeleintrag konnte nicht gelöscht werden	删除游戏条目失败	Не удалось удалить запись об игре	Pelin kohteen poisto epäonnistui
+Failed to download graphic packs	Échec du téléchargement des packs graphiques	Error al descargar los paquetes gráficos	Impossibile scaricare i pacchetti grafici	Grafikpacks konnten nicht heruntergeladen werden	下载图形插件失败	Не удалось загрузить графические пакеты	Grafiikkapakettien lataus epäonnistui
+Failed to initialize	Échec de l’initialisation	Error de inicialización	Inizializzazione non riuscita	Initialisierung fehlgeschlagen	初始化失败	Не удалось инициализировать	Alustus epäonnistui
+Failed to install driver	Échec de l’installation du pilote	Error al instalar el controlador	Impossibile installare il driver	Treiber konnte nicht installiert werden	安装驱动失败	Не удалось установить драйвер	Ajurin asennus epäonnistui
+Failed to launch title	Impossible de lancer le titre	No se pudo iniciar el título	Impossibile avviare il titolo	Titel konnte nicht gestartet werden	启动游戏失败	Не удалось запустить игру	Pelin käynnistys epäonnistui
+Failed to load figure	Impossible de charger la figurine	No se pudo cargar la figura	Impossibile caricare il personaggio	Figur konnte nicht geladen werden	加载人偶失败	Не удалось загрузить фигурку	Hahmon lataus epäonnistui
+Failed to open Cemu folder	Impossible d’ouvrir le dossier de Cemu	No se pudo abrir la carpeta de Cemu	Impossibile aprire la cartella di Cemu	Cemu-Ordner konnte nicht geöffnet werden	打开 Cemu 文件夹失败	Не удалось открыть папку Cemu	Cemu-kansion avaaminen epäonnistui
+Failed to open log file	Impossible d’ouvrir le journal	No se pudo abrir el registro	Impossibile aprire il file di log	Protokolldatei konnte nicht geöffnet werden	打开日志文件失败	Не удалось открыть файл журнала	Lokitiedoston avaaminen epäonnistui
+Favorite	Favori	Favorito	Preferito	Favorit	收藏	Избранное	Suosikki
+Favorites first	Favoris en premier	Favoritos primero	Preferiti per primi	Favoriten zuerst	收藏优先	Сначала избранные	Suosikit ensin
+Female							Nainen
+Figure number	Numéro de figurine	Número de figura	Numero del personaggio	Figurennummer	人偶编号	Номер фигурки	Hahmon numero
+Finalizing...							Viimeistellään...
+Finished converting	Conversion terminée	Conversión terminada	Conversione completata	Umwandlung abgeschlossen	转换完成	Преобразование завершено	Muunnos valmis
+Finished installing	Installation terminée	Instalación terminada	Installazione completata	Installation abgeschlossen	安装完成	Установка завершена	Asennus valmis
+Folder							Kansio
+Follow the system	Comme le système	Como el sistema	Segui il sistema	Wie das System	跟随系统	Как в системе	Järjestelmän mukaan
+Format							Muoto
+Formats	Formats	Formatos	Formati	Formate	格式	Форматы	Muodot
+French							Ranska
+Friend list							Kaveriluettelo
+From GCC	Depuis GCC	Desde GCC	Da GCC	Aus GCC	来自 GCC	Из GCC	GCC:stä
+Fullscreen scaling							Koko näytön skaalaus
+GPU driver manager	Gestionnaire de pilotes GPU	Gestor de controladores GPU	Gestione driver GPU	GPU-Treiberverwaltung	GPU 驱动管理	Диспетчер драйверов ГП	Näytönohjaimen ajurien hallinta
+Game icon	Icône du jeu	Icono del juego	Icona del gioco	Spielsymbol	游戏图标	Значок игры	Pelin kuvake
+Game paths							Pelikansiot
+Game paths, language, console language	Dossiers de jeux, langue, langue de la console	Carpetas de juegos, idioma, idioma de la consola	Cartelle dei giochi, lingua, lingua della console	Spielordner, Sprache, Konsolensprache	游戏路径、语言、主机语言	Папки с играми, язык, язык консоли	Pelikansiot, kieli, konsolin kieli
+Game saves sync automatically	Les sauvegardes se synchronisent toutes seules	Las partidas se sincronizan solas	I salvataggi si sincronizzano automaticamente	Spielstände werden automatisch synchronisiert	存档自动同步	Сохранения синхронизируются автоматически	Pelitallennukset synkronoidaan automaattisesti
+Game saves sync automatically with the custom folder.	Les sauvegardes se synchronisent toutes seules avec le dossier personnalisé.	Las partidas se sincronizan solas con la carpeta propia.	I salvataggi si sincronizzano automaticamente con la cartella personalizzata.	Spielstände werden automatisch mit dem eigenen Ordner synchronisiert.	存档会自动与自定义文件夹同步。	Сохранения автоматически синхронизируются со своей папкой.	Pelitallennukset synkronoidaan automaattisesti oman kansion kanssa.
+GamePad position	Position du GamePad	Posición del GamePad	Posizione del GamePad	GamePad-Position	GamePad 位置	Положение GamePad	GamePadin sijainti
+GamePad sound: {0}%	Son du GamePad : {0} %	Sonido del GamePad: {0} %	Audio del GamePad: {0}%	GamePad-Ton: {0} %	GamePad 声音:{0}%	Звук GamePad: {0}%	GamePadin ääni: {0} %
+GamePad: waiting for the other device	GamePad : en attente de l’autre appareil	GamePad: esperando al otro dispositivo	GamePad: in attesa dell'altro dispositivo	GamePad: Warten auf das andere Gerät	GamePad:正在等待另一台设备	GamePad: ожидание другого устройства	GamePad: odotetaan toista laitetta
+Gamepad	GamePad	GamePad					GamePad
+Gamepad channels	Canaux du GamePad	Canales del GamePad	Canali del GamePad	GamePad-Kanäle	GamePad 声道	Каналы GamePad	GamePadin kanavat
+Gamepad volume	Volume du GamePad	Volumen del GamePad	Volume del GamePad	GamePad-Lautstärke	GamePad 音量	Громкость GamePad	GamePadin äänenvoimakkuus
+Games path already added	Dossier de jeux déjà ajouté	Carpeta de juegos ya añadida	Cartella dei giochi già aggiunta	Spielordner bereits hinzugefügt	游戏路径已添加	Папка с играми уже добавлена	Pelikansio on jo lisätty
+Gaming Control Center controllers	Manettes de Gaming Control Center	Mandos de Gaming Control Center	Controller di Gaming Control Center	Gaming-Control-Center-Controller	Gaming Control Center 控制器	Контроллеры Gaming Control Center	Gaming Control Centerin ohjaimet
+Gaming Control Center no longer receives the saves.	Gaming Control Center ne reçoit plus les sauvegardes.	Gaming Control Center ya no recibe las partidas.	Gaming Control Center non riceve più i salvataggi.	Gaming Control Center erhält die Spielstände nicht mehr.	Gaming Control Center 不再接收存档。	Gaming Control Center больше не получает сохранения.	Gaming Control Center ei enää vastaanota tallennuksia.
+Gender							Sukupuoli
+German							Saksa
+Global	Global	Global	Globale	Global	全局	Глобально	Yleinen
+Graphic API, resolution, upscaling, VSync	API graphique, résolution, mise à l’échelle, synchro verticale	API gráfica, resolución, escalado, VSync	API grafica, risoluzione, upscaling, VSync	Grafik-API, Auflösung, Hochskalierung, VSync	图形 API、分辨率、放大、垂直同步	Графический API, разрешение, масштабирование, VSync	Grafiikkarajapinta, tarkkuus, skaalaus, VSync
+Graphic packs							Grafiikkapaketit
+Graphic packs download	Téléchargement des packs graphiques	Descarga de paquetes gráficos	Download dei pacchetti grafici	Grafikpacks herunterladen	下载图形插件	Загрузка графических пакетов	Grafiikkapakettien lataus
+Graphics settings	Graphismes	Gráficos	Impostazioni grafiche	Grafikeinstellungen	图形设置	Настройки графики	Grafiikka-asetukset
+Grid	Grille	Cuadrícula	Griglia	Raster	网格	Сетка	Ruudukko
+Grid, title on the picture	Grille, titre sur l’image	Cuadrícula, título en la imagen	Griglia, titolo sull'immagine	Raster, Titel auf dem Bild	网格,标题显示在图片上	Сетка, название на картинке	Ruudukko, nimi kuvan päällä
+Hermite				Hermite			Hermite
+Hold the device as you like to play, then tap. Kept for this game.	Tiens l’appareil comme tu aimes jouer, puis appuie. Gardé pour ce jeu.	Sujeta el dispositivo como te guste jugar y toca. Se guarda para este juego.	Tieni il dispositivo come ti piace giocare, poi tocca. Viene conservato per questo gioco.	Halte das Gerät so, wie du spielen möchtest, und tippe dann. Wird für dieses Spiel gespeichert.	以你喜欢的姿势握住设备,然后点按。此设置会为该游戏保留。	Держите устройство так, как вам удобно играть, затем коснитесь. Сохраняется для этой игры.	Pidä laitetta niin kuin haluat pelata ja napauta. Säilyy tälle pelille.
+Hold the device straight, then tap	Tiens l’appareil droit, puis appuie	Sujeta el dispositivo recto y toca	Tieni il dispositivo dritto, poi tocca	Halte das Gerät gerade und tippe dann	将设备端正握好,然后点按	Держите устройство ровно, затем коснитесь	Pidä laitetta suorassa ja napauta
+Hold to confirm	Maintenir pour confirmer	Mantén pulsado para confirmar	Tieni premuto per confermare	Zum Bestätigen gedrückt halten	按住以确认	Удерживайте для подтверждения	Vahvista pitämällä painettuna
+Home	Home	Home	Home	Home	Home	Home	Home
+Hotkey settings	Raccourcis	Atajos	Impostazioni delle scorciatoie	Hotkey-Einstellungen	热键设置	Настройки горячих клавиш	Pikanäppäinasetukset
+Hotkeys, on-screen controls	Raccourcis, commandes à l’écran	Atajos, controles en pantalla	Scorciatoie, comandi su schermo	Hotkeys, Bildschirmsteuerung	热键、屏幕按键	Горячие клавиши, экранные кнопки	Pikanäppäimet, näyttöpainikkeet
+Hours: {0} Minutes: {1}	Heures : {0} Minutes : {1}	Horas: {0} Minutos: {1}	Ore: {0} Minuti: {1}	Stunden: {0} Minuten: {1}	{0} 小时 {1} 分钟	Часов: {0} Минут: {1}	Tunnit: {0} Minuutit: {1}
+ID	ID	ID	ID	ID	ID	ID	ID
+Image quality	Qualité de l’image	Calidad de imagen	Qualità dell'immagine	Bildqualität	画质	Качество изображения	Kuvanlaatu
+Import							Tuo
+Import manual data	Importer les réglages	Importar los ajustes	Importa dati manualmente	Daten manuell importieren	手动导入数据	Импортировать данные вручную	Tuo tiedot käsin
+Import saves from Gaming Control Center now	Importer maintenant les sauvegardes de Gaming Control Center	Importar ahora las partidas de Gaming Control Center	Importa ora i salvataggi da Gaming Control Center	Spielstände jetzt aus Gaming Control Center importieren	立即从 Gaming Control Center 导入存档	Импортировать сохранения из Gaming Control Center сейчас	Tuo tallennukset Gaming Control Centeristä nyt
+Import saves from custom root	Importer les sauvegardes du dossier personnalisé	Importar las partidas de la carpeta propia	Importa i salvataggi dalla cartella personalizzata	Spielstände aus eigenem Stammordner importieren	从自定义根目录导入存档	Импортировать сохранения из своей папки	Tuo tallennukset omasta juurikansiosta
+Importing manual data...	Import des réglages…	Importando los ajustes…	Importazione manuale dei dati...	Daten werden manuell importiert...	正在手动导入数据...	Импорт данных...	Tuodaan tietoja...
+Importing saves from Gaming Control Center...	Import des sauvegardes de Gaming Control Center…	Importando las partidas de Gaming Control Center…	Importazione dei salvataggi da Gaming Control Center...	Spielstände werden aus Gaming Control Center importiert...	正在从 Gaming Control Center 导入存档...	Импорт сохранений из Gaming Control Center...	Tuodaan tallennuksia Gaming Control Centeristä...
+Importing saves...	Import des sauvegardes…	Importando las partidas…	Importazione dei salvataggi...	Spielstände werden importiert...	正在导入存档...	Импорт сохранений...	Tuodaan tallennuksia...
+Infinity Base	Base Infinity	Base Infinity	Base Infinity	Infinity-Basis			Infinity-alusta
+Infinity figure	Figurine Infinity	Figura de Infinity	Personaggio Infinity	Infinity-Figur	Infinity 人偶	Фигурка Infinity	Infinity-hahmo
+Infinity figure creator	Créateur de figurines Infinity	Creador de figuras de Infinity	Creazione personaggi Infinity	Infinity-Figur erstellen	Infinity 人偶创建	Создание фигурки Infinity	Infinity-hahmon luonti
+Infinity figures	Figurines Infinity	Figuras de Infinity	Personaggi Infinity	Infinity-Figuren	Infinity 人偶	Фигурки Infinity	Infinity-hahmot
+Initializing emulation	Démarrage de l’émulation	Iniciando la emulación	Inizializzazione dell'emulazione	Emulation wird initialisiert	正在初始化模拟	Инициализация эмуляции	Alustetaan emulointia
+Input binding	Association de la touche	Asignación del botón	Assegnazione comando	Eingabezuweisung	按键绑定	Назначение кнопки	Painikkeen määritys
+Input overlay	Commandes à l’écran	Controles en pantalla	Comandi su schermo	Eingabe-Overlay	屏幕按键	Экранные кнопки	Näyttöpainikkeet
+Input overlay settings	Commandes à l’écran	Controles en pantalla	Impostazioni dei comandi su schermo	Eingabe-Overlay-Einstellungen	屏幕按键设置	Настройки экранных кнопок	Näyttöpainikkeiden asetukset
+Input settings	Autres réglages des contrôles	Otros ajustes de control					Ohjausasetukset
+Input text	Saisir du texte	Introducir texto	Inserisci testo	Text eingeben	输入文本	Ввод текста	Syötä teksti
+Inputs opacity	Opacité des commandes	Opacidad de los controles	Opacità dei comandi	Deckkraft der Eingaben	按键不透明度	Непрозрачность кнопок	Painikkeiden peittävyys
+Install other GPU drivers	Installer d’autres pilotes GPU	Instalar otros controladores GPU	Installa altri driver GPU	Andere GPU-Treiber installieren	安装其他 GPU 驱动	Установить другие драйверы ГП	Asenna muita näytönohjaimen ajureita
+Install other GPU drivers, straight from Gaming Control Center's DRIVERs folder	Installer d’autres pilotes GPU, directement depuis le dossier DRIVERs de Gaming Control Center	Instalar otros controladores GPU desde la carpeta DRIVERs de Gaming Control Center	Installa altri driver GPU, direttamente dalla cartella DRIVERs di Gaming Control Center	Andere GPU-Treiber installieren, direkt aus dem DRIVERs-Ordner von Gaming Control Center	直接从 Gaming Control Center 的 DRIVERs 文件夹安装其他 GPU 驱动	Установить другие драйверы ГП прямо из папки DRIVERs приложения Gaming Control Center	Asenna muita näytönohjaimen ajureita suoraan Gaming Control Centerin DRIVERs-kansiosta
+Installed games, updates, DLC and saves	Jeux installés, mises à jour, DLC et sauvegardes	Juegos instalados, actualizaciones, DLC y partidas	Giochi installati, aggiornamenti, DLC e salvataggi	Installierte Spiele, Updates, DLC und Spielstände	已安装的游戏、更新、DLC 和存档	Установленные игры, обновления, DLC и сохранения	Asennetut pelit, päivitykset, DLC:t ja tallennukset
+Installed only	Installés seulement	Solo instalados	Solo installati	Nur installierte	仅已安装	Только установленные	Vain asennetut
+Installing							Asennetaan
+Installing driver in progress	Installation du pilote en cours	Instalando el controlador	Installazione del driver in corso	Treiber wird installiert	正在安装驱动	Идёт установка драйвера	Ajuria asennetaan
+Installing title	Installation du titre	Instalando el título	Installazione del titolo	Titel wird installiert	正在安装游戏	Установка игры	Asennetaan peliä
+Invalid title	Titre invalide	Título no válido	Titolo non valido	Ungültiger Titel	无效的游戏	Недопустимая игра	Virheellinen peli
+IsPasswordCacheEnabled is set to false (The remember password option on your Wii U must be enabled for this account before dumping it)							IsPasswordCacheEnabled on epätosi (Muista salasana -asetuksen on oltava käytössä tällä tilillä Wii U:ssa ennen vedostamista)
+It seems that a newer version is already installed, do you still want to install the older version?							Uudempi versio näyttää olevan jo asennettuna. Haluatko silti asentaa vanhemman version?
+It seems that the selected title is already installed, do you want to reinstall it?							Valittu peli näyttää olevan jo asennettuna. Haluatko asentaa sen uudelleen?
+Italian							Italia
+Its screen next to the TV, or streamed to another device	Son écran à côté de la TV, ou envoyé vers un autre appareil	Su pantalla junto a la TV, o enviada a otro dispositivo	Il suo schermo accanto alla TV o trasmesso a un altro dispositivo	Sein Bildschirm neben dem Fernsehbild oder auf ein anderes Gerät gestreamt	其屏幕显示在电视画面旁,或串流到另一台设备	Его экран рядом с ТВ или трансляция на другое устройство	Sen näyttö TV-kuvan vieressä tai suoratoistettuna toiseen laitteeseen
+Japan							Japani
+Japanese							Japani
+Join	Rejoindre	Unirse	Unisciti	Beitreten	加入	Присоединиться	Liity
+Joined. The console appears above in a few seconds.	Réseau rejoint. La console apparaît au-dessus dans quelques secondes.	Conectado. La consola aparecerá arriba en unos segundos.	Connesso alla rete. La console apparirà qui sopra tra qualche secondo.	Beigetreten. Die Konsole erscheint in wenigen Sekunden oben.	已加入。主机将在几秒后显示在上方。	Подключено. Консоль появится выше через несколько секунд.	Liitytty. Konsoli näkyy yllä muutaman sekunnin kuluttua.
+Joining {0}…	Connexion à {0}…	Uniéndose a {0}…	Connessione a {0}…	{0} wird beigetreten…	正在加入 {0}…	Подключение к {0}…	Liitytään: {0}…
+Keep aspect ratio							Säilytä kuvasuhde
+Keep the game saves in GamingControlCenter/SAVEs/wiiu/cemuds, where Gaming Control Center finds them. Choose the SAVEs folder.	Garde les sauvegardes dans GamingControlCenter/SAVEs/wiiu/cemuds, là où Gaming Control Center les trouve. Choisis le dossier SAVEs.	Guarda las partidas en GamingControlCenter/SAVEs/wiiu/cemuds, donde las encuentra Gaming Control Center. Elige la carpeta SAVEs.	Conserva i salvataggi in GamingControlCenter/SAVEs/wiiu/cemuds, dove Gaming Control Center li trova. Scegli la cartella SAVEs.	Bewahrt die Spielstände in GamingControlCenter/SAVEs/wiiu/cemuds auf, wo Gaming Control Center sie findet. Wähle den Ordner SAVEs.	将存档保存在 GamingControlCenter/SAVEs/wiiu/cemuds,供 Gaming Control Center 读取。请选择 SAVEs 文件夹。	Хранить сохранения в GamingControlCenter/SAVEs/wiiu/cemuds, где их находит Gaming Control Center. Выберите папку SAVEs.	Säilytä pelitallennukset kansiossa GamingControlCenter/SAVEs/wiiu/cemuds, josta Gaming Control Center löytää ne. Valitse SAVEs-kansio.
+Korea							Korea
+Korean							Korea
+Kotlin libraries:	Bibliothèques Kotlin :	Bibliotecas de Kotlin:	Librerie Kotlin:	Kotlin-Bibliotheken:	Kotlin 库:	Библиотеки Kotlin:	Kotlin-kirjastot:
+Language							Kieli
+Last copy to Gaming Control Center	Dernière copie vers Gaming Control Center	Última copia a Gaming Control Center	Ultima copia in Gaming Control Center	Letzte Kopie nach Gaming Control Center	上次复制到 Gaming Control Center	Последнее копирование в Gaming Control Center	Viimeisin kopio Gaming Control Centeriin
+Last manual import or export	Dernier import ou export des réglages	Última importación o exportación de ajustes	Ultima importazione o esportazione manuale	Letzter manueller Import oder Export	上次手动导入或导出	Последний ручной импорт или экспорт	Viimeisin käsin tehty tuonti tai vienti
+Last played	Dernière partie	Última partida					Viimeksi pelattu
+Last played {0}	Dernière partie : {0}	Última partida: {0}	Ultima partita {0}	Zuletzt gespielt {0}	上次游玩 {0}	Последний запуск {0}	Viimeksi pelattu {0}
+Last save sync	Dernière synchro des sauvegardes	Última sincronización de partidas	Ultima sincronizzazione dei salvataggi	Letzte Spielstand-Synchronisierung	上次存档同步	Последняя синхронизация сохранений	Viimeisin tallennusten synkronointi
+Latency							Viive
+Latency: {0}	Latence : {0}	Latencia: {0}	Latenza: {0}	Latenz: {0}	延迟:{0}	Задержка: {0}	Viive: {0}
+Leave	Quitter	Salir	Esci	Verlassen	离开	Выйти	Poistu
+Leave the GamePad	Quitter le GamePad	Salir del GamePad	Lascia il GamePad	GamePad verlassen	离开 GamePad	Выйти из GamePad	Poistu GamePadista
+Leave the GamePad?	Quitter le GamePad ?	¿Salir del GamePad?	Lasciare il GamePad?	GamePad verlassen?	要离开 GamePad 吗?	Выйти из GamePad?	Poistutaanko GamePadista?
+Left	Gauche	Izquierda	Sinistra	Links	左	Лево	Vasen
+Left Axis	Stick gauche	Stick izquierdo					Vasen akseli
+Left joystick	Stick gauche	Stick izquierdo	Levetta sinistra	Linker Joystick	左摇杆	Левый джойстик	Vasen ohjainsauva
+Left stick click	Clic du stick gauche	Clic del stick izquierdo	Clic levetta sinistra	Klick des linken Sticks	按下左摇杆	Нажатие левого стика	Vasemman sauvan painallus
+List with details	Liste détaillée	Lista con detalles	Elenco con dettagli	Liste mit Details	详细列表	Список с подробностями	Luettelo tietoineen
+Load libraries from the cafeLibs directory	Charge les bibliothèques du dossier cafeLibs	Carga las bibliotecas de la carpeta cafeLibs	Carica le librerie dalla cartella cafeLibs	Bibliotheken aus dem Ordner cafeLibs laden	从 cafeLibs 目录加载库	Загружать библиотеки из папки cafeLibs	Lataa kirjastot cafeLibs-kansiosta
+Load shared libraries							Lataa jaetut kirjastot
+Location					位置		Sijainti
+Location of the data	Emplacement des données	Ubicación de los datos	Posizione dei dati	Speicherort der Daten	数据位置	Расположение данных	Tietojen sijainti
+Locations	Emplacements	Ubicaciones	Posizioni	Speicherorte	位置	Расположения	Sijainnit
+Lock the touch screen	Verrouiller l’écran tactile	Bloquear la pantalla táctil	Blocca il touch screen	Touchscreen sperren	锁定触摸屏	Заблокировать сенсорный экран	Lukitse kosketusnäyttö
+Log file doesn't exist	Il n’y a pas de journal	No hay archivo de registro	Il file di log non esiste	Protokolldatei existiert nicht	日志文件不存在	Файл журнала не существует	Lokitiedostoa ei ole
+Look for consoles nearby (Wi-Fi Direct)	Chercher les consoles proches (Wi-Fi Direct)	Buscar consolas cercanas (Wi-Fi Direct)	Cerca console nelle vicinanze (Wi-Fi Direct)	Konsolen in der Nähe suchen (Wi-Fi Direct)	搜索附近的主机(Wi-Fi Direct)	Искать консоли поблизости (Wi-Fi Direct)	Etsi lähellä olevia konsoleita (Wi-Fi Direct)
+Looking for a console streaming its GamePad screen (Settings, Emulated devices, Wii U GamePad, Stream out)…	Recherche d’une console qui envoie l’écran de son GamePad (Réglages, Appareils émulés, Wii U GamePad, Stream out)…	Buscando una consola que envíe la pantalla de su GamePad (Ajustes, Dispositivos emulados, Wii U GamePad, Stream out)…	Ricerca di una console che trasmette lo schermo del GamePad (Impostazioni, Dispositivi emulati, Wii U GamePad, Trasmissione)…	Suche nach einer Konsole, die ihren GamePad-Bildschirm streamt (Einstellungen, Emulierte Geräte, Wii U GamePad, Streamen)…	正在搜索串流 GamePad 屏幕的主机(设置 > 模拟设备 > Wii U GamePad > 串流)…	Поиск консоли, транслирующей экран GamePad (Настройки, Эмулируемые устройства, Wii U GamePad, Трансляция)…	Etsitään konsolia, joka suoratoistaa GamePad-näyttöään (Asetukset, Emuloidut laitteet, Wii U GamePad, Suoratoisto)…
+Looking… On the console: Settings, Emulated devices, Wii U GamePad, Stream out, \"Create a network to play\".	Recherche… Sur la console : Réglages, Appareils émulés, Wii U GamePad, Stream out, « Créer un réseau pour jouer ».	Buscando… En la consola: Ajustes, Dispositivos emulados, Wii U GamePad, Stream out, «Crear una red para jugar».	Ricerca… Sulla console: Impostazioni, Dispositivi emulati, Wii U GamePad, Trasmissione, \"Crea una rete per giocare\".	Suche… Auf der Konsole: Einstellungen, Emulierte Geräte, Wii U GamePad, Streamen, „Netzwerk zum Spielen erstellen“.	正在搜索…在主机上:设置 > 模拟设备 > Wii U GamePad > 串流 >“创建网络来游玩”。	Поиск… На консоли: Настройки, Эмулируемые устройства, Wii U GamePad, Трансляция, «Создать сеть для игры».	Etsitään… Konsolissa: Asetukset, Emuloidut laitteet, Wii U GamePad, Suoratoisto, ”Luo verkko pelaamista varten”.
+MLC					MLC		MLC
+Makes the \"show screen\" button toggle between the TV and gamepad screens. A double tap with two fingers on the game always switches them too.	Le bouton « afficher l’écran » bascule entre la TV et le GamePad. Un double appui à deux doigts sur le jeu les échange toujours aussi.	El botón «mostrar pantalla» alterna entre la TV y el GamePad. Un doble toque con dos dedos en el juego también los cambia siempre.	Fa sì che il pulsante \"mostra schermo\" alterni tra lo schermo della TV e quello del GamePad. Anche un doppio tocco con due dita sul gioco li scambia sempre.	Die Taste „Zeige Bildschirm“ wechselt zwischen TV- und GamePad-Bildschirm. Doppeltippen mit zwei Fingern auf das Spiel wechselt sie ebenfalls immer.	让“显示屏幕”按键在电视和 GamePad 屏幕之间切换。在游戏画面上用两指双击也始终可以切换。	Кнопка «показать экран» переключает экраны ТВ и GamePad. Двойное касание игры двумя пальцами также всегда переключает их.	”näytä ruutu” -painike vaihtaa TV- ja GamePad-näytön välillä. Myös kaksoisnapautus kahdella sormella pelin päällä vaihtaa ne aina.
+Male							Mies
+Manage list	Gérer la liste	Gestionar la lista	Gestisci elenco	Liste verwalten	管理列表	Управление списком	Hallitse luetteloa
+Manual data exported.	Réglages exportés.	Ajustes exportados.	Dati esportati manualmente.	Daten manuell exportiert.	已手动导出数据。	Данные экспортированы.	Tiedot viety.
+Manual data imported. Restart Cemu before launching games.	Réglages importés. Redémarre Cemu avant de lancer un jeu.	Ajustes importados. Reinicia Cemu antes de iniciar un juego.	Dati importati manualmente. Riavvia Cemu prima di avviare giochi.	Daten manuell importiert. Starte Cemu neu, bevor du Spiele startest.	已手动导入数据。启动游戏前请重启 Cemu。	Данные импортированы. Перезапустите Cemu перед запуском игр.	Tiedot tuotu. Käynnistä Cemu uudelleen ennen pelien käynnistämistä.
+Manual data is stored locally	Les réglages sont gardés sur la console	Los ajustes se guardan en la consola	I dati manuali sono conservati in locale	Manuelle Daten werden lokal gespeichert	手动数据存储在本地	Данные для ручного переноса хранятся локально	Käsin siirrettävät tiedot säilytetään paikallisesti
+Many	Plusieurs	Varias	Molti	Viele	多个	Несколько	Useita
+Migrate data back to default app-specific storage. Restart Cemu after migration.	Ramène les données dans le stockage de l’application. Redémarre Cemu ensuite.	Devuelve los datos al almacenamiento de la aplicación. Reinicia Cemu después.	Riporta i dati nell'archiviazione predefinita dell'app. Riavvia Cemu dopo la migrazione.	Verschiebt die Daten zurück in den Standardspeicher der App. Starte Cemu danach neu.	将数据迁回应用默认存储。迁移后请重启 Cemu。	Перенести данные обратно в стандартное хранилище приложения. После переноса перезапустите Cemu.	Siirrä tiedot takaisin sovelluksen oletustallennustilaan. Käynnistä Cemu uudelleen siirron jälkeen.
+Mii name							Miin nimi
+Min api	API minimale	API mínima	API minima	Min. API	最低 API	Мин. API	Vähimmäis-API
+Minus	Moins	Menos	Meno	Minus	减号	Минус	Miinus
+Minutes: {0}	Minutes : {0}	Minutos: {0}	Minuti: {0}	Minuten: {0}	{0} 分钟	Минут: {0}	Minuutit: {0}
+Missing certificate and key files:					缺少证书和密钥文件:		Puuttuvat varmenne- ja avaintiedostot:
+Mono							Mono
+Motion and vibration	Mouvement et vibration	Movimiento y vibración	Movimento e vibrazione	Bewegung und Vibration	体感与震动	Движение и вибрация	Liike ja värinä
+Motion needs the Wii U GamePad type; vibration is on.	Le mouvement demande le type Wii U GamePad ; la vibration est active.	El movimiento necesita el tipo Wii U GamePad; la vibración está activa.	Il movimento richiede il tipo Wii U GamePad; la vibrazione è attiva.	Bewegung benötigt den Typ Wii U GamePad; Vibration ist aktiv.	体感需要 Wii U GamePad 类型;震动已开启。	Для движения нужен тип Wii U GamePad; вибрация включена.	Liike vaatii tyypin Wii U GamePad; värinä on päällä.
+Move	Déplacer	Mover	Sposta		移动		Siirrä
+Move here	Déplacer ici	Mover aquí	Sposta qui	Hierher bewegen	移到这里	Переместить сюда	Siirrä tähän
+Multi-core recompiler							Moniytiminen uudelleenkääntäjä
+NUS					NUS		NUS
+Nearest neighbor	Plus proche voisin	Vecino más cercano	Più vicino	Nächster Nachbar	最近邻	Ближайший сосед	Lähin naapuri
+Network service	Service réseau	Servicio de red	Servizio di rete		网络服务		Verkkopalvelu
+Network: {0}	Réseau : {0}	Red: {0}	Rete: {0}	Netzwerk: {0}	网络:{0}	Сеть: {0}	Verkko: {0}
+Never	Jamais	Nunca	Mai	Nie	从不	Никогда	Ei koskaan
+Never played	Jamais joué	Nunca jugado	Mai giocato	Nie gespielt	从未游玩	Ещё не запускалась	Ei pelattu
+New code	Nouveau code	Código nuevo	Nuovo codice	Neuer Code	新配对码	Новый код	Uusi koodi
+Night	Nuit	Noche	Notte	Nacht	夜间	Ночь	Yö
+Nintendo							Nintendo
+No							Ei
+No Wi-Fi around?	Pas de Wi-Fi ?	¿Sin Wi-Fi?	Nessun Wi-Fi nelle vicinanze?	Kein WLAN in der Nähe?	附近没有 Wi-Fi?	Нет Wi-Fi рядом?	Ei Wi-Fiä lähellä?
+No available figures	Aucune figurine disponible	No hay figuras disponibles	Nessun personaggio disponibile	Keine Figuren verfügbar	没有可用的人偶	Нет доступных фигурок	Ei hahmoja saatavilla
+No controllers available	Aucune manette disponible	No hay mandos disponibles	Nessun controller disponibile	Keine Controller verfügbar	没有可用的控制器	Нет доступных контроллеров	Ei ohjaimia saatavilla
+No emulated USB device is enabled	Aucun appareil USB émulé n’est activé	No hay ningún dispositivo USB emulado activado	Nessun dispositivo USB emulato è attivo	Kein emuliertes USB-Gerät aktiviert	未启用任何模拟 USB 设备	Нет включённых эмулируемых USB-устройств	Emuloituja USB-laitteita ei ole käytössä
+No persistent id entered!							Persistent ID -tunnusta ei ole annettu!
+No updates available.							Päivityksiä ei ole saatavilla.
+None							Ei mitään
+Not assigned	Pas assigné	Sin asignar	Non assegnato	Nicht zugewiesen	未分配	Не назначено	Ei määritetty
+Not available yet in Cemu for Android	Pas encore disponible dans Cemu pour Android	Aún no disponible en Cemu para Android	Non ancora disponibile in Cemu per Android	In Cemu für Android noch nicht verfügbar	Cemu Android 版暂不支持	Пока недоступно в Cemu для Android	Ei vielä saatavilla Android-Cemussa
+Not enough space	Pas assez d’espace	No hay espacio suficiente	Spazio insufficiente	Nicht genügend Speicherplatz	空间不足	Недостаточно места	Tila ei riitä
+Not installed							Ei asennettu
+Not set	Non défini	Sin definir	Non impostato	Nicht festgelegt	未设置	Не задано	Ei asetettu
+Notifications	Notifications	Notificaciones					Ilmoitukset
+Nunchuck							Nunchuk
+OK							OK
+OTP and SEEPROM present but no certificate files were found	OTP et SEEPROM présents, mais aucun fichier de certificat trouvé	OTP y SEEPROM presentes, pero no se encontraron certificados	OTP e SEEPROM presenti ma nessun file di certificato trovato		OTP 和 SEEPROM 存在,但未找到证书文件		OTP ja SEEPROM löytyvät, mutta varmennetiedostoja ei löytynyt
+OTP.bin or SEEPROM.bin is missing	Il manque OTP.bin ou SEEPROM.bin	Falta OTP.bin o SEEPROM.bin	OTP.bin o SEEPROM.bin mancante		缺少 OTP.bin 或 SEEPROM.bin		OTP.bin tai SEEPROM.bin puuttuu
+Off	Désactivé	Desactivado					Pois
+Offline	Hors ligne	Sin conexión	Offline				Offline
+On by default for every controller of this player that has them.	Actifs par défaut sur toutes les manettes de ce joueur qui les ont.	Activos por defecto en todos los mandos de este jugador que los tengan.	Attivi per impostazione predefinita su ogni controller di questo giocatore che li ha.	Standardmäßig an für jeden Controller dieses Spielers, der sie hat.	对该玩家所有支持此功能的控制器默认开启。	Включено по умолчанию для всех контроллеров этого игрока, где это есть.	Oletuksena päällä jokaisessa tämän pelaajan ohjaimessa, jossa ne ovat.
+On the other device: CemuDS-gcc, GamePad icon at the top of the game list.	Sur l’autre appareil : CemuDS-gcc, icône du GamePad en haut de la liste des jeux.	En el otro dispositivo: CemuDS-gcc, icono del GamePad arriba de la lista de juegos.	Sull'altro dispositivo: CemuDS-gcc, icona del GamePad in alto nell'elenco dei giochi.	Auf dem anderen Gerät: CemuDS-gcc, GamePad-Symbol oben in der Spieleliste.	在另一台设备上:CemuDS-gcc,游戏列表顶部的 GamePad 图标。	На другом устройстве: CemuDS-gcc, значок GamePad вверху списка игр.	Toisessa laitteessa: CemuDS-gcc, GamePad-kuvake peliluettelon yläreunassa.
+Online accounts	Comptes en ligne	Cuentas en línea	Account online	Online-Konten	在线帐户	Онлайн-аккаунты	Verkkotilit
+Online play is not set up. Follow the guide below to get started	Le jeu en ligne n’est pas configuré. Suis le guide ci-dessous pour commencer	El juego en línea no está configurado. Sigue la guía de abajo para empezar	Il gioco online non è configurato. Segui la guida qui sotto per iniziare				Verkkopeliä ei ole määritetty. Aloita alla olevan oppaan avulla
+Online play requirements	Conditions du jeu en ligne	Requisitos del juego en línea	Requisiti per il gioco online				Verkkopelin vaatimukset
+Online play tutorial							Verkkopelin opas
+Online status	État en ligne	Estado en línea	Stato online	Online-Status	在线状态	Сетевой статус	Verkkotila
+Only do this after restarting Cemu and confirming the new data location works.	À faire seulement après avoir redémarré Cemu et vérifié que le nouvel emplacement marche.	Hazlo solo después de reiniciar Cemu y comprobar que la nueva ubicación funciona.	Fallo solo dopo aver riavviato Cemu e verificato che la nuova posizione dei dati funzioni.	Nur nach einem Neustart von Cemu und der Bestätigung, dass der neue Speicherort funktioniert.	请仅在重启 Cemu 并确认新的数据位置可用后再执行此操作。	Делайте это только после перезапуска Cemu и проверки нового места хранения.	Tee tämä vasta, kun olet käynnistänyt Cemun uudelleen ja varmistanut uuden sijainnin toimivan.
+Only do this when emulation is closed. Cemu will migrate current local data back to default app storage.	À faire seulement quand aucun jeu ne tourne. Cemu ramène les données actuelles dans le stockage de l’application.	Hazlo solo si no hay ningún juego en marcha. Cemu devolverá los datos actuales al almacenamiento de la aplicación.	Fallo solo a emulazione chiusa. Cemu riporterà i dati locali attuali nell'archiviazione predefinita dell'app.	Nur bei beendeter Emulation. Cemu verschiebt die aktuellen lokalen Daten zurück in den Standardspeicher der App.	请仅在模拟关闭时执行此操作。Cemu 会将当前本地数据迁回应用默认存储。	Делайте это только при закрытой эмуляции. Cemu перенесёт текущие локальные данные обратно в стандартное хранилище.	Tee tämä vain, kun emulointi on suljettu. Cemu siirtää nykyiset paikalliset tiedot takaisin oletustallennustilaan.
+Open Cemu folder	Ouvrir le dossier de Cemu	Abrir la carpeta de Cemu	Apri la cartella di Cemu	Cemu-Ordner öffnen	打开 Cemu 文件夹	Открыть папку Cemu	Avaa Cemu-kansio
+Operation failed	L’opération a échoué	La operación falló	Operazione non riuscita	Vorgang fehlgeschlagen	操作失败	Операция не удалась	Toiminto epäonnistui
+Original authors: {0}	Auteurs d’origine : {0}	Autores originales: {0}	Autori originali: {0}	Ursprüngliche Autoren: {0}	原作者:{0}	Авторы оригинала: {0}	Alkuperäiset tekijät: {0}
+Other input settings	Autres réglages des contrôles	Otros ajustes de control	Altre impostazioni di input	Weitere Eingabeeinstellungen	其他输入设置	Другие настройки ввода	Muut ohjausasetukset
+Overlay							Päällysnäyttö
+Overlay controller	Manette à l’écran	Mando en pantalla	Controller su schermo	Overlay-Controller	屏幕控制器	Экранный контроллер	Näyttöohjain
+Overlay settings	Infos à l’écran	Información en pantalla	Impostazioni overlay	Overlay-Einstellungen	覆盖层设置	Настройки оверлея	Päällysnäytön asetukset
+Package version	Version du paquet	Versión del paquete	Versione del pacchetto	Paketversion	软件包版本	Версия пакета	Paketin versio
+Pairing code	Code d’appairage	Código de emparejamiento	Codice di abbinamento	Kopplungscode	配对码	Код сопряжения	Parituskoodi
+Pairing code: {0}	Code d’appairage : {0}	Código de emparejamiento: {0}	Codice di abbinamento: {0}	Kopplungscode: {0}	配对码:{0}	Код сопряжения: {0}	Parituskoodi: {0}
+Parsing title content...	Lecture du contenu du titre…	Leyendo el contenido del título…	Analisi del contenuto del titolo...	Titelinhalt wird analysiert...	正在解析游戏内容...	Анализ содержимого игры...	Jäsennetään pelin sisältöä...
+Password: {0}	Mot de passe : {0}	Contraseña: {0}	Password: {0}	Passwort: {0}	密码:{0}	Пароль: {0}	Salasana: {0}
+Path	Chemin	Ruta	Percorso	Pfad	路径	Путь	Polku
+Permission refused.	Autorisation refusée.	Permiso denegado.	Autorizzazione negata.	Berechtigung verweigert.	权限被拒绝。	В разрешении отказано.	Lupa evätty.
+Permission refused: the network cannot be made.	Autorisation refusée : le réseau ne peut pas être créé.	Permiso denegado: no se puede crear la red.	Autorizzazione negata: impossibile creare la rete.	Berechtigung verweigert: Das Netzwerk kann nicht erstellt werden.	权限被拒绝:无法创建网络。	В разрешении отказано: сеть нельзя создать.	Lupa evätty: verkkoa ei voida luoda.
+PersistentId	PersistentId	PersistentId	PersistentId	PersistentId	PersistentId	PersistentId	PersistentId
+Pick a date	Choisir une date	Elegir una fecha	Scegli una data	Datum auswählen	选择日期	Выберите дату	Valitse päivä
+Pick up and place	Prendre et poser	Coger y colocar	Prendi e posiziona	Aufnehmen und platzieren	拿起并放置	Взять и поставить	Nosta ja aseta
+Play as	Jouer en tant que	Jugar como	Gioca come	Spielen als	游玩身份	Играть как	Pelaa pelaajana
+Play with the GamePad of another console	Jouer avec le GamePad d’une autre console	Jugar con el GamePad de otra consola	Gioca con il GamePad di un'altra console	Mit dem GamePad einer anderen Konsole spielen	作为另一台主机的 GamePad 游玩	Играть с GamePad другой консоли	Pelaa toisen konsolin GamePadilla
+Player {0}	Joueur {0}	Jugador {0}	Giocatore {0}	Spieler {0}	玩家 {0}	Игрок {0}	Pelaaja {0}
+Players 1 to 8 (with motion and vibration), Gaming Control Center controllers	Joueurs 1 à 8 (avec mouvement et vibration), manettes de Gaming Control Center	Jugadores 1 a 8 (con movimiento y vibración), mandos de Gaming Control Center	Giocatori da 1 a 8 (con movimento e vibrazione), controller di Gaming Control Center	Spieler 1 bis 8 (mit Bewegung und Vibration), Gaming-Control-Center-Controller	玩家 1 至 8(含体感和震动)、Gaming Control Center 控制器	Игроки 1–8 (с движением и вибрацией), контроллеры Gaming Control Center	Pelaajat 1–8 (liike ja värinä), Gaming Control Centerin ohjaimet
+Plus	Plus	Más	Più	Plus	加号	Плюс	Plus
+Portuguese	Portugais	Portugués	Portoghese	Portugiesisch	葡萄牙语	Португальский	Portugali
+Position							Sijainti
+Press a button	Appuie sur un bouton	Pulsa un botón	Premi un pulsante	Taste drücken	请按下按键	Нажмите кнопку	Paina painiketta
+Press a key combination	Appuie sur une combinaison de touches	Pulsa una combinación de botones	Premi una combinazione di tasti	Tastenkombination drücken	请按下组合键	Нажмите сочетание клавиш	Paina painikeyhdistelmää
+Pretendo							Pretendo
+Previous data location deleted.	Ancien emplacement supprimé.	Ubicación anterior eliminada.	Posizione precedente dei dati eliminata.	Vorheriger Speicherort gelöscht.	已删除先前的数据位置。	Прежнее место хранения данных удалено.	Aiempi tietosijainti poistettu.
+PrincipalId missing							PrincipalId puuttuu
+Processing...	En cours…	Procesando…	Elaborazione...	Wird verarbeitet...	正在处理...	Обработка...	Käsitellään...
+Quit	Quitter	Salir	Esci	Beenden	退出	Выход	Lopeta
+RAM usage							RAM-muistin käyttö
+Range	Plage	Rango					Alue
+Recenter the motion	Recentrer le mouvement	Recentrar el movimiento	Ricentra il movimento	Bewegung neu zentrieren	体感回中	Отцентрировать движение	Keskitä liike uudelleen
+Recently added	Ajoutés récemment	Añadidos recientemente	Aggiunti di recente	Zuletzt hinzugefügt	最近添加	Недавно добавленные	Äskettäin lisätyt
+Refreshing titles	Mise à jour des titres	Actualizando los títulos	Aggiornamento dei titoli	Titel werden aktualisiert	正在刷新游戏	Обновление списка игр	Päivitetään pelejä
+Region							Alue
+Remove shader caches					删除着色器缓存		Poista varjostinvälimuistit
+Remove the shader caches for {0}?	Supprimer les caches de shaders de {0} ?	¿Eliminar las cachés de shaders de {0}?	Rimuovere le cache degli shader di {0}?	Shader-Caches für {0} entfernen?	要删除 {0} 的着色器缓存吗?	Удалить кэш шейдеров для {0}?	Poistetaanko varjostinvälimuistit pelistä {0}?
+Replace TV with PAD (or double tap with two fingers)	Remplacer la TV par le GamePad (ou double appui à deux doigts)	Cambiar la TV por el GamePad (o doble toque con dos dedos)	Sostituisci la TV con il GamePad (o doppio tocco con due dita)	TV durch GamePad ersetzen (oder mit zwei Fingern doppeltippen)	将电视画面替换为 GamePad(或两指双击)	Заменить ТВ на GamePad (или двойное касание двумя пальцами)	Vaihda TV GamePadiin (tai kaksoisnapauta kahdella sormella)
+Requires Wii U GamePad	Demande le Wii U GamePad	Requiere el Wii U GamePad	Richiede il Wii U GamePad	Benötigt Wii U GamePad	需要 Wii U GamePad	Требуется Wii U GamePad	Vaatii Wii U GamePadin
+Reset input overlay	Réinitialiser les commandes à l’écran	Restablecer los controles en pantalla	Ripristina i comandi su schermo	Eingabe-Overlay zurücksetzen	重置屏幕按键	Сбросить экранные кнопки	Palauta näyttöpainikkeet
+Resize	Redimensionner	Cambiar tamaño	Ridimensiona	Größe ändern	调整大小	Изменить размер	Muuta kokoa
+Resolution, FPS and other game patches	Résolution, images par seconde et autres modifications des jeux	Resolución, FPS y otros parches de juegos	Risoluzione, FPS e altre patch dei giochi	Auflösung, FPS und andere Spiel-Patches	分辨率、FPS 及其他游戏补丁	Разрешение, FPS и другие патчи игр	Tarkkuus, FPS ja muut pelipaikkaukset
+Restart Cemu before deleting the previous data location.	Redémarre Cemu avant de supprimer l’ancien emplacement.	Reinicia Cemu antes de eliminar la ubicación anterior.	Riavvia Cemu prima di eliminare la posizione precedente dei dati.	Starte Cemu neu, bevor du den vorherigen Speicherort löschst.	删除先前的数据位置前,请重启 Cemu。	Перезапустите Cemu, прежде чем удалять прежнее место хранения данных.	Käynnistä Cemu uudelleen ennen aiemman tietosijainnin poistamista.
+Restart Cemu to activate the configured storage location.	Redémarre Cemu pour utiliser l’emplacement choisi.	Reinicia Cemu para usar la ubicación elegida.	Riavvia Cemu per attivare la posizione configurata.	Starte Cemu neu, um den eingerichteten Speicherort zu aktivieren.	重启 Cemu 以启用已配置的存储位置。	Перезапустите Cemu, чтобы включить настроенное место хранения.	Ota määritetty sijainti käyttöön käynnistämällä Cemu uudelleen.
+Restart Cemu to finish changing the storage location.	Redémarre Cemu pour terminer le changement d’emplacement.	Reinicia Cemu para terminar el cambio de ubicación.	Riavvia Cemu per completare il cambio di posizione.	Starte Cemu neu, um den Wechsel des Speicherorts abzuschließen.	重启 Cemu 以完成存储位置更改。	Перезапустите Cemu, чтобы завершить смену места хранения.	Viimeistele sijainnin vaihto käynnistämällä Cemu uudelleen.
+Right	Droite	Derecha	Destra	Rechts	右	Право	Oikea
+Right Axis	Stick droit	Stick derecho					Oikea akseli
+Right joystick	Stick droit	Stick derecho	Levetta destra	Rechter Joystick	右摇杆	Правый джойстик	Oikea ohjainsauva
+Right stick click	Clic du stick droit	Clic del stick derecho	Clic levetta destra	Klick des rechten Sticks	按下右摇杆	Нажатие правого стика	Oikean sauvan painallus
+Rotate external screen left	Tourner l’écran externe à gauche	Girar la pantalla externa a la izquierda	Ruota lo schermo esterno a sinistra	Externen Bildschirm nach links drehen	将外接屏幕向左旋转	Повернуть внешний экран влево	Käännä ulkoista näyttöä vasemmalle
+Rotation							Kierto
+Rumble	Vibration	Vibración					Värinä
+Rumble (no motor in this controller: the console vibrates)	Vibration (pas de moteur dans cette manette : la console vibre)	Vibración (este mando no tiene motor: vibra la consola)	Vibrazione (nessun motore in questo controller: vibra la console)	Vibration (kein Motor in diesem Controller: Die Konsole vibriert)	震动(该控制器没有马达:由主机震动)	Вибрация (в этом контроллере нет мотора: вибрирует консоль)	Värinä (ohjaimessa ei ole moottoria: konsoli värisee)
+Russian							Venäjä
+Save							Tallenna
+Save folder							Tallennuskansio
+Saves already up to date.	Sauvegardes déjà à jour.	Partidas ya actualizadas.	Salvataggi già aggiornati.	Spielstände bereits aktuell.	存档已是最新。	Сохранения уже актуальны.	Tallennukset ovat jo ajan tasalla.
+Saves are copied to GamingControlCenter/SAVEs/wiiu/cemuds after each game, keeping the most recent file. Tap to copy them now.	Les sauvegardes sont copiées dans GamingControlCenter/SAVEs/wiiu/cemuds après chaque partie, en gardant le fichier le plus récent. Appuie pour les copier maintenant.	Las partidas se copian a GamingControlCenter/SAVEs/wiiu/cemuds después de cada juego, conservando el archivo más reciente. Toca para copiarlas ahora.	I salvataggi vengono copiati in GamingControlCenter/SAVEs/wiiu/cemuds dopo ogni partita, mantenendo il file più recente. Tocca per copiarli ora.	Spielstände werden nach jedem Spiel nach GamingControlCenter/SAVEs/wiiu/cemuds kopiert, die neueste Datei bleibt erhalten. Tippe, um sie jetzt zu kopieren.	每次游戏后,存档会复制到 GamingControlCenter/SAVEs/wiiu/cemuds,并保留最新的文件。点按可立即复制。	После каждой игры сохранения копируются в GamingControlCenter/SAVEs/wiiu/cemuds, остаётся самый новый файл. Коснитесь, чтобы скопировать сейчас.	Tallennukset kopioidaan kansioon GamingControlCenter/SAVEs/wiiu/cemuds jokaisen pelin jälkeen, ja uusin tiedosto säilytetään. Kopioi nyt napauttamalla.
+Saves copied to Gaming Control Center.	Sauvegardes copiées dans Gaming Control Center.	Partidas copiadas a Gaming Control Center.	Salvataggi copiati in Gaming Control Center.	Spielstände nach Gaming Control Center kopiert.	存档已复制到 Gaming Control Center。	Сохранения скопированы в Gaming Control Center.	Tallennukset kopioitu Gaming Control Centeriin.
+Saves imported from custom root.	Sauvegardes importées du dossier personnalisé.	Partidas importadas de la carpeta propia.	Salvataggi importati dalla cartella personalizzata.	Spielstände aus eigenem Stammordner importiert.	已从自定义根目录导入存档。	Сохранения импортированы из своей папки.	Tallennukset tuotu omasta juurikansiosta.
+Saves synced.	Sauvegardes synchronisées.	Partidas sincronizadas.	Salvataggi sincronizzati.	Spielstände synchronisiert.	存档已同步。	Сохранения синхронизированы.	Tallennukset synkronoitu.
+Scale							Koko
+ScreenScraper.fr does not answer for now. Try again later.	ScreenScraper.fr ne répond pas pour l’instant. Réessaie plus tard.	ScreenScraper.fr no responde por ahora. Inténtalo más tarde.	ScreenScraper.fr al momento non risponde. Riprova più tardi.	ScreenScraper.fr antwortet derzeit nicht. Versuche es später erneut.	ScreenScraper.fr 暂无响应。请稍后再试。	ScreenScraper.fr пока не отвечает. Повторите попытку позже.	ScreenScraper.fr ei vastaa juuri nyt. Yritä myöhemmin uudelleen.
+Search							Etsi
+Search games	Chercher un jeu	Buscar juegos	Cerca giochi	Spiele suchen	搜索游戏	Поиск игр	Etsi pelejä
+Search graphic packs	Chercher un pack graphique	Buscar paquetes gráficos	Cerca pacchetti grafici	Grafikpacks suchen	搜索图形插件	Поиск графических пакетов	Etsi grafiikkapaketteja
+Search titles	Chercher un titre	Buscar títulos	Cerca titoli	Titel suchen	搜索游戏	Поиск по названию	Etsi nimikkeitä
+Select	Choisir	Elegir	Seleziona	Auswählen	选择	Выбрать	Valitse
+Select a controller	Choisir une manette	Elegir un mando	Seleziona un controller	Controller auswählen	选择控制器	Выберите контроллер	Valitse ohjain
+Select a figure	Choisir une figurine	Elegir una figura	Seleziona un personaggio	Figur auswählen	选择人偶	Выберите фигурку	Valitse hahmo
+Selected account is a valid online account	Le compte choisi est un compte en ligne valide	La cuenta elegida es una cuenta en línea válida	L'account selezionato è un account online valido		所选帐户是有效的在线帐户		Valittu tili on kelvollinen verkkotili
+Selected account is not linked to a NNID or PNID	Le compte choisi n’est pas relié à un NNID ou PNID	La cuenta elegida no está vinculada a un NNID o PNID	L'account selezionato non è collegato a un NNID o PNID		所选帐户未关联 NNID 或 PNID		Valittua tiliä ei ole yhdistetty NNID- tai PNID-tunnukseen
+Set this position as the centre	Prendre cette position comme centre	Usar esta posición como centro	Imposta questa posizione come centro	Diese Position als Mitte festlegen	将此姿势设为中心	Сделать это положение центром	Aseta tämä asento keskikohdaksi
+Set up your controllers as you like: streaming does not change them. The other device becomes the Wii U GamePad. If one of your controllers is already a GamePad, both share it.	Règle tes manettes comme tu veux : l’envoi ne les change pas. L’autre appareil devient le Wii U GamePad. Si une de tes manettes est déjà un GamePad, les deux le partagent.	Configura tus mandos como quieras: el envío no los cambia. El otro dispositivo pasa a ser el Wii U GamePad. Si uno de tus mandos ya es un GamePad, ambos lo comparten.	Configura i controller come preferisci: la trasmissione non li cambia. L'altro dispositivo diventa il Wii U GamePad. Se uno dei tuoi controller è già un GamePad, lo condividono.	Richte deine Controller ein, wie du möchtest: Das Streamen ändert sie nicht. Das andere Gerät wird zum Wii U GamePad. Ist einer deiner Controller bereits ein GamePad, teilen sich beide dieses.	按你的喜好设置控制器:串流不会更改它们。另一台设备将成为 Wii U GamePad。如果你的某个控制器已经是 GamePad,则两者共用。	Настройте контроллеры как хотите: трансляция их не меняет. Другое устройство становится Wii U GamePad. Если один из ваших контроллеров уже GamePad, оба используют его совместно.	Määritä ohjaimet haluamallasi tavalla: suoratoisto ei muuta niitä. Toisesta laitteesta tulee Wii U GamePad. Jos jokin ohjaimistasi on jo GamePad, molemmat jakavat sen.
+Settings							Asetukset
+Settings, controller profiles, and keys sync only when you tap import or export	Les réglages, profils de manettes et clés ne se copient que par import ou export	Los ajustes, perfiles de mandos y claves solo se copian al importar o exportar	Impostazioni, profili dei controller e chiavi si sincronizzano solo quando tocchi importa o esporta	Einstellungen, Controller-Profile und Schlüssel werden nur beim Tippen auf Import oder Export synchronisiert	设置、控制器配置和密钥仅在点按导入或导出时同步	Настройки, профили контроллеров и ключи синхронизируются только при нажатии импорта или экспорта	Asetukset, ohjainprofiilit ja avaimet synkronoidaan vain, kun napautat tuontia tai vientiä
+Setup all inputs	Tout assigner	Asignar todo	Configura tutti i comandi	Alle Eingaben einrichten	设置所有按键	Настроить все кнопки	Määritä kaikki painikkeet
+Shader caches removed					已删除着色器缓存		Varjostinvälimuistit poistettu
+Shader compiler							Varjostinkääntäjä
+Shader multiplication accuracy							Varjostinten kertolaskun tarkkuus
+Share Cemu's log to debug issues	Partager le journal de Cemu pour comprendre un problème	Compartir el registro de Cemu para analizar problemas	Condividi il log di Cemu per risolvere i problemi	Cemus Protokoll zur Fehlersuche teilen	分享 Cemu 日志以排查问题	Поделиться журналом Cemu для поиска проблем	Jaa Cemun loki ongelmien selvittämiseksi
+Share log file	Partager le journal	Compartir el registro	Condividi il file di log	Protokolldatei teilen	分享日志文件	Поделиться файлом журнала	Jaa lokitiedosto
+Sharp	Nette	Nítida	Nitida	Scharf	清晰	Чётко	Terävä
+Show Emulated USB Devices dialog	Afficher les appareils USB émulés	Mostrar los dispositivos USB emulados	Mostra la finestra dei dispositivi USB emulati	Dialog für emulierte USB-Geräte anzeigen	显示模拟 USB 设备对话框	Показать окно эмулируемых USB-устройств	Näytä emuloitujen USB-laitteiden ikkuna
+Show PAD	Afficher le GamePad	Mostrar el GamePad	Mostra il GamePad	GamePad anzeigen	显示 GamePad	Показать GamePad	Näytä GamePad
+Show game titles	Afficher les titres des jeux	Mostrar los títulos de los juegos	Mostra i titoli dei giochi	Spieltitel anzeigen	显示游戏标题	Показывать названия игр	Näytä pelien nimet
+Show input overlay	Afficher les commandes à l’écran	Mostrar los controles en pantalla	Mostra i comandi su schermo	Eingabe-Overlay anzeigen	显示屏幕按键	Показать экранные кнопки	Näytä näyttöpainikkeet
+Show online status	Afficher l’état en ligne	Mostrar el estado en línea	Mostra lo stato online	Online-Status anzeigen	显示在线状态	Показывать сетевой статус	Näytä verkkotila
+Shown on the console, under Wii U GamePad.	Affiché sur la console, dans Wii U GamePad.	Se muestra en la consola, en Wii U GamePad.	Mostrato sulla console, in Wii U GamePad.	Wird auf der Konsole unter Wii U GamePad angezeigt.	显示在主机的 Wii U GamePad 页面中。	Показан на консоли в разделе Wii U GamePad.	Näkyy konsolissa kohdassa Wii U GamePad.
+Shows a notification after shaders have been compiled							Näyttää ilmoituksen, kun varjostimet on käännetty
+Shows friend list related data if online							Näyttää kaveriluettelon tietoja verkossa oltaessa
+Single-core interpreter							Yksiytiminen tulkki
+Single-core recompiler							Yksiytiminen uudelleenkääntäjä
+Skylander Portal	Portail Skylander	Portal Skylander	Portale Skylander	Skylander-Portal	Skylander 传送门	Портал Skylander	Skylander-portaali
+Skylander figure	Figurine Skylander	Figura Skylander	Personaggio Skylander	Skylander-Figur	Skylander 人偶	Фигурка Skylander	Skylander-hahmo
+Skylander figure creator	Créateur de figurines Skylander	Creador de figuras Skylander	Creazione personaggi Skylander	Skylander-Figur erstellen	Skylander 人偶创建	Создание фигурки Skylander	Skylander-hahmon luonti
+Skylanders Portal	Portail Skylanders	Portal Skylanders	Portale Skylanders	Skylanders-Portal			Skylanders-portaali
+Skylanders figures	Figurines Skylanders	Figuras Skylanders	Personaggi Skylanders	Skylanders-Figuren	Skylanders 人偶	Фигурки Skylanders	Skylanders-hahmot
+Smooth	Fluide	Fluida	Fluida	Flüssig	流畅	Плавно	Sulava
+Sort	Trier	Ordenar	Ordina	Sortieren	排序	Сортировка	Järjestä
+Spanish							Espanja
+Starting...	Démarrage…	Iniciando…	Avvio...	Wird gestartet...	正在启动...	Запуск...	Käynnistetään...
+Stereo							Stereo
+Stop the network	Arrêter le réseau	Detener la red	Interrompi la rete	Netzwerk beenden	停止网络	Остановить сеть	Lopeta verkko
+Stop using Gaming Control Center	Ne plus utiliser Gaming Control Center	Dejar de usar Gaming Control Center	Smetti di usare Gaming Control Center	Gaming Control Center nicht mehr verwenden	停止使用 Gaming Control Center	Не использовать Gaming Control Center	Lopeta Gaming Control Centerin käyttö
+Stream out (another device)	Stream out (autre appareil)	Stream out (otro dispositivo)	Trasmissione (altro dispositivo)	Streamen (anderes Gerät)	串流(另一台设备)	Трансляция (другое устройство)	Suoratoisto (toinen laite)
+Stretch							Venytä
+Surround							Tilaääni
+Swap screens	Inverser les écrans	Intercambiar pantallas	Scambia gli schermi	Bildschirme tauschen	交换屏幕	Поменять экраны местами	Vaihda näytöt
+Switching to default app storage...	Retour au stockage de l’application…	Volviendo al almacenamiento de la aplicación…	Passaggio all'archiviazione predefinita dell'app...	Wechsel zum Standardspeicher der App...	正在切换到应用默认存储...	Переход на стандартное хранилище приложения...	Vaihdetaan sovelluksen oletustallennustilaan...
+Sync saves now	Synchroniser les sauvegardes maintenant	Sincronizar las partidas ahora	Sincronizza ora i salvataggi	Spielstände jetzt synchronisieren	立即同步存档	Синхронизировать сохранения	Synkronoi tallennukset nyt
+Syncing saves...	Synchronisation des sauvegardes…	Sincronizando las partidas…	Sincronizzazione dei salvataggi...	Spielstände werden synchronisiert...	正在同步存档...	Синхронизация сохранений...	Synkronoidaan tallennuksia...
+System	Système	Sistema	Sistema	System	系统	Система	Järjestelmä
+System driver	Pilote du système	Controlador del sistema	Driver di sistema	Systemtreiber	系统驱动	Системный драйвер	Järjestelmän ajuri
+TV							TV
+TV and GamePad: volume, channels, latency	TV et GamePad : volume, canaux, latence	TV y GamePad: volumen, canales, latencia	TV e GamePad: volume, canali, latenza	TV und GamePad: Lautstärke, Kanäle, Latenz	电视和 GamePad:音量、声道、延迟	ТВ и GamePad: громкость, каналы, задержка	TV ja GamePad: äänenvoimakkuus, kanavat, viive
+TV channels	Canaux de la TV	Canales de la TV	Canali della TV	TV-Kanäle	电视声道	Каналы ТВ	TV:n kanavat
+TV volume	Volume de la TV	Volumen de la TV	Volume della TV	TV-Lautstärke	电视音量	Громкость ТВ	TV:n äänenvoimakkuus
+Taiwan							Taiwan
+Taiwanese							Taiwan
+The GamePad's sound plays on this device	Le son du GamePad sort de cet appareil	El sonido del GamePad sale por este dispositivo	L'audio del GamePad esce da questo dispositivo	Der Ton des GamePads wird auf diesem Gerät ausgegeben	GamePad 的声音在此设备上播放	Звук GamePad воспроизводится на этом устройстве	GamePadin ääni toistetaan tällä laitteella
+The code is shown on the console's screen while the game waits, and in Settings, Emulated devices, Wii U GamePad.	Le code est affiché sur l’écran de la console pendant que le jeu attend, et dans Réglages, Appareils émulés, Wii U GamePad.	El código aparece en la pantalla de la consola mientras el juego espera, y en Ajustes, Dispositivos emulados, Wii U GamePad.	Il codice appare sullo schermo della console mentre il gioco attende e in Impostazioni, Dispositivi emulati, Wii U GamePad.	Der Code wird auf dem Bildschirm der Konsole angezeigt, während das Spiel wartet, sowie unter Einstellungen, Emulierte Geräte, Wii U GamePad.	游戏等待时,配对码会显示在主机屏幕上,也可在设置 > 模拟设备 > Wii U GamePad中查看。	Код показан на экране консоли, пока игра ждёт, а также в разделе Настройки, Эмулируемые устройства, Wii U GamePad.	Koodi näkyy konsolin näytöllä pelin odottaessa sekä kohdassa Asetukset, Emuloidut laitteet, Wii U GamePad.
+The following content will be converted to a compressed Wii U archive file (.wua)	Le contenu suivant sera converti en archive Wii U compressée (.wua)	El siguiente contenido se convertirá en un archivo comprimido de Wii U (.wua)	Il contenuto seguente verrà convertito in un archivio Wii U compresso (.wua)	Der folgende Inhalt wird in eine komprimierte Wii-U-Archivdatei (.wua) umgewandelt	以下内容将被转换为 Wii U 压缩档案文件(.wua)	Следующее содержимое будет преобразовано в сжатый архив Wii U (.wua)	Seuraava sisältö muunnetaan pakatuksi Wii U -arkistotiedostoksi (.wua)
+The number of draw calls per frame. Average over last 5 seconds							Piirtokutsujen määrä kuvaa kohden. Viiden viime sekunnin keskiarvo
+The number of frames per second. Average over last 5 seconds							Kuvien määrä sekunnissa. Viiden viime sekunnin keskiarvo
+The persistent id must be greater than {0}!	L’identifiant persistant doit être plus grand que {0} !	¡El identificador persistente debe ser mayor que {0}!	Il persistent ID deve essere maggiore di {0}!	Die Persistent-ID muss größer als {0} sein!	Persistent ID 必须大于 {0}!	Persistent ID должен быть больше {0}!	Persistent ID -tunnuksen on oltava suurempi kuin {0}!
+The persistent id {0} is already in use by account {1}!	L’identifiant persistant {0} est déjà utilisé par le compte {1} !	¡El identificador persistente {0} ya lo usa la cuenta {1}!	Il persistent ID {0} è già usato dall'account {1}!	Die Persistent-ID {0} wird bereits vom Konto {1} verwendet!	Persistent ID {0} 已被帐户 {1} 使用!	Persistent ID {0} уже используется аккаунтом {1}!	Persistent ID {0} on jo tilin {1} käytössä!
+The saves already copied stay in Gaming Control Center.	Les sauvegardes déjà copiées restent dans Gaming Control Center.	Las partidas ya copiadas permanecen en Gaming Control Center.	I salvataggi già copiati restano in Gaming Control Center.	Bereits kopierte Spielstände bleiben in Gaming Control Center.	已复制的存档会保留在 Gaming Control Center 中。	Уже скопированные сохранения остаются в Gaming Control Center.	Jo kopioidut tallennukset jäävät Gaming Control Centeriin.
+Theme	Thème	Tema	Tema	Design	主题	Тема	Teema
+There is no previous data location to delete.	Il n’y a pas d’ancien emplacement à supprimer.	No hay ninguna ubicación anterior que eliminar.	Non c'è alcuna posizione precedente dei dati da eliminare.	Es gibt keinen vorherigen Speicherort zum Löschen.	没有可删除的先前数据位置。	Нет прежнего места хранения данных для удаления.	Poistettavaa aiempaa tietosijaintia ei ole.
+This console can make its own network. The other devices join it from their \"WiiU GamePad\" icons, by this console's name.	Cette console peut créer son propre réseau. Les autres appareils le rejoignent depuis leur icône « Connecter », avec le nom de cette console.	Esta consola puede crear su propia red. Los demás dispositivos se unen desde su icono «Conectar», con el nombre de esta consola.	Questa console può creare una propria rete. Gli altri dispositivi vi si uniscono dall'icona \"WiiU GamePad\", con il nome di questa console.	Diese Konsole kann ein eigenes Netzwerk erstellen. Die anderen Geräte treten ihm über ihr „WiiU GamePad“-Symbol unter dem Namen dieser Konsole bei.	本机可以创建自己的网络。其他设备可通过“WiiU GamePad”图标,按本机名称加入。	Эта консоль может создать собственную сеть. Другие устройства подключаются к ней через значок «WiiU GamePad» по имени этой консоли.	Tämä konsoli voi luoda oman verkon. Muut laitteet liittyvät siihen ”WiiU GamePad” -kuvakkeestaan tämän konsolin nimellä.
+This console's rumble	Vibration de cette console	Vibración de esta consola	Vibrazione di questa console	Vibration dieser Konsole	本机震动	Вибрация этой консоли	Tämän konsolin värinä
+This device stops being the GamePad. The game goes on on the console.	Cet appareil ne sera plus le GamePad. Le jeu continue sur la console.	Este dispositivo dejará de ser el GamePad. El juego sigue en la consola.	Questo dispositivo smette di essere il GamePad. Il gioco continua sulla console.	Dieses Gerät ist dann nicht mehr das GamePad. Das Spiel läuft auf der Konsole weiter.	此设备将不再是 GamePad。游戏会在主机上继续。	Это устройство перестаёт быть GamePad. Игра продолжается на консоли.	Tämä laite ei enää ole GamePad. Peli jatkuu konsolissa.
+This updates local settings, controller profiles, and keys from the custom folder. Saves, games, updates, graphic packs, logs, account data, and shader cache are not replaced by this action.	Remplace les réglages, les profils de manettes et les clés par ceux du dossier personnalisé. Rien d’autre n’est remplacé.	Reemplaza los ajustes, los perfiles de mandos y las claves por los de la carpeta propia. No se reemplaza nada más.	Aggiorna impostazioni locali, profili dei controller e chiavi dalla cartella personalizzata. Salvataggi, giochi, aggiornamenti, pacchetti grafici, log, dati degli account e cache degli shader non vengono sostituiti.	Aktualisiert lokale Einstellungen, Controller-Profile und Schlüssel aus dem eigenen Ordner. Spielstände, Spiele, Updates, Grafikpacks, Protokolle, Kontodaten und Shader-Cache werden dabei nicht ersetzt.	这会用自定义文件夹更新本地设置、控制器配置和密钥。存档、游戏、更新、图形插件、日志、帐户数据和着色器缓存不会被替换。	Обновляет локальные настройки, профили контроллеров и ключи из своей папки. Сохранения, игры, обновления, графические пакеты, журналы, данные аккаунтов и кэш шейдеров не заменяются.	Päivittää paikalliset asetukset, ohjainprofiilit ja avaimet omasta kansiosta. Tallennuksia, pelejä, päivityksiä, grafiikkapaketteja, lokeja, tilitietoja ja varjostinvälimuistia ei korvata.
+Thread quantum	Quantum des threads	Quantum de hilos					Säikeen aikaviipale
+Title ID							Pelin tunnus
+Title manager	Gestionnaire de titres	Gestor de títulos	Gestione titoli	Titelverwaltung		Диспетчер игр	Pelien hallinta
+Title name	Nom du titre	Nombre del título	Nome del titolo	Titelname	游戏名称	Название игры	Pelin nimi
+To use motion input, the controller type must be set to Wii U GamePad	Pour utiliser le mouvement, le type de manette doit être Wii U GamePad	Para usar el movimiento, el tipo de mando debe ser Wii U GamePad	Per usare il movimento, il tipo di controller deve essere Wii U GamePad	Für die Bewegungssteuerung muss der Controller-Typ Wii U GamePad sein	要使用体感,控制器类型必须设为 Wii U GamePad	Для управления движением тип контроллера должен быть Wii U GamePad	Liikeohjaus vaatii, että ohjaimen tyyppi on Wii U GamePad
+Toggle menu	Ouvrir ou fermer le menu	Abrir o cerrar el menú	Mostra/nascondi menu	Menü umschalten	切换菜单	Показать/скрыть меню	Näytä/piilota valikko
+Toggle screen	Basculer l’écran	Alternar pantalla	Cambia schermo	Bildschirm wechseln	切换屏幕	Переключить экран	Vaihda näyttö
+Top center							Ylhäällä keskellä
+Top left							Ylhäällä vasemmalla
+Top right							Ylhäällä oikealla
+Touches are ignored, buttons still work	Les appuis à l’écran sont ignorés, les boutons marchent toujours	Se ignoran los toques; los botones siguen funcionando	I tocchi vengono ignorati, i pulsanti funzionano ancora	Berührungen werden ignoriert, Tasten funktionieren weiter	忽略触摸,按键仍然有效	Касания игнорируются, кнопки работают	Kosketukset ohitetaan, painikkeet toimivat yhä
+Trigger	Gâchette	Gatillo		Trigger			Liipaisin
+Trigger an input to bind it to {0}	Appuie sur une touche pour l’assigner à {0}	Pulsa un botón para asignarlo a {0}	Attiva un comando per assegnarlo a {0}	Betätige eine Eingabe, um sie {0} zuzuweisen	触发一个输入以绑定到 {0}	Нажмите кнопку, чтобы назначить её на {0}	Käytä painiketta, joka määritetään kohteeseen {0}
+Triple buffering							Kolmoispuskurointi
+Turn off \"Without pairing code\" to ask for a code.	Désactive « Sans code d’appairage » pour demander un code.	Desactiva «Sin código de emparejamiento» para pedir un código.	Disattiva \"Senza codice di abbinamento\" per richiedere un codice.	Schalte „Ohne Kopplungscode“ aus, um einen Code zu verlangen.	关闭“无需配对码”后才会要求输入配对码。	Отключите «Без кода сопряжения», чтобы запрашивать код.	Poista ”Ilman parituskoodia” käytöstä, jotta koodia pyydetään.
+Type							Tyyppi
+Type the code shown on the console's screen.	Tape le code affiché sur l’écran de la console.	Escribe el código que aparece en la pantalla de la consola.	Digita il codice mostrato sullo schermo della console.	Gib den Code ein, der auf dem Bildschirm der Konsole angezeigt wird.	请输入主机屏幕上显示的配对码。	Введите код, показанный на экране консоли.	Kirjoita konsolin näytöllä näkyvä koodi.
+Types	Types	Tipos	Tipi	Typen	类型	Типы	Tyypit
+USA							Yhdysvallat
+Unable to configure custom root.	Impossible d’utiliser ce dossier.	No se pudo configurar la carpeta.	Impossibile configurare la cartella personalizzata.	Eigener Stammordner konnte nicht eingerichtet werden.	无法配置自定义根目录。	Не удалось настроить свою корневую папку.	Oman juurikansion määritys ei onnistunut.
+Unable to copy the saves to Gaming Control Center.	Impossible de copier les sauvegardes dans Gaming Control Center.	No se pudieron copiar las partidas a Gaming Control Center.	Impossibile copiare i salvataggi in Gaming Control Center.	Spielstände konnten nicht nach Gaming Control Center kopiert werden.	无法将存档复制到 Gaming Control Center。	Не удалось скопировать сохранения в Gaming Control Center.	Tallennuksia ei voitu kopioida Gaming Control Centeriin.
+Unable to delete previous data location.	Impossible de supprimer l’ancien emplacement.	No se pudo eliminar la ubicación anterior.	Impossibile eliminare la posizione precedente dei dati.	Vorheriger Speicherort konnte nicht gelöscht werden.	无法删除先前的数据位置。	Не удалось удалить прежнее место хранения данных.	Aiempaa tietosijaintia ei voitu poistaa.
+Unable to export manual data.	Impossible d’exporter les réglages.	No se pudieron exportar los ajustes.	Impossibile esportare i dati.	Daten konnten nicht exportiert werden.	无法导出数据。	Не удалось экспортировать данные.	Tietoja ei voitu viedä.
+Unable to import manual data.	Impossible d’importer les réglages.	No se pudieron importar los ajustes.	Impossibile importare i dati.	Daten konnten nicht importiert werden.	无法导入数据。	Не удалось импортировать данные.	Tietoja ei voitu tuoda.
+Unable to import saves.	Impossible d’importer les sauvegardes.	No se pudieron importar las partidas.	Impossibile importare i salvataggi.	Spielstände konnten nicht importiert werden.	无法导入存档。	Не удалось импортировать сохранения.	Tallennuksia ei voitu tuoda.
+Unable to import the saves from Gaming Control Center.	Impossible d’importer les sauvegardes de Gaming Control Center.	No se pudieron importar las partidas de Gaming Control Center.	Impossibile importare i salvataggi da Gaming Control Center.	Spielstände konnten nicht aus Gaming Control Center importiert werden.	无法从 Gaming Control Center 导入存档。	Не удалось импортировать сохранения из Gaming Control Center.	Tallennuksia ei voitu tuoda Gaming Control Centeristä.
+Unable to launch game because the base files were not found.							Peliä ei voitu käynnistää, koska perustiedostoja ei löytynyt.
+Unable to launch game\nPath: {0}	Impossible de lancer le jeu\nChemin : {0}	No se pudo iniciar el juego\nRuta: {0}	Impossibile avviare il gioco\nPercorso: {0}	Spiel konnte nicht gestartet werden\nPfad: {0}	无法启动游戏\n路径:{0}	Не удалось запустить игру\nПуть: {0}	Peliä ei voitu käynnistää\nPolku: {0}
+Unable to sync saves. Check SAF access.	Impossible de synchroniser les sauvegardes. Vérifie l’accès au dossier.	No se pudieron sincronizar las partidas. Comprueba el acceso a la carpeta.	Impossibile sincronizzare i salvataggi. Controlla l'accesso SAF.	Spielstände konnten nicht synchronisiert werden. Prüfe den SAF-Zugriff.	无法同步存档。请检查 SAF 访问权限。	Не удалось синхронизировать сохранения. Проверьте доступ SAF.	Tallennuksia ei voitu synkronoida. Tarkista SAF-käyttöoikeus.
+Unable to use default app storage.	Impossible d’utiliser le stockage de l’application.	No se pudo usar el almacenamiento de la aplicación.	Impossibile usare l'archiviazione predefinita dell'app.	Standardspeicher der App kann nicht verwendet werden.	无法使用应用默认存储。	Не удалось использовать стандартное хранилище приложения.	Sovelluksen oletustallennustilaa ei voitu käyttää.
+Unsynced save changes	Sauvegardes pas encore synchronisées	Partidas sin sincronizar	Modifiche ai salvataggi non sincronizzate	Nicht synchronisierte Spielstandänderungen	存档更改尚未同步	Несинхронизированные изменения сохранений	Synkronoimattomia tallennusmuutoksia
+Update							Päivitys
+Upscale filter							Suurennussuodatin
+Use default	Utiliser	Usar	Usa predefinito	Standard verwenden	使用默认	По умолчанию	Käytä oletusta
+Use default app storage	Utiliser le stockage de l’application	Usar el almacenamiento de la aplicación	Usa l'archiviazione predefinita dell'app	Standardspeicher der App verwenden	使用应用默认存储	Использовать стандартное хранилище приложения	Käytä sovelluksen oletustallennustilaa
+Use motion							Käytä liikeohjausta
+Used libraries:	Bibliothèques utilisées :	Bibliotecas utilizadas:	Librerie usate:	Verwendete Bibliotheken:	使用的库:	Используемые библиотеки:	Käytetyt kirjastot:
+Using default app storage.	Stockage de l’application utilisé.	Se usa el almacenamiento de la aplicación.	In uso l'archiviazione predefinita dell'app.	Standardspeicher der App wird verwendet.	正在使用应用默认存储。	Используется стандартное хранилище приложения.	Käytössä sovelluksen oletustallennustila.
+Usual centre (upright)	Centre habituel (appareil droit)	Centro habitual (vertical)	Centro abituale (dritto)	Übliche Mitte (aufrecht)	常规中心(直立)	Обычный центр (вертикально)	Tavallinen keskikohta (pystyssä)
+VSync							VSync
+Variant	Variante	Variante	Variante	Variante	变体	Вариант	Muunnelma
+Vendor	Fabricant	Fabricante	Produttore	Hersteller	供应商	Производитель	Valmistaja
+Version							Versio
+Version {0}	Version {0}	Versión {0}	Versione {0}	Version {0}	版本 {0}	Версия {0}	Versio {0}
+Version, credits and licences	Version, crédits et licences	Versión, créditos y licencias	Versione, riconoscimenti e licenze	Version, Mitwirkende und Lizenzen	版本、致谢和许可证	Версия, авторы и лицензии	Versio, tekijät ja lisenssit
+Version: {0}	Version : {0}	Versión: {0}	Versione: {0}	Version: {0}	版本:{0}	Версия: {0}	Versio: {0}
+Vibrate	Vibrer	Vibrar	Vibrazione	Vibrieren	震动	Вибрация	Värinä
+Vibration: {0}%	Vibration : {0} %	Vibración: {0} %	Vibrazione: {0}%	Vibration: {0} %	震动:{0}%	Вибрация: {0}%	Värinä: {0} %
+Virtual-P1 to Virtual-P8 always go to players 1 to 8.	Virtual-P1 à Virtual-P8 vont toujours aux joueurs 1 à 8.	Virtual-P1 a Virtual-P8 siempre van a los jugadores 1 a 8.	Da Virtual-P1 a Virtual-P8 vanno sempre ai giocatori da 1 a 8.	Virtual-P1 bis Virtual-P8 gehen immer an die Spieler 1 bis 8.	Virtual-P1 至 Virtual-P8 始终对应玩家 1 至 8。	Virtual-P1 – Virtual-P8 всегда назначаются игрокам 1–8.	Virtual-P1–Virtual-P8 menevät aina pelaajille 1–8.
+Visible Inputs	Commandes visibles	Controles visibles	Comandi visibili	Sichtbare Eingaben	可见按键	Видимые кнопки	Näkyvät painikkeet
+WUA							WUA
+WUD							WUD
+WUHB	WUHB	WUHB	WUHB		WUHB		WUHB
+Warning							Varoitus
+Wii U Classic Controller	Wii U Classic Controller	Wii U Classic Controller	Wii U Classic Controller	Wii U Classic Controller	Wii U 经典控制器	Wii U Classic Controller	Wii U Classic Controller
+Wii U GamePad	Wii U GamePad	Wii U GamePad	Wii U GamePad	Wii U GamePad	Wii U GamePad	Wii U GamePad	Wii U GamePad
+Wii U GamePad, Skylander Portal, Infinity Base, Dimensions Toypad…	Wii U GamePad, portail Skylander, base Infinity, Toypad Dimensions…	Wii U GamePad, portal Skylander, base Infinity, Toypad de Dimensions…	Wii U GamePad, portale Skylander, base Infinity, Toypad di Dimensions…	Wii U GamePad, Skylander-Portal, Infinity-Basis, Dimensions-Toypad…	Wii U GamePad、Skylander 传送门、Infinity 底座、Dimensions 玩具底座…	Wii U GamePad, портал Skylander, платформа Infinity, Dimensions Toypad…	Wii U GamePad, Skylander-portaali, Infinity-alusta, Dimensions Toypad…
+Wii U Home button	Bouton Home de la Wii U	Botón Home de Wii U	Pulsante Home della Wii U	Wii-U-Home-Taste	Wii U Home 键	Кнопка Home Wii U	Wii U:n Home-painike
+Wii U Pro Controller	Wii U Pro Controller	Wii U Pro Controller	Wii U Pro Controller	Wii U Pro Controller	Wii U Pro 控制器	Wii U Pro Controller	Wii U Pro Controller
+Wii U settings	Réglages Wii U	Ajustes de Wii U	Impostazioni Wii U	Wii-U-Einstellungen	Wii U 设置	Настройки Wii U	Wii U -asetukset
+Wii U, graphics, audio, overlay, account	Wii U, graphismes, audio, infos à l’écran, compte	Wii U, gráficos, audio, información en pantalla, cuenta	Wii U, grafica, audio, overlay, account	Wii U, Grafik, Audio, Overlay, Konto	Wii U、图形、音频、覆盖层、帐户	Wii U, графика, звук, оверлей, аккаунт	Wii U, grafiikka, ääni, päällysnäyttö, tili
+Wiimote	Wiimote	Wiimote	Wiimote	Wiimote	Wiimote	Wiimote	Wiimote
+With a pairing code	Avec un code d’appairage	Con un código de emparejamiento	Con un codice di abbinamento	Mit Kopplungscode	使用配对码	С кодом сопряжения	Parituskoodilla
+Without pairing code	Sans code d’appairage	Sin código de emparejamiento	Senza codice di abbinamento	Ohne Kopplungscode	无需配对码	Без кода сопряжения	Ilman parituskoodia
+Wrong code. The code is shown on the console's screen while the game waits, and in Settings, Emulated devices, Wii U GamePad.	Mauvais code. Le code est affiché sur l’écran de la console pendant que le jeu attend, et dans Réglages, Appareils émulés, Wii U GamePad.	Código incorrecto. El código aparece en la pantalla de la consola mientras el juego espera, y en Ajustes, Dispositivos emulados, Wii U GamePad.	Codice errato. Il codice appare sullo schermo della console mentre il gioco attende e in Impostazioni, Dispositivi emulati, Wii U GamePad.	Falscher Code. Der Code wird auf dem Bildschirm der Konsole angezeigt, während das Spiel wartet, sowie unter Einstellungen, Emulierte Geräte, Wii U GamePad.	配对码错误。游戏等待时,配对码会显示在主机屏幕上,也可在设置 > 模拟设备 > Wii U GamePad中查看。	Неверный код. Код показан на экране консоли, пока игра ждёт, а также в разделе Настройки, Эмулируемые устройства, Wii U GamePad.	Väärä koodi. Koodi näkyy konsolin näytöllä pelin odottaessa sekä kohdassa Asetukset, Emuloidut laitteet, Wii U GamePad.
+Yes							Kyllä
+You've played							Olet pelannut
+blow mic							puhallus
+click							painallus
+code {0}	code {0}	código {0}	codice {0}	Code {0}	配对码 {0}	код {0}	koodi {0}
+down							alas
+home							home
+left							vasen
+network {0}	réseau {0}	red {0}	rete {0}	Netzwerk {0}	网络 {0}	сеть {0}	verkko {0}
+otp.bin is invalid					otp.bin 无效		otp.bin on virheellinen
+otp.bin missing in Cemu directory	otp.bin manque dans le dossier de Cemu	Falta otp.bin en la carpeta de Cemu	otp.bin manca nella cartella di Cemu		Cemu 目录中缺少 otp.bin		otp.bin puuttuu Cemun kansiosta
+right							oikea
+seeprom.bin is invalid					seeprom.bin 无效		seeprom.bin on virheellinen
+seeprom.bin missing in Cemu directory	seeprom.bin manque dans le dossier de Cemu	Falta seeprom.bin en la carpeta de Cemu	seeprom.bin manca nella cartella di Cemu		Cemu 目录中缺少 seeprom.bin		seeprom.bin puuttuu Cemun kansiosta
+show screen							näytä ruutu
+up							ylös
+without code	sans code	sin código	senza codice	ohne Code	无需配对码	без кода	ilman koodia
+{0} h {1} min	{0} h {1} min	{0} h {1} min	{0} h {1} min	{0} Std. {1} Min.	{0} 小时 {1} 分钟	{0} ч {1} мин	{0} h {1} min
+{0} images/s	{0} images/s	{0} imágenes/s	{0} immagini/s	{0} Bilder/s	{0} 帧/秒	{0} кадров/с	{0} kuvaa/s
+{0} min	{0} min	{0} min	{0} min	{0} Min.	{0} 分钟	{0} мин	{0} min
+{0} save file(s) imported from Gaming Control Center.	{0} fichier(s) de sauvegarde importé(s) depuis Gaming Control Center.	{0} archivo(s) de guardado importado(s) desde Gaming Control Center.	{0} file di salvataggio importati da Gaming Control Center.	{0} Spielstanddatei(en) aus Gaming Control Center importiert.	已从 Gaming Control Center 导入 {0} 个存档文件。	Импортировано файлов сохранений из Gaming Control Center: {0}.	{0} tallennustiedosto(a) tuotu Gaming Control Centeristä.
+{0}: all inputs set	{0} : toutes les touches sont assignées	{0}: todos los botones asignados	{0}: tutti i comandi impostati	{0}: alle Eingaben eingerichtet	{0}:所有按键已设置	{0}: все кнопки настроены	{0}: kaikki painikkeet määritetty

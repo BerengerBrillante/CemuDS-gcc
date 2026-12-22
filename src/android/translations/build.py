@@ -2,8 +2,9 @@
 """CemuDS-gcc: makes the app's translations (assets/translations/<language>/cemu.po).
 
 Cemu's own catalogs (bin/resources/<language>/cemu.mo) first, then cemuds.tsv on top: one text
-per line, English, French, Spanish. Run it from anywhere before building the APK; it ends with
-an error if a text of the app has no French or Spanish.
+per line: English, then the languages of OURS in that order; left empty where Cemu's own text is
+used. Run it from anywhere before building the APK; it ends with an error if a text of the app is
+missing in one of these languages. The other languages only have Cemu's texts.
 """
 import csv
 import gettext
@@ -16,7 +17,7 @@ ROOT = HERE.parents[2]
 ASSETS = HERE.parent / "app/src/main/assets/translations"
 KOTLIN = HERE.parent / "app/src/main/java"
 LITERAL = r'"((?:[^"\\]|\\.)*)"'
-OURS = ("fr", "es")
+OURS = ("fr", "es", "it", "de", "zh", "ru", "fi")
 
 
 def unescape(text):
@@ -47,15 +48,18 @@ def main():
     with open(HERE / "cemuds.tsv", encoding="utf-8", newline="") as file:
         for row in csv.reader(file, delimiter="\t", quoting=csv.QUOTE_NONE):
             for language, text in zip(OURS, row[1:], strict=True):
-                ours[language][unescape(row[0])] = unescape(text)
+                if text:
+                    ours[language][unescape(row[0])] = unescape(text)
 
     texts = app_texts()
     missing = []
-    for catalog in sorted((ROOT / "bin/resources").glob("*/cemu.mo")):
-        language = catalog.parent.name
-        with open(catalog, "rb") as file:
-            entries = {k: v for k, v in gettext.GNUTranslations(file)._catalog.items()
-                       if isinstance(k, str) and k and v and "\x04" not in k}
+    catalogs = {path.parent.name: path for path in (ROOT / "bin/resources").glob("*/cemu.mo")}
+    for language in sorted(catalogs.keys() | set(OURS)):
+        entries = {}
+        if language in catalogs:  # Cemu has no Finnish
+            with open(catalogs[language], "rb") as file:
+                entries = {k: v for k, v in gettext.GNUTranslations(file)._catalog.items()
+                           if isinstance(k, str) and k and v and "\x04" not in k}
         entries.update(ours.get(language, {}))
         for key, value in entries.items():
             # Texts with {0} go through MessageFormat, where a straight apostrophe is a quote.

@@ -321,6 +321,7 @@ class EmulationViewModel(
                         server::sendFrame,
                     )
                     padEncoder = encoder
+                    GamePadStreamSettings.wifiLock?.acquire()
                     mainHandler.post {
                         if (padEncoder !== encoder) return@post
                         // The on-screen pad view goes away (and gives back the pad window).
@@ -338,6 +339,7 @@ class EmulationViewModel(
                 val encoder = synchronized(encoderLock) {
                     padEncoder.also { padEncoder = null }
                 } ?: return
+                GamePadStreamSettings.wifiLock?.release()
                 mainHandler.post {
                     detachPadSurface()
                     _isPadStreaming.value = false
@@ -414,6 +416,7 @@ class EmulationViewModel(
     private fun stopPadEncoder() {
         val encoder = synchronized(encoderLock) { padEncoder.also { padEncoder = null } }
         if (encoder != null) {
+            GamePadStreamSettings.wifiLock?.release()
             detachPadSurface()
             encoder.release()
         }

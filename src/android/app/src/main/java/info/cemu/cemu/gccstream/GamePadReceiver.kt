@@ -54,8 +54,12 @@ class GamePadReceiver(
     private var touchKey: ByteArray? = null
     private var videoKey: ByteArray? = null
     private var sendCounter = 0L
+
+    /** Longest message accepted: a few bytes are enough until the console is paired. */
+    private var maxMessage = 1024
     private val sendLock = Any()
 
+    @Volatile
     private var decoder: MediaCodec? = null
     @Volatile
     private var surface: Surface? = null
@@ -109,7 +113,7 @@ class GamePadReceiver(
             writeMessage(out, hello)
 
             reason = Reason.LOST
-            var message = readMessage(input)
+            var message = readMessage(input, maxMessage)
             var expectedProof: ByteArray? = null
             if (message[0].toInt() == GamePadStreamServer.T_PAKE_B) {
                 val pB = message.copyOfRange(1, 33)
@@ -123,8 +127,13 @@ class GamePadReceiver(
                 expectedProof = keys.cB
                 // A wrong code: the console closes the connection without a WELCOME.
                 reason = Reason.WRONG_CODE
-                message = readMessage(input)
+                message = readMessage(input, maxMessage)
                 reason = Reason.LOST
+            }
+            // The console said it has a code, then lets us in without it: it is not that console.
+            if (console.needsCode && expectedProof == null) {
+                reason = Reason.WRONG_CODE
+                throw IllegalStateException("console without the code it announced")
             }
             if (message[0].toInt() != GamePadStreamServer.T_WELCOME || message.size < 22) {
                 throw IllegalStateException("no welcome")
@@ -139,13 +148,16 @@ class GamePadReceiver(
             val b = ByteBuffer.wrap(message).order(ByteOrder.LITTLE_ENDIAN)
             width = b.getShort(18).toInt() and 0xFFFF
             height = b.getShort(20).toInt() and 0xFFFF
+            if (width !in 16..4096 || height !in 16..4096) throw IllegalStateException("bad image size")
+            maxMessage = MAX_MESSAGE
+            GamePadStreamSettings.wifiLock?.acquire()
             listener.onConnected(width, height)
 
             Thread(::pingLoop, "GamePadReceiver-ping").start()
             var lastCounter = 0L
             var lastAudioCounter = 0L
             while (running) {
-                message = readMessage(input)
+                message = readMessage(input, maxMessage)
                 val type = message[0].toInt()
                 // CemuDS-gcc: the console answers each ping, which gives the latency.
                 if (type == GamePadStreamServer.T_PING) {
@@ -163,7 +175,7 @@ class GamePadReceiver(
                     val rc = r.getInt(1).toLong() and 0xFFFFFFFFL
                     if (rc <= lastCounter) continue
                     lastCounter = rc
-                    listener.onRumble(r.getInt(5), message[9].toInt() and 0xFF)
+                    listener.onRumble(r.getInt(5).coerceIn(0, MAX_RUMBLE_MS), message[9].toInt() and 0xFF)
                     continue
                 }
                 if (type == GamePadStreamServer.T_AUDIO && message.size == 1 + 4 + GamePadStreamServer.AUDIO_BLOCK_BYTES + 8) {
@@ -192,7 +204,6 @@ class GamePadReceiver(
                 val flags = message[5].toInt()
                 val pts = v.getLong(6)
                 decode(message.copyOfRange(14, n), flags, pts)
-                if (flags and GamePadStreamServer.FLAG_CONFIG == 0) countFrame()
             }
             reason = null
         } catch (e: Exception) {
@@ -203,6 +214,8 @@ class GamePadReceiver(
             try { socket?.close() } catch (_: Exception) {}
             synchronized(this) { releaseDecoder() }
             audio.release()
+            // Its thread stayed after each connection.
+            sendExecutor.shutdown()
             listener.onDisconnected(reason)
         }
     }
@@ -243,16 +256,30 @@ class GamePadReceiver(
                 codec.configure(format, target, null, 0)
                 codec.start()
                 decoder = codec
+                val started = codec
+                Thread({ showFrames(started) }, "GamePadReceiver-display").start()
                 queue(codec, sps, ptsUs, MediaCodec.BUFFER_FLAG_CODEC_CONFIG)
             }
             if (isConfig) return
             queue(codec, data, ptsUs, if (flags and GamePadStreamServer.FLAG_KEY != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
-            // Shows every frame as soon as it is decoded: no buffering, the latency is the point.
-            val info = MediaCodec.BufferInfo()
-            while (true) {
-                val out = codec.dequeueOutputBuffer(info, 0)
-                if (out >= 0) codec.releaseOutputBuffer(out, true) else if (out != MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) break
+        }
+    }
+
+    /**
+     * Shows every frame as soon as it is decoded, on its own thread. Done after each image received,
+     * a frame waited for the next one to arrive before being shown.
+     */
+    private fun showFrames(codec: MediaCodec) {
+        val info = MediaCodec.BufferInfo()
+        try {
+            while (decoder === codec) {
+                val out = codec.dequeueOutputBuffer(info, 50_000)
+                if (out < 0) continue
+                codec.releaseOutputBuffer(out, true)
+                countFrame()
             }
+        } catch (e: IllegalStateException) {
+            // The decoder was released meanwhile.
         }
     }
 
@@ -343,7 +370,7 @@ class GamePadReceiver(
     private fun sendSigned(type: ByteArray, payload: ByteArray) {
         val out = output ?: return
         if (!running) return
-        sendExecutor.execute {
+        val task = Runnable {
             try {
                 val body = synchronized(sendLock) {
                     val b = ByteBuffer.allocate(1 + 4 + payload.size).order(ByteOrder.LITTLE_ENDIAN)
@@ -358,12 +385,19 @@ class GamePadReceiver(
             } catch (_: Exception) {
             }
         }
+        try {
+            sendExecutor.execute(task)
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            // The session just ended.
+        }
     }
 
     private val sendExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     companion object {
         private const val TAG = "GamePadReceiver"
+        private const val MAX_MESSAGE = 4 * 1024 * 1024
+        private const val MAX_RUMBLE_MS = 10_000
 
         /** Address of the group owner in a Wi-Fi Direct group: always this one on Android. */
         private const val WIFI_DIRECT_OWNER = "192.168.49.1"
@@ -415,11 +449,11 @@ class GamePadReceiver(
                 doFinal(data)
             }
 
-        private fun readMessage(input: DataInputStream): ByteArray {
+        private fun readMessage(input: DataInputStream, max: Int): ByteArray {
             val header = ByteArray(4)
             input.readFully(header)
             val length = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN).int
-            if (length <= 0 || length > 8 * 1024 * 1024) throw IllegalStateException("bad length")
+            if (length <= 0 || length > max) throw IllegalStateException("bad length")
             return ByteArray(length).also { input.readFully(it) }
         }
 

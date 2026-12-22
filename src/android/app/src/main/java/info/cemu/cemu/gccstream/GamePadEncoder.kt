@@ -35,7 +35,15 @@ class GamePadEncoder(
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
             setInteger(MediaFormat.KEY_BIT_RATE, bitRate)
             setInteger(MediaFormat.KEY_FRAME_RATE, frameRate)
-            setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2)
+            // Key frames are asked for when needed (requestKeyFrame): a regular one is several times
+            // bigger than the others, and each made the Wi-Fi late.
+            setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 10)
+            // Images of a steady size, for the same reason.
+            val cbr = MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR
+            val capabilities = codec.codecInfo.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
+            if (capabilities.encoderCapabilities.isBitrateModeSupported(cbr)) {
+                setInteger(MediaFormat.KEY_BITRATE_MODE, cbr)
+            }
             // A frame that does not change is sent again, so a still screen still reaches the
             // device that just joined.
             setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 100_000L)

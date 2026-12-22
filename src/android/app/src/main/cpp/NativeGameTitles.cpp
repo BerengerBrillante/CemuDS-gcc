@@ -311,6 +311,30 @@ Java_info_cemu_cemu_nativeinterface_NativeGameTitles_titleHasShaderCacheFiles([[
 	return !NativeGameTitles::getCachesPaths(game_title_id).empty();
 }
 
+// CemuDS-gcc: the game's code ("WUP-P-ARKP" by company "0001" gives "ARKP01"), then its English names.
+extern "C" [[maybe_unused]] JNIEXPORT jobjectArray JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeGameTitles_getTitleSearchInfo(JNIEnv* env, [[maybe_unused]] jclass clazz, jlong game_title_id)
+{
+	std::array<std::string, 3> info;
+	GameInfo2 gameInfo = CafeTitleList::GetGameInfo(game_title_id);
+	if (gameInfo.IsValid())
+	{
+		if (ParsedMetaXml* meta = gameInfo.GetBase().GetMetaInfo())
+		{
+			const std::string product = meta->GetProductCode();
+			const std::string company = meta->GetCompanyCode();
+			if (product.size() >= 4 && company.size() >= 2)
+				info[0] = product.substr(product.size() - 4) + company.substr(company.size() - 2);
+			info[1] = meta->GetLongName(CafeConsoleLanguage::EN);
+			info[2] = meta->GetShortName(CafeConsoleLanguage::EN);
+		}
+	}
+	jobjectArray result = env->NewObjectArray(info.size(), env->FindClass("java/lang/String"), nullptr);
+	for (size_t i = 0; i < info.size(); i++)
+		env->SetObjectArrayElement(result, i, JNIUtils::ToJString(env, info[i]));
+	return result;
+}
+
 extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeGameTitles_removeShaderCacheFilesForTitle([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jlong game_title_id)
 {

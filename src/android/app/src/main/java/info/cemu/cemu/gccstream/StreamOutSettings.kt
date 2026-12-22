@@ -3,10 +3,8 @@
 package info.cemu.cemu.gccstream
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -17,10 +15,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import info.cemu.cemu.common.ui.components.SettingsColumns
+import info.cemu.cemu.common.ui.components.SettingsGroupFrame
 import info.cemu.cemu.common.ui.components.Toggle
 import info.cemu.cemu.common.ui.localization.tr
 
@@ -33,7 +32,7 @@ fun StreamOutSettings() {
     var isWithoutCode by rememberSaveable { mutableStateOf(GamePadStreamSettings.isWithoutCode()) }
     var code by rememberSaveable { mutableStateOf(GamePadStreamSettings.code()) }
 
-    Column(modifier = Modifier.padding(start = 16.dp)) {
+    SettingsGroupFrame(Modifier.fillMaxWidth()) {
         Text(
             text = tr("Set up your controllers as you like: streaming does not change them. The other device becomes the Wii U GamePad. If one of your controllers is already a GamePad, both share it."),
             style = MaterialTheme.typography.bodyMedium,
@@ -44,29 +43,40 @@ fun StreamOutSettings() {
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(8.dp),
         )
-        if (!isWithoutCode) {
-            Row(
-                modifier = Modifier.padding(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(tr("Pairing code: {0}", code.toString()), style = MaterialTheme.typography.titleMedium)
-                Button(onClick = { code = GamePadStreamSettings.newCode() }) {
-                    Text(tr("New code"))
+    }
+    SettingsColumns(
+        left = {
+            SettingsGroupFrame(Modifier.fillMaxWidth()) {
+                Toggle(
+                    label = tr("Without pairing code"),
+                    description = tr("Anybody on this network can then watch the screen and touch it."),
+                    checked = isWithoutCode,
+                    onCheckedChanged = {
+                        isWithoutCode = it
+                        GamePadStreamSettings.setWithoutCode(it)
+                    },
+                )
+            }
+            PlayWithoutWifiSection()
+        },
+        right = {
+            ConnectionFrame(tr("With a pairing code")) {
+                if (isWithoutCode) {
+                    Text(tr("Turn off \"Without pairing code\" to ask for a code."))
+                } else {
+                    Text(tr("Pairing code: {0}", code.toString()), style = MaterialTheme.typography.titleLarge)
+                    Button(onClick = { code = GamePadStreamSettings.newCode() }) { Text(tr("New code")) }
                 }
             }
-        }
-        Toggle(
-            label = tr("Without pairing code"),
-            description = tr("Anybody on this network can then watch the screen and touch it."),
-            checked = isWithoutCode,
-            onCheckedChanged = {
-                isWithoutCode = it
-                GamePadStreamSettings.setWithoutCode(it)
-            },
-        )
-        PlayWithoutWifiSection()
-    }
+            ConnectionFrame(tr("Console's address")) {
+                val addresses = WifiDirect.localAddresses()
+                Text(
+                    if (addresses.isEmpty()) tr("Not set") else addresses.joinToString("\n"),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+        },
+    )
 }
 
 /**

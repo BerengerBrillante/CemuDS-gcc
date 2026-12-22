@@ -561,7 +561,7 @@ object CemuDataStorage {
         var copied = 0
         fun walk(dir: DocumentFile, into: File) {
             for (child in dir.listFiles()) {
-                val name = child.name ?: continue
+                val name = child.safeName() ?: continue
                 val local = into.resolve(name)
                 if (child.isDirectory) {
                     local.mkdirs()
@@ -582,6 +582,10 @@ object CemuDataStorage {
         }
         copied
     }
+
+    /** The name given by another app's folder; null when it is a path, which could lead elsewhere. */
+    private fun DocumentFile.safeName(): String? =
+        name?.takeIf { it.isNotEmpty() && it != "." && it != ".." && '/' !in it }
 
     private fun documentRootOrNull(context: Context, customRootUri: String): DocumentFile? {
         val uri = Uri.parse(customRootUri)
@@ -679,7 +683,7 @@ object CemuDataStorage {
     /** Deletes from [target] what is no longer in [source]. */
     private fun removeMissingFrom(source: File, target: DocumentFile) {
         target.listFiles().forEach { document ->
-            val local = File(source, document.name ?: return@forEach)
+            val local = File(source, document.safeName() ?: return@forEach)
             when {
                 !local.exists() -> document.deleteRecursively()
                 document.isDirectory && local.isDirectory -> removeMissingFrom(local, document)
@@ -907,7 +911,7 @@ object CemuDataStorage {
         if (source.isDirectory) {
             ensureDocumentDirectory(targetRoot, relativePath)
             source.listFiles().forEach { child ->
-                val childName = child.name ?: return@forEach
+                val childName = child.safeName() ?: return@forEach
                 copyDocumentChildToDocument(
                     resolver = resolver,
                     source = child,
@@ -936,7 +940,7 @@ object CemuDataStorage {
             throw IllegalStateException("Unable to create target directory: ${targetRoot.absolutePath}")
         }
         sourceRoot.listFiles().forEach { source ->
-            val sourceName = source.name ?: return@forEach
+            val sourceName = source.safeName() ?: return@forEach
             copyDocumentChildToFile(
                 context = context,
                 source = source,
@@ -964,7 +968,7 @@ object CemuDataStorage {
                 throw IllegalStateException("Unable to create directory: ${destination.absolutePath}")
             }
             source.listFiles().forEach { child ->
-                val childName = child.name ?: return@forEach
+                val childName = child.safeName() ?: return@forEach
                 copyDocumentChildToFile(
                     context = context,
                     source = child,
@@ -1209,7 +1213,7 @@ object CemuDataStorage {
         root.listFiles()
             .sortedBy { it.name ?: "" }
             .forEach { child ->
-                val childName = child.name ?: return@forEach
+                val childName = child.safeName() ?: return@forEach
                 val relativePath = if (prefix.isBlank()) childName else "$prefix/$childName"
                 if (!shouldCopyRelativePath(relativePath, excludedRelativePath, includedRelativePath)) {
                     return@forEach

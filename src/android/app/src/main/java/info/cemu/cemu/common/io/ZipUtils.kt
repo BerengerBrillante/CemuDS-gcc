@@ -1,6 +1,7 @@
 package info.cemu.cemu.common.io
 
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -28,11 +29,16 @@ private fun extractZipEntry(
     buffer: ByteArray,
     targetDir: String,
 ) {
-    val file = Paths.get(targetDir, zipEntry.name).toFile()
+    // A name like "../../settings.xml" would write outside of the folder.
+    val root = Paths.get(targetDir).toAbsolutePath().normalize()
+    val path = root.resolve(zipEntry.name).normalize()
+    if (!path.startsWith(root)) throw IOException("Unsafe path in the archive: ${zipEntry.name}")
+    val file = path.toFile()
     if (zipEntry.isDirectory) {
         file.apply { if (!isDirectory) mkdirs() }
         return
     }
+    file.parentFile?.mkdirs()
     FileOutputStream(file).use { fileOutputStream ->
         var bytesRead: Int
         while ((zipInputStream.read(buffer).also { bytesRead = it }) > 0) {

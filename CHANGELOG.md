@@ -1,0 +1,93 @@
+# CemuDS — changelog
+
+CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/Cemu) by
+[SSimco](https://github.com/SSimco/Cemu). It also contains work by
+[SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
+with the help of Claude (Anthropic).
+
+## Not released yet
+
+### Added
+- **Boxes in the games list**: game icon, box or 3D box, in the Display menu. They come from
+  ScreenScraper.fr and are downloaded once, only after you choose to show them.
+- **Italian, German, Chinese and Russian** complete, and **Finnish** added.
+
+### Changed
+- **"Create a WiiU Gamepad"** screen redone: without code and Wi-Fi Direct on the left, code and
+  address on the right, a back button, no player number to choose. Same layout in Settings,
+  Emulated devices, Wii U GamePad.
+- **Smoother streamed GamePad**: less compression (8 Mbit/s instead of 3; 4, 8 or 15 to choose from),
+  Wi-Fi kept awake, each image shown as soon as it is decoded, images of a steadier size.
+- Boxes no longer in sight are removed from the memory.
+
+### Fixed
+- A controller that Android calls "Virtual-P2 Touchpad" or "Virtual-P2 Motion Sensors" is recognised
+  as player 2's; Gaming Control Center's internal keyboards are no longer offered as controllers.
+- Streamed GamePad: a vibration could make the device refuse an image; a full queue could leave the
+  image damaged; a thread stayed after each connection.
+
+### Security
+- Guesses of the pairing code: counted before they are checked, and limited for all addresses
+  together. Changing address or connecting many times at once gave more guesses.
+- A console that announces a code can no longer let a device in without it (false console).
+- Archives (GPU drivers, graphic packs) can no longer write outside of their folder.
+- An app that was given one CemuDS folder can no longer leave it.
+- Saves imported from another app's folder: names that are paths are refused.
+- The pairing codes are left out of Android's backup.
+- Sizes and values received from the network and from ScreenScraper are checked.
+
+## v0.2.2 — 2026-12-22
+
+### Added
+- **The GamePad's sound** on the device that receives the stream, with its own volume.
+- **Controllers during a game**, from the in-game menu.
+- **French and Spanish** translations. The app starts in the console's language.
+
+### Changed
+- Data storage: simpler left column.
+- Stream out can be turned on and off during a game.
+
+### Fixed
+- "Setup all inputs" did not show or map the buttons on the Odin 2.
+- The save sync froze the start, and failed with some folders.
+- Consoles that do not answer a search sent to the whole network are found.
+
+## v0.2.1 — 2026-12-22
+
+### Added
+- Streamed GamePad: the gyroscope's centre can be set, and is kept for each game.
+
+### Changed
+- The receiving device's menu opens on the left.
+
+### Fixed
+- The receiving device's gyroscope comes before the other controllers' one.
+
+## v0.2 — 2026-12-22
+
+First public version, based on SSimco's `android` branch.
+
+### Added
+- **The GamePad on another device**: the second screen, touch, buttons, gyroscope and vibration
+  over Wi-Fi, or over Wi-Fi Direct when there is no network. Pairing code (SPAKE2), or a mode
+  without code. The device has its own menu: Home, player, vibration, sound, image quality,
+  connection, touch lock.
+- **Gaming Control Center**: its Virtual-P1 to P8 controllers go to players 1 to 8 and keep their
+  mapping; its GPU drivers folder; automatic export of the saves to it, and import (the most recent
+  file is kept).
+- **Second display**: external screen, swapped screens (SapphireRhodonite).
+- **Data storage**: choose where the saves are, with automatic sync (SapphireRhodonite).
+- Two-finger double tap to switch between the TV and the GamePad; blowing into the microphone;
+  Wii U Home button in the in-game menu.
+- Day, night and black themes.
+
+### Changed
+- Settings redone: one menu, a screen for each entry, two columns, a frame around each setting.
+- Games list: grid, title on the picture, carousel or list; sorting and favourites; wider search.
+- Controller page: controller chosen in the page, "Setup all inputs" in one press, D-pad and
+  sticks laid out like arrow keys, motion and vibration on by default, vibration test.
+- Its own name, icon and package (`info.cemu.cemuds`): it installs next to Cemu.
+
+### Fixed
+- The Amazing Spider-Man 2: the GamePad screen stayed black.
+- Touch was shifted when the screens were swapped.

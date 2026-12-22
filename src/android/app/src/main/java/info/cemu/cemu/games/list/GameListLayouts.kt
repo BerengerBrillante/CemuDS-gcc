@@ -6,6 +6,7 @@ package info.cemu.cemu.games.list
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -39,6 +40,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +54,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,6 +67,8 @@ import info.cemu.cemu.R
 import info.cemu.cemu.common.ui.localization.regionToString
 import info.cemu.cemu.common.ui.localization.tr
 import info.cemu.cemu.games.GameIcon
+import info.cemu.cemu.games.pictures.GamePicture
+import info.cemu.cemu.games.pictures.GamePictures
 import info.cemu.cemu.nativeinterface.NativeGameTitles.Game
 import java.io.File
 
@@ -77,6 +82,7 @@ data class GameListDisplay(
     val showTitles: Boolean = true,
     val sort: GameSortMode = GameSortMode.ALPHABETICAL,
     val favoritesFirst: Boolean = true,
+    val picture: GamePicture = GamePicture.ICON,
 ) {
     fun save(context: Context) {
         prefs(context).edit()
@@ -84,6 +90,7 @@ data class GameListDisplay(
             .putBoolean("show_titles", showTitles)
             .putString("sort", sort.name)
             .putBoolean("favorites_first", favoritesFirst)
+            .putString("picture", picture.name)
             .apply()
     }
 
@@ -98,6 +105,8 @@ data class GameListDisplay(
                 showTitles = p.getBoolean("show_titles", true),
                 sort = runCatching { GameSortMode.valueOf(p.getString("sort", null)!!) }.getOrDefault(GameSortMode.ALPHABETICAL),
                 favoritesFirst = p.getBoolean("favorites_first", true),
+                picture = if (!GamePictures.isAvailable) GamePicture.ICON
+                else runCatching { GamePicture.valueOf(p.getString("picture", null)!!) }.getOrDefault(GamePicture.ICON),
             )
         }
     }
@@ -185,6 +194,27 @@ private fun DisplayMenu(display: GameListDisplay, onChanged: (GameListDisplay) -
                 leadingIcon = { Checkbox(checked = display.showTitles, onCheckedChange = null) },
                 onClick = { onChanged(display.copy(showTitles = !display.showTitles)) },
             )
+            if (GamePictures.isAvailable) {
+                HorizontalDivider()
+                fun label(picture: GamePicture) = when (picture) {
+                    GamePicture.ICON -> tr("Game icon")
+                    GamePicture.BOX -> tr("Box")
+                    GamePicture.BOX_3D -> tr("3D box")
+                }
+                GamePicture.entries.forEach { picture ->
+                    DropdownMenuItem(
+                        text = { Text(label(picture)) },
+                        leadingIcon = { RadioButton(selected = display.picture == picture, onClick = null) },
+                        onClick = { onChanged(display.copy(picture = picture)); expanded = false },
+                    )
+                }
+                Text(
+                    if (GamePictures.isRefused) tr("ScreenScraper.fr does not answer for now. Try again later.")
+                    else tr("Boxes downloaded from ScreenScraper.fr"),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.width(240.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
         }
     }
 }
@@ -250,10 +280,10 @@ typealias GameEntry = @Composable (game: Game, modifier: Modifier, content: @Com
 @Composable
 fun GameListLayout(games: List<Game>, display: GameListDisplay, entry: GameEntry) {
     when (display.mode) {
-        GameListMode.GRID -> GameGrid(games, entry) { GridCard(it, display.showTitles) }
-        GameListMode.GRID_TITLE_INSIDE -> GameGrid(games, entry) { TitleInsideCard(it, display.showTitles) }
-        GameListMode.CAROUSEL -> GameCarousel(games, display.showTitles, entry)
-        GameListMode.LIST -> GameDetailsList(games, entry)
+        GameListMode.GRID -> GameGrid(games, entry) { GridCard(it, display) }
+        GameListMode.GRID_TITLE_INSIDE -> GameGrid(games, entry) { TitleInsideCard(it, display) }
+        GameListMode.CAROUSEL -> GameCarousel(games, display, entry)
+        GameListMode.LIST -> GameDetailsList(games, display, entry)
     }
 }
 
@@ -271,14 +301,20 @@ private fun GameGrid(games: List<Game>, entry: GameEntry, card: @Composable (Gam
 
 private const val CARD = 115
 
+/** Height of a Wii U box for its width. */
+private const val BOX_RATIO = 1.4f
+
+private fun pictureHeight(width: Int, picture: GamePicture): Int =
+    if (picture == GamePicture.ICON) width else (width * BOX_RATIO).toInt()
+
 @Composable
-private fun GridCard(game: Game, showTitle: Boolean) {
+private fun GridCard(game: Game, display: GameListDisplay) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
     ) {
-        GameIconWithFavorite(game, CARD)
-        if (showTitle) {
+        GameIconWithFavorite(game, CARD, display.picture)
+        if (display.showTitles) {
             Text(
                 modifier = Modifier.width(CARD.dp).padding(top = 8.dp),
                 text = game.name ?: "",
@@ -294,10 +330,10 @@ private fun GridCard(game: Game, showTitle: Boolean) {
 
 /** The title written on the bottom of the picture, on a darker band so it reads well. */
 @Composable
-private fun TitleInsideCard(game: Game, showTitle: Boolean) {
-    Box(modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp).size(CARD.dp)) {
-        GameIconWithFavorite(game, CARD)
-        if (showTitle) {
+private fun TitleInsideCard(game: Game, display: GameListDisplay) {
+    Box(modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp).size(CARD.dp, pictureHeight(CARD, display.picture).dp)) {
+        GameIconWithFavorite(game, CARD, display.picture)
+        if (display.showTitles) {
             Text(
                 text = game.name ?: "",
                 color = Color.White,
@@ -318,10 +354,12 @@ private fun TitleInsideCard(game: Game, showTitle: Boolean) {
 }
 
 @Composable
-private fun GameCarousel(games: List<Game>, showTitles: Boolean, entry: GameEntry) {
+private fun GameCarousel(games: List<Game>, display: GameListDisplay, entry: GameEntry) {
     val state = rememberLazyListState()
     BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val size = (maxHeight * 0.6f).coerceIn(140.dp, 320.dp)
+        val height = (maxHeight * 0.6f).coerceIn(140.dp, 320.dp)
+        // A box is taller than wide: a bit more height, and less width, than an icon.
+        val size = if (display.picture == GamePicture.ICON) height else height * (1.15f / BOX_RATIO)
         val side = ((maxWidth - size) / 2).coerceAtLeast(0.dp)
         LazyRow(
             state = state,
@@ -333,8 +371,8 @@ private fun GameCarousel(games: List<Game>, showTitles: Boolean, entry: GameEntr
             items(items = games, key = { it.path }) { game ->
                 entry(game, Modifier) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        GameIconWithFavorite(game, size.value.toInt())
-                        if (showTitles) {
+                        GameIconWithFavorite(game, size.value.toInt(), display.picture)
+                        if (display.showTitles) {
                             Text(
                                 modifier = Modifier.width(size).padding(top = 12.dp),
                                 text = game.name ?: "",
@@ -353,7 +391,7 @@ private fun GameCarousel(games: List<Game>, showTitles: Boolean, entry: GameEntr
 
 /** Cemu's list, on two columns, with the details of each game. */
 @Composable
-private fun GameDetailsList(games: List<Game>, entry: GameEntry) {
+private fun GameDetailsList(games: List<Game>, display: GameListDisplay, entry: GameEntry) {
     LazyVerticalGrid(
         modifier = Modifier.padding(horizontal = 8.dp).fillMaxSize(),
         columns = GridCells.Fixed(2),
@@ -364,7 +402,7 @@ private fun GameDetailsList(games: List<Game>, entry: GameEntry) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().padding(8.dp),
                 ) {
-                    GameIconWithFavorite(game, 72)
+                    GameIconWithFavorite(game, 72, display.picture)
                     Column(modifier = Modifier.padding(start = 12.dp)) {
                         Text(
                             game.name ?: "",
@@ -401,9 +439,19 @@ private fun playTime(minutes: Int): String =
     else tr("{0} h {1} min", (minutes / 60).toString(), (minutes % 60).toString())
 
 @Composable
-private fun GameIconWithFavorite(game: Game, sizeDp: Int) {
-    Box {
-        GameIcon(game = game, modifier = Modifier.size(sizeDp.dp))
+private fun GameIconWithFavorite(game: Game, sizeDp: Int, picture: GamePicture) {
+    val context = LocalContext.current
+    LaunchedEffect(game.titleId, picture) { GamePictures.load(context, game, picture) }
+    val box = GamePictures.get(game, picture)
+    Box(
+        modifier = Modifier.size(sizeDp.dp, pictureHeight(sizeDp, picture).dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (box != null) {
+            Image(bitmap = box, contentDescription = null, modifier = Modifier.fillMaxSize())
+        } else {
+            GameIcon(game = game, modifier = Modifier.size(sizeDp.dp))
+        }
         if (game.isFavorite) {
             Icon(
                 modifier = Modifier

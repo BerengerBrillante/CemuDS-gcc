@@ -9,7 +9,6 @@ import java.io.EOFException
 import java.io.OutputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
-import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -19,6 +18,7 @@ import java.nio.ByteOrder
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
@@ -73,8 +73,10 @@ class GamePadStreamServer(
     /** One device per player. */
     private val sessions = HashMap<Int, Session>()
 
-    /** Failed proofs per address: (count, time of the first one). */
-    private val failures = HashMap<InetAddress, Pair<Int, Long>>()
+    private val limiter = PairingLimiter(now = android.os.SystemClock::elapsedRealtime)
+
+    /** Devices that are connected but not paired yet: no more than a few at a time. */
+    private val pairing = Semaphore(MAX_PAIRING)
 
     fun start() {
         if (running) return
@@ -157,6 +159,10 @@ class GamePadStreamServer(
             server = socket
             while (running) {
                 val client = socket.accept()
+                if (!pairing.tryAcquire()) {
+                    try { client.close() } catch (_: Exception) {}
+                    continue
+                }
                 Thread({ handshake(client) }, "GamePadStream-client").start()
             }
         } catch (e: Exception) {
@@ -164,31 +170,13 @@ class GamePadStreamServer(
         }
     }
 
-    private fun isBlocked(address: InetAddress): Boolean {
-        synchronized(failures) {
-            val (count, since) = failures[address] ?: return false
-            if (System.currentTimeMillis() - since > BLOCK_MS) {
-                failures.remove(address)
-                return false
-            }
-            return count >= MAX_FAILURES
-        }
-    }
-
-    private fun countFailure(address: InetAddress) {
-        synchronized(failures) {
-            if (failures.size >= 16 && address !in failures) return
-            val (count, since) = failures[address] ?: (0 to System.currentTimeMillis())
-            failures[address] = (count + 1) to since
-        }
-    }
-
     private fun handshake(socket: Socket) {
         val address = socket.inetAddress
+        var isPairing = true
         try {
             socket.tcpNoDelay = true
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
-            if (isBlocked(address)) {
+            if (limiter.isBlocked(address)) {
                 socket.close()
                 return
             }
@@ -223,20 +211,26 @@ class GamePadStreamServer(
                     socket.close()
                     return
                 }
+                if (!limiter.take(address)) {
+                    socket.close()
+                    return
+                }
                 val pA = a.copyOfRange(1, 33)
                 val cA = a.copyOfRange(33, 49)
                 val k = PhonePake.secretB(y, code, pA)
                 val cles = k?.let { PhonePake.cles(PURPOSE_STREAM, pA, pB, it) }
                 if (cles == null || !MessageDigest.isEqual(cles.cA, cA)) {
-                    countFailure(address)
                     Log.i(TAG, "wrong pairing proof from $address")
                     socket.close()
                     return
                 }
+                limiter.succeeded(address)
                 keys = Keys(hmac(cles.kmac, "video"), hmac(cles.kmac, "touch"))
                 proof = cles.cB
             }
 
+            isPairing = false
+            pairing.release()
             socket.soTimeout = SILENCE_TIMEOUT_MS
             val wantsAudio = hello[6].toInt() and HELLO_AUDIO != 0
             val newSession = Session(socket, output, keys, player, wantsAudio)
@@ -269,6 +263,7 @@ class GamePadStreamServer(
         } catch (e: Exception) {
             if (e !is SocketException && e !is EOFException) Log.w(TAG, "session ended: $e")
         } finally {
+            if (isPairing) pairing.release()
             try { socket.close() } catch (_: Exception) {}
             var left = -1
             var wasLast = false
@@ -336,14 +331,17 @@ class GamePadStreamServer(
             if (wantsAudio) Thread(::audioWriter, "GamePadStream-audio-writer").start()
         }
 
+        // Numbered and queued under the same lock: a vibration sent meanwhile would otherwise pass
+        // in front, and the device would refuse the image as an old one.
+        @Synchronized
         fun sendVideo(data: ByteArray, isConfig: Boolean, isKey: Boolean, ptsUs: Long) {
             if (isConfig) config = data
             // After a dropped frame, only a key frame can be decoded again.
             if (waitingKeyFrame && !isKey && !isConfig) return
             if (isKey) {
-                waitingKeyFrame = false
                 // The decoder needs the configuration before a key frame.
                 config?.let { if (!isConfig) send(videoMessage(it, FLAG_CONFIG, ptsUs), important = true) }
+                waitingKeyFrame = false
             }
             val flags = (if (isConfig) FLAG_CONFIG else 0) or (if (isKey) FLAG_KEY else 0)
             if (!send(videoMessage(data, flags, ptsUs), important = isConfig)) {
@@ -383,19 +381,17 @@ class GamePadStreamServer(
         }
 
         /** The game's vibration, for the device's motor ([milliseconds] 0: stop). */
+        @Synchronized
         fun sendRumble(milliseconds: Int, amplitude: Int) {
-            val body = synchronized(this) {
-                ByteBuffer.allocate(1 + 4 + 4 + 1).order(ByteOrder.LITTLE_ENDIAN)
-                    .put(T_RUMBLE.toByte())
-                    .putInt((++sendCounter).toInt())
-                    .putInt(milliseconds)
-                    .put(amplitude.coerceIn(0, 255).toByte())
-                    .array()
-            }
+            val body = ByteBuffer.allocate(1 + 4 + 4 + 1).order(ByteOrder.LITTLE_ENDIAN)
+                .put(T_RUMBLE.toByte())
+                .putInt((++sendCounter).toInt())
+                .putInt(milliseconds)
+                .put(amplitude.coerceIn(0, 255).toByte())
+                .array()
             send(body + mac(keys.video, body), important = true)
         }
 
-        @Synchronized
         private fun videoMessage(data: ByteArray, flags: Int, ptsUs: Long): ByteArray {
             val body = ByteBuffer.allocate(1 + 4 + 1 + 8 + data.size).order(ByteOrder.LITTLE_ENDIAN)
                 .put(T_VIDEO.toByte())
@@ -407,11 +403,15 @@ class GamePadStreamServer(
             return body + mac(keys.video, body)
         }
 
+        @Synchronized
         fun send(message: ByteArray, important: Boolean): Boolean {
             if (closed) return false
             if (queue.offer(message)) return true
             if (!important) return false
+            // Images are lost here: the next ones cannot be decoded before a key frame.
             queue.clear()
+            waitingKeyFrame = true
+            encoder?.requestKeyFrame()
             return queue.offer(message)
         }
 
@@ -446,7 +446,9 @@ class GamePadStreamServer(
                         val counter = b.getInt(1).toLong() and 0xFFFFFFFFL
                         if (counter <= lastTouchCounter) continue
                         lastTouchCounter = counter
-                        listener.onMotion(FloatArray(6) { b.getFloat(5 + 4 * it) })
+                        val motion = FloatArray(6) { b.getFloat(5 + 4 * it) }
+                        // A value that is not a number would stay in Cemu's motion for good.
+                        if (motion.all { it.isFinite() }) listener.onMotion(motion)
                     }
 
                     T_INPUT -> {
@@ -469,7 +471,7 @@ class GamePadStreamServer(
                     }
 
                     // Keeps the session alive both ways (the device also stops waiting).
-                    T_PING -> send(byteArrayOf(T_PING.toByte()), important = true)
+                    T_PING -> send(byteArrayOf(T_PING.toByte()), important = false)
                     T_BYE -> return
                 }
             }
@@ -557,8 +559,7 @@ class GamePadStreamServer(
         /** SPAKE2 purpose byte: 0 and 1 are Gaming Control Center's join and forget. */
         const val PURPOSE_STREAM = 2
 
-        private const val MAX_FAILURES = 5
-        private const val BLOCK_MS = 60_000L
+        private const val MAX_PAIRING = 8
         private const val HANDSHAKE_TIMEOUT_MS = 5_000
         private const val SILENCE_TIMEOUT_MS = 10_000
         private const val QUEUE_FRAMES = 6

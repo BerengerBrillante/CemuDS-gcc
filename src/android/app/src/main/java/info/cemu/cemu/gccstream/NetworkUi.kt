@@ -13,14 +13,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,8 +41,20 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
+import info.cemu.cemu.common.ui.components.SettingsGroupFrame
 import info.cemu.cemu.common.ui.localization.tr
 import info.cemu.cemu.gccstream.WifiDirect.qrText
+
+/** One way to connect the GamePad, in its own frame: used on both devices. */
+@Composable
+fun ConnectionFrame(title: String, content: @Composable ColumnScope.() -> Unit) {
+    SettingsGroupFrame(Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            CompositionLocalProvider(LocalTextStyle provides MaterialTheme.typography.bodyMedium) { content() }
+        }
+    }
+}
 
 /** Runs [action] once the Wi-Fi Direct permission is granted (asking for it if needed). */
 @Composable
@@ -60,7 +75,7 @@ private fun rememberWithWifiDirectPermission(onRefused: () -> Unit, action: () -
 /**
  * On the console that runs the game: make a network for playing where there is no Wi-Fi. Shows
  * how to join it without a camera (by name from CemuDS-gcc, or the network name and password),
- * the QR code for phones, and this console's addresses to type by hand.
+ * and the QR code for phones.
  */
 @Composable
 fun PlayWithoutWifiSection() {
@@ -73,8 +88,7 @@ fun PlayWithoutWifiSection() {
         WifiDirect.createNetwork(context)
     }
 
-    Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(tr("No Wi-Fi around?"), style = MaterialTheme.typography.titleMedium)
+    ConnectionFrame(tr("No Wi-Fi around?")) {
         val current = network
         if (current == null) {
             Text(tr("This console can make its own network. The other devices join it from their \"WiiU GamePad\" icons, by this console's name."))
@@ -88,10 +102,6 @@ fun PlayWithoutWifiSection() {
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (refused) Text(tr("Permission refused: the network cannot be made."), color = MaterialTheme.colorScheme.error)
-        val addresses = WifiDirect.localAddresses()
-        if (addresses.isNotEmpty()) {
-            Text(tr("This console's address: {0}", addresses.joinToString(", ")))
-        }
     }
 }
 
@@ -125,11 +135,10 @@ fun WifiDirectConsoles() {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(tr("No Wi-Fi around?"), style = MaterialTheme.typography.titleMedium)
         if (!looking) {
             Button(onClick = look) { Text(tr("Look for consoles nearby (Wi-Fi Direct)")) }
         } else {
-            if (peers.isEmpty()) Text(tr("Looking… On the console: General settings, GamePad position, Stream out, \"Create a network to play\"."))
+            if (peers.isEmpty()) Text(tr("Looking… On the console: Settings, Emulated devices, Wii U GamePad, Stream out, \"Create a network to play\"."))
             peers.forEach { device ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

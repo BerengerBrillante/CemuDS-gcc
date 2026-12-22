@@ -22,6 +22,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
@@ -54,6 +56,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import info.cemu.cemu.common.ui.components.ActivityContent
+import info.cemu.cemu.common.ui.components.ScreenContent
+import info.cemu.cemu.common.ui.components.SettingsColumns
 import info.cemu.cemu.common.ui.localization.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -103,6 +107,7 @@ class GamePadReceiverActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        GamePadStreamSettings.wifiLock?.release()
         sensors.stop()
         receiver?.stop()
         receiver = null
@@ -159,26 +164,47 @@ class GamePadReceiverActivity : ComponentActivity() {
         if (showAddressDialog) {
             AddressDialog(onDismiss = { showAddressDialog = false })
         }
-        Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(tr("WiiU GamePad Player {0}", player + 1), style = MaterialTheme.typography.headlineMedium)
-            Text(tr("Looking for a console streaming its GamePad screen (Controller settings, \"Show the second screen on it\")…"))
-            consoles.forEach { console ->
+        ScreenContent(appBarText = tr("Create a WiiU Gamepad"), navigateBack = ::finish) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                if (consoles.isEmpty()) CircularProgressIndicator(Modifier.size(24.dp))
                 Text(
-                    text = console.name + "  (" + console.address.hostAddress + ")",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { choose(console) }
-                        .padding(12.dp),
+                    tr("Looking for a console streaming its GamePad screen (Settings, Emulated devices, Wii U GamePad, Stream out)…"),
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            if (consoles.isEmpty()) CircularProgressIndicator()
-            WifiDirectConsoles()
-            TextButton(onClick = { showAddressDialog = true }) {
-                Text(tr("Enter the console's address"))
+            SettingsColumns(
+                left = {
+                    ConnectionFrame(tr("Without pairing code")) {
+                        Text(tr("Anybody on this network can then watch the screen and touch it."))
+                        FoundConsoles(consoles.filter { !it.needsCode })
+                    }
+                    ConnectionFrame(tr("No Wi-Fi around?")) { WifiDirectConsoles() }
+                },
+                right = {
+                    ConnectionFrame(tr("With a pairing code")) {
+                        Text(tr("The code is shown on the console's screen while the game waits, and in Settings, Emulated devices, Wii U GamePad."))
+                        FoundConsoles(consoles.filter { it.needsCode })
+                    }
+                    ConnectionFrame(tr("Console's address")) {
+                        Text(tr("Shown on the console, under Wii U GamePad."))
+                        typedAddress?.hostAddress?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+                        Button(onClick = { showAddressDialog = true }) { Text(tr("Enter the console's address")) }
+                    }
+                },
+            )
+        }
+    }
+
+    /** The consoles that answered: a tap connects to one. */
+    @Composable
+    private fun FoundConsoles(found: List<StreamingConsole>) {
+        found.forEach { console ->
+            Button(onClick = { choose(console) }, modifier = Modifier.fillMaxWidth()) {
+                Text(console.name + "  (" + console.address.hostAddress + ")")
             }
         }
     }
@@ -193,7 +219,7 @@ class GamePadReceiverActivity : ComponentActivity() {
             title = { Text(tr("Console's address")) },
             text = {
                 Column {
-                    Text(tr("Shown on the console, under \"Show the second screen on it\"."))
+                    Text(tr("Shown on the console, under Wii U GamePad."))
                     OutlinedTextField(
                         value = text,
                         onValueChange = { value -> text = value.filter { it.isDigit() || it == '.' }.take(15) },
@@ -221,8 +247,8 @@ class GamePadReceiverActivity : ComponentActivity() {
             text = {
                 Column {
                     Text(
-                        if (s.wrongCode) tr("Wrong code. The code is shown on the console's screen while the game waits, and in General settings, GamePad position.")
-                        else tr("The code is shown on the console's screen while the game waits, and in General settings, GamePad position.")
+                        if (s.wrongCode) tr("Wrong code. The code is shown on the console's screen while the game waits, and in Settings, Emulated devices, Wii U GamePad.")
+                        else tr("The code is shown on the console's screen while the game waits, and in Settings, Emulated devices, Wii U GamePad.")
                     )
                     OutlinedTextField(
                         value = code,
@@ -635,7 +661,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         private const val DEFAULT_VOLUME = 50
         private const val PREF_QUALITY = "menu_quality"
         private const val QUALITY_BALANCED = 1
-        private val QUALITY_BIT_RATES = intArrayOf(1_500_000, GamePadStreamSettings.BIT_RATE, 6_000_000)
+        private val QUALITY_BIT_RATES = intArrayOf(4_000_000, GamePadStreamSettings.BIT_RATE, 15_000_000)
 
         fun intent(context: Context, player: Int) =
             Intent(context, GamePadReceiverActivity::class.java).putExtra(EXTRA_PLAYER, player)

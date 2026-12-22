@@ -1,19 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
--->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CemuDS-gcc: the pairing codes stay on this device; the boxes are downloaded again. -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <exclude domain="sharedpref" path="gcc_gamepad_stream.xml" />
+        <exclude domain="sharedpref" path="gcc_gamepad_receiver.xml" />
+        <exclude domain="file" path="game_pictures/" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="sharedpref" path="gcc_gamepad_stream.xml" />
+        <exclude domain="sharedpref" path="gcc_gamepad_receiver.xml" />
+        <exclude domain="file" path="game_pictures/" />
     </device-transfer>
-    -->
 </data-extraction-rules>

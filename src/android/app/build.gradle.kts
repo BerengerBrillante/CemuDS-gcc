@@ -27,6 +27,16 @@ fun String.runCommand(workingDir: File = File(".")): String? {
     }
 }
 
+// CemuDS-gcc: access to ScreenScraper.fr (game boxes), given by the build machine and never written
+// in the source code. Without it the app is built without boxes. Read back by games/pictures/ScreenScraper.
+fun hiddenField(variable: String): String {
+    val key = "info.cemu.cemuds"
+    val hidden = System.getenv(variable).orEmpty().trim()
+        .mapIndexed { i, c -> "%02x".format((c.code xor key[i % key.length].code) and 0xff) }
+        .joinToString("")
+    return "\"$hidden\""
+}
+
 fun getGitHash(): String? = "git log --format=%h -1".runCommand()?.trim()
 
 val versionMajor: Int? = System.getenv("EMULATOR_VERSION_MAJOR")?.toIntOrNull()
@@ -52,6 +62,8 @@ android {
         versionName = getVersionName()
         // CemuDS-gcc: the CI run number, so every published APK updates the previous one.
         versionCode = System.getenv("CEMUDS_VERSION_CODE")?.toIntOrNull() ?: 1
+        buildConfigField("String", "SCREENSCRAPER_ID", hiddenField("SCREENSCRAPER_DEVID"))
+        buildConfigField("String", "SCREENSCRAPER_KEY", hiddenField("SCREENSCRAPER_DEVPASSWORD"))
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -138,6 +150,9 @@ android {
             }
         }
     }
+
+    // The stream tests run on the PC: Log and the clock answer nothing there.
+    testOptions { unitTests.isReturnDefaultValues = true }
 
     buildFeatures {
         buildConfig = true

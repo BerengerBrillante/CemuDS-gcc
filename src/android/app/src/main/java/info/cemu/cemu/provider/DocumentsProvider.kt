@@ -19,6 +19,7 @@ import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
+import java.nio.file.Path
 import java.util.Objects
 
 class DocumentsProvider : DocumentsProvider() {
@@ -62,7 +63,13 @@ class DocumentsProvider : DocumentsProvider() {
         if (parentDocumentId == null || documentId == null) {
             return false
         }
-        return documentId.startsWith(parentDocumentId)
+        // On the real paths: an app that was given one folder must not leave it with "..", nor
+        // reach "saves2" from "saves".
+        return try {
+            toPath(documentId).startsWith(toPath(parentDocumentId))
+        } catch (_: FileNotFoundException) {
+            false
+        }
     }
 
     @Throws(FileNotFoundException::class)
@@ -229,7 +236,12 @@ class DocumentsProvider : DocumentsProvider() {
         return ParcelFileDescriptor.open(file, accessMode)
     }
 
+    /** [other] is a name chosen by another app: a name only, not a path. */
+    @Throws(FileNotFoundException::class)
     private fun resolve(file: File, other: String): File {
+        if (other.isEmpty() || other == "." || other == ".." || '/' in other) {
+            throw FileNotFoundException("Invalid name: $other")
+        }
         return file.toPath().resolve(other).toFile()
     }
 
@@ -322,7 +334,7 @@ class DocumentsProvider : DocumentsProvider() {
     private fun getFile(documentId: String?): File {
         Objects.requireNonNull(documentId)
         if (documentId!!.startsWith(ROOT_ID)) {
-            val file = resolve(baseDirectory, documentId.substring(ROOT_ID.length + 1))
+            val file = toPath(documentId).toFile()
             if (!file.exists()) {
                 throw FileNotFoundException("${file.absolutePath} $documentId not found")
             }
@@ -330,6 +342,18 @@ class DocumentsProvider : DocumentsProvider() {
         } else {
             throw FileNotFoundException("$documentId is not in any known root")
         }
+    }
+
+    /** The document's path, always inside of [baseDirectory]. */
+    @Throws(FileNotFoundException::class)
+    private fun toPath(documentId: String): Path {
+        val base = baseDirectory.toPath().normalize()
+        if (documentId != ROOT_ID && !documentId.startsWith("$ROOT_ID/")) {
+            throw FileNotFoundException("$documentId is not in any known root")
+        }
+        val path = base.resolve(documentId.removePrefix(ROOT_ID).trimStart('/')).normalize()
+        if (!path.startsWith(base)) throw FileNotFoundException("$documentId is outside of the root")
+        return path
     }
 
     private fun getDocumentId(file: File): String {

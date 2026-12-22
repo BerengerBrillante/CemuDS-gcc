@@ -76,6 +76,10 @@ object NativeGameTitles {
     @JvmStatic
     external fun setDriverSettingForTitle(gameTitleId: Long, driverSetting: DriverSetting)
 
+    /** CemuDS-gcc: the game's code ("ARKP01") then its English names, to find its pictures. */
+    @JvmStatic
+    external fun getTitleSearchInfo(gameTitleId: Long): Array<String>
+
     @JvmStatic
     external fun titleHasShaderCacheFiles(gameTitleId: Long): Boolean
 

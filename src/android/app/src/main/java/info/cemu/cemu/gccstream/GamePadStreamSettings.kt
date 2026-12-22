@@ -18,11 +18,16 @@ object GamePadStreamSettings {
     private const val PREFS = "gcc_gamepad_stream"
     private var prefs: SharedPreferences? = null
 
+    /** Held on both devices while the GamePad is streamed. */
+    var wifiLock: StreamWifiLock? = null
+        private set
+
     fun init(context: Context) {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        wifiLock = StreamWifiLock(context)
     }
 
-    /** General settings, GamePad position = Stream out (kept here too, for the emulation screen). */
+    /** Settings, Emulated devices, Wii U GamePad = Stream out (kept here too, for the emulation screen). */
     fun isStreamOut(): Boolean = prefs?.getBoolean("stream_out", false) ?: false
 
     fun setStreamOut(enabled: Boolean) {
@@ -54,6 +59,6 @@ object GamePadStreamSettings {
      */
     const val WIDTH = 848
     const val HEIGHT = 480
-    const val BIT_RATE = 3_000_000
+    const val BIT_RATE = 8_000_000
     const val FRAME_RATE = 60
 }

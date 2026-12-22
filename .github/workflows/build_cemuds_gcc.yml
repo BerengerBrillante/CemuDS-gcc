@@ -64,6 +64,8 @@ jobs:
           ANDROID_KEY_STORE_PASSWORD: ${{ secrets.ANDROID_KEY_STORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           CEMUDS_VERSION_CODE: ${{ github.run_number }}
+          SCREENSCRAPER_DEVID: ${{ secrets.SCREENSCRAPER_DEVID }}
+          SCREENSCRAPER_DEVPASSWORD: ${{ secrets.SCREENSCRAPER_DEVPASSWORD }}
         run: |
           export JAVA_HOME=$JAVA_HOME_21_X64
           cd ./src/android
@@ -90,7 +92,7 @@ jobs:
 
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2, pinned: it gets a token that can write here
         with:
           name: CemuDS-gcc ${{ github.ref_name }}
           files: upload/*.apk
