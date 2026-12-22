@@ -80,12 +80,12 @@ class GamePadReceiverActivity : ComponentActivity() {
     private var consoles by mutableStateOf(emptyList<StreamingConsole>())
     private var receiver: GamePadReceiver? = null
     private val sensors by lazy { ReceiverSensors(this) { display?.rotation ?: android.view.Surface.ROTATION_0 } }
-    // CemuDS-gcc: can change from the menu (the device then joins as another player).
+    // CemuDS-gcc: can change from the menu (the device then joins as another player). Kept for the next time.
     private var player by mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        player = intent.getIntExtra(EXTRA_PLAYER, 0)
+        player = prefs().getInt(PREF_PLAYER, 0).coerceIn(0, 7)
         sensors.strength = prefs().getFloat(PREF_VIBRATION, 1f)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -523,6 +523,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         val console = currentConsole ?: return
         if (newPlayer == player) return
         player = newPlayer
+        prefs().edit().putInt(PREF_PLAYER, newPlayer).apply()
         sensors.stop()
         val old = receiver
         receiver = null
@@ -867,7 +868,7 @@ class GamePadReceiverActivity : ComponentActivity() {
     }
 
     companion object {
-        const val EXTRA_PLAYER = "player"
+        private const val PREF_PLAYER = "player"
         private const val PREF_VIBRATION = "menu_vibration"
         private const val PREF_VOLUME = "menu_pad_volume"
         private const val DEFAULT_VOLUME = 50
@@ -880,7 +881,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         private const val QUALITY_BALANCED = 1
         private val QUALITY_BIT_RATES = intArrayOf(4_000_000, GamePadStreamSettings.BIT_RATE, 15_000_000)
 
-        fun intent(context: Context, player: Int) =
-            Intent(context, GamePadReceiverActivity::class.java).putExtra(EXTRA_PLAYER, player)
+        fun intent(context: Context) =
+            Intent(context, GamePadReceiverActivity::class.java)
     }
 }

@@ -5,7 +5,7 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
-## Unreleased
+## 0.2.4 (22 December 2026)
 
 ### Added
 - **Split screen on several devices**: each device can show its player's part of the TV, a quarter or a
@@ -16,6 +16,11 @@ with the help of Claude (Anthropic).
 
 ### Changed
 - The streamed GamePad's menu is sorted in pages: display, sound, controller.
+- Each device keeps its player number for the next connection.
+- "Wii U Home button" is greyed in the menus: Cemu does not have the Wii U's Home menu.
+
+### Fixed
+- A device that left and came back at once could get a black image or lose its controller.
 
 ## 0.2.3 (22 December 2026)
 

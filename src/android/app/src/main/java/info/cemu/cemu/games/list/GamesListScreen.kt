@@ -132,7 +132,7 @@ fun GamesListScreen(
                             display = it
                             it.save(context)
                         },
-                        onConnect = { context.startActivity(GamePadReceiverActivity.intent(context, 0)) },
+                        onConnect = { context.startActivity(GamePadReceiverActivity.intent(context)) },
                         goToSettings = goToSettings,
                     )
                 },
