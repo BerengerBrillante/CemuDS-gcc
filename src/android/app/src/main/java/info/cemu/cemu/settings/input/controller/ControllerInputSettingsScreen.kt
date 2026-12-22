@@ -195,7 +195,14 @@ fun ControllerInputSettingsScreen(
             },
         )
         if (NativeInput.getDeviceControllerIndex() == controllerIndex) {
-            info.cemu.cemu.settings.input.device.ConsoleRumbleSlider()
+            PairRow(
+                left = { m -> info.cemu.cemu.settings.input.device.ConsoleRumbleSlider(m) },
+                right = { m ->
+                    if (controllerType == EmulatedControllerType.VPAD)
+                        info.cemu.cemu.settings.input.device.ConsoleMotionSensitivitySlider(m)
+                    else Spacer(m)
+                },
+            )
         }
 
         // "Setup all inputs" on the line of the first title ("Buttons").

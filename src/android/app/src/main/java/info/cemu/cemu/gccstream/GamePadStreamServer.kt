@@ -699,9 +699,11 @@ class GamePadStreamServer(
         const val CMD_RESOLUTION = 9
         /** What the device shows: [StreamView.toCommand]. */
         const val CMD_VIEW = 10
+        /** Sensitivity of the motion, in percent. */
+        const val CMD_SENSITIVITY = 11
 
         /** The commands about the GamePad's motion. */
-        val MOTION_COMMANDS = setOf(CMD_RECENTER, CMD_SET_CENTRE, CMD_CLEAR_CENTRE)
+        val MOTION_COMMANDS = setOf(CMD_RECENTER, CMD_SET_CENTRE, CMD_CLEAR_CENTRE, CMD_SENSITIVITY)
 
         const val MAX_PLAYERS = 8
 

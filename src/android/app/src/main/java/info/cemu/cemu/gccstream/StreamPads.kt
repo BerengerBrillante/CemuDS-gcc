@@ -124,6 +124,8 @@ object StreamPads {
             NativeInput.setDeviceControllerIndex(seat.controller)
             NativeInput.setDeviceMotionEnabled(true)
             NativeInput.setDeviceMotionRemote(true)
+            // The device sends its own just after.
+            GyroCentre.setSensitivity(GyroCentre.Source.STREAM, GyroCentre.DEFAULT_SENSITIVITY)
             isDeviceRemote = true
             loggedMotion = false
         }
@@ -174,7 +176,7 @@ object StreamPads {
             Log.i(TAG, "device motion received (controller ${gamePad + 1})")
         }
         val m = v.copyOf()
-        GyroCentre.apply(GyroCentre.Source.STREAM, m)
+        GyroCentre.apply(GyroCentre.Source.STREAM, m, NativeInput::usesWheelMotion)
         NativeInput.onDeviceMotion(android.os.SystemClock.elapsedRealtimeNanos(), m[0], m[1], m[2], m[3], m[4], m[5])
     }
 

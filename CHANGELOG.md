@@ -13,6 +13,8 @@ with the help of Claude (Anthropic).
   "GamePad on the second screen" turns it off, to watch a video there.
 - Motion centre of the console itself, in the in-game menu and kept per game, for a sensor that leans to one side.
   Until now only the streamed GamePad had one.
+- Motion sensitivity, 50 to 200 %: in the controller's page and the in-game menu for the console, and in the menu of
+  the device for the streamed GamePad.
 
 ### Changed
 - Merged the official Cemu up to c9f3f1b4 (22 December 2026): about 170 changes since the end of June, with fixes

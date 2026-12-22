@@ -510,6 +510,8 @@ private fun EmulationSideMenuContent(
                 modifier = Modifier,
             )
         }
+
+        MotionSensitivityItem()
     }
 
     MenuDivider()
@@ -542,6 +544,39 @@ private fun EmulationSideMenuContent(
     )
 }
 
+/** CemuDS-gcc: changed without leaving the menu, to try several values. */
+@Composable
+private fun MotionSensitivityItem() {
+    var sensitivity by remember { mutableStateOf(GyroCentre.sensitivity(GyroCentre.Source.CONSOLE)) }
+
+    @Composable
+    fun Step(sign: String, change: Int) = Text(
+        text = sign,
+        modifier = Modifier
+            .clickable {
+                GyroCentre.setSensitivity(GyroCentre.Source.CONSOLE, sensitivity + change)
+                sensitivity = GyroCentre.sensitivity(GyroCentre.Source.CONSOLE)
+                NativeInput.resetDeviceMotion()
+            }
+            .padding(horizontal = 16.dp)
+            .heightIn(min = 38.dp)
+            .wrapContentHeight(align = Alignment.CenterVertically),
+        fontSize = 20.sp,
+    )
+
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = tr("Motion sensitivity: {0}%", sensitivity),
+            modifier = Modifier
+                .padding(horizontal = 8.dp)
+                .weight(1f),
+            fontSize = 16.sp,
+        )
+        Step("−", -GyroCentre.SENSITIVITY_STEP)
+        Step("+", GyroCentre.SENSITIVITY_STEP)
+    }
+}
+
 @Composable
 private fun MenuDivider() {
     androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
@@ -561,7 +596,7 @@ private fun CheckboxItem(
             .clickable(enabled) { onCheckedChange(!checked) }
             // CemuDS-gcc: as airy as the whole menu fits without scrolling.
             .padding(horizontal = 8.dp, vertical = 0.dp)
-            .heightIn(min = 42.dp),
+            .heightIn(min = 38.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -596,7 +631,7 @@ private fun TextButtonItem(
             .alpha(if (enabled) 1f else 0.6f)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 0.dp)
-            .heightIn(min = 42.dp)
+            .heightIn(min = 38.dp)
             .wrapContentHeight(align = Alignment.CenterVertically),
         fontSize = 16.sp,
     )

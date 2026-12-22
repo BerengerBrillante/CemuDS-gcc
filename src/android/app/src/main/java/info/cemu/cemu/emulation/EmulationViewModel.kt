@@ -401,6 +401,8 @@ class EmulationViewModel(
                         GyroCentre.clear(GyroCentre.Source.STREAM)
                         NativeInput.resetDeviceMotion()
                     }
+                    GamePadStreamServer.CMD_SENSITIVITY ->
+                        GyroCentre.setSensitivity(GyroCentre.Source.STREAM, value)
                     GamePadStreamServer.CMD_SWAP_SCREENS -> mainHandler.post { swapScreens() }
                     GamePadStreamServer.CMD_WHOLE_SOUND ->
                         NativeEmulation.setStreamedSoundWholeGame(value != 0)

@@ -7,6 +7,14 @@ package info.cemu.cemu.gccstream
 
 import android.content.Context
 import android.content.SharedPreferences
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -32,13 +40,39 @@ object GyroCentre {
 
         /** Accelerometer (g) before the rotation, smoothed: the tap on the menu shakes the console. */
         internal val accel = FloatArray(3)
+
+        /** How far the game is told the GamePad moved, for the same gesture (percent). */
+        @Volatile
+        internal var sensitivity = DEFAULT_SENSITIVITY
+
+        /** The wheel's angle, followed past half a turn. */
+        internal var wheelAngle = 0f
     }
+
+    const val DEFAULT_SENSITIVITY = 100
+    const val MIN_SENSITIVITY = 50
+    const val MAX_SENSITIVITY = 200
+    const val SENSITIVITY_STEP = 10
+    const val SENSITIVITY_SLIDER_STEPS = (MAX_SENSITIVITY - MIN_SENSITIVITY) / SENSITIVITY_STEP - 1
+    private const val PREF_SENSITIVITY = "console_sensitivity"
+
+    /** That of the console is kept; the device the GamePad is streamed to keeps and sends its own. */
+    fun setSensitivity(source: Source, percent: Int) {
+        val value = percent.coerceIn(MIN_SENSITIVITY, MAX_SENSITIVITY)
+        source.sensitivity = value
+        source.wheelAngle = 0f
+        if (source == Source.CONSOLE) prefs.edit().putInt(PREF_SENSITIVITY, value).apply()
+    }
+
+    fun sensitivity(source: Source) = source.sensitivity
 
     @Volatile
     private var gameKey: String? = null
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        Source.CONSOLE.sensitivity = prefs.getInt(PREF_SENSITIVITY, DEFAULT_SENSITIVITY)
+            .coerceIn(MIN_SENSITIVITY, MAX_SENSITIVITY)
     }
 
     /** The game being played (its launch path): its saved centre is used. */
@@ -46,6 +80,7 @@ object GyroCentre {
         gameKey = key
         for (source in Source.entries) {
             source.rotation = key?.let { k -> prefs.getString(prefKey(source, k), null)?.let(::parse) }
+            source.wheelAngle = 0f
         }
     }
 
@@ -74,14 +109,61 @@ object GyroCentre {
 
     fun isSet(source: Source) = source.rotation != null
 
-    /** Gyroscope x, y, z then accelerometer x, y, z: turned in place by the centre. */
-    fun apply(source: Source, v: FloatArray) {
+    /**
+     * Gyroscope x, y, z then accelerometer x, y, z: turned in place by the centre, then amplified by
+     * the sensitivity. [isWheel] tells whether the game reads the GamePad as a steering wheel.
+     */
+    fun apply(source: Source, v: FloatArray, isWheel: () -> Boolean) {
         val a = source.accel
         val isFirst = a.all { it == 0f }
         for (i in 0..2) a[i] = if (isFirst) v[3 + i] else a[i] + (v[3 + i] - a[i]) * 0.1f
-        val r = source.rotation ?: return
-        turn(r, v, 0)
-        turn(r, v, 3)
+        val r = source.rotation
+        if (r != null) {
+            turn(r, v, 0)
+            turn(r, v, 3)
+        }
+        if (source.sensitivity == DEFAULT_SENSITIVITY) return
+        val s = source.sensitivity / 100f
+        if (isWheel()) amplifyWheel(source, v, s) else amplifyTilt(v, s, hasCentre = r != null)
+    }
+
+    /** Only the angle around the screen's normal. */
+    private fun amplifyWheel(source: Source, v: FloatArray, s: Float) {
+        v[2] *= s
+        val n = hypot(v[3], v[4])
+        // Lying flat, gravity does not tell the wheel's angle.
+        if (n < 0.1f) return
+        val turn = 2 * PI.toFloat()
+        val angle = atan2(v[3], v[4])
+        source.wheelAngle = angle + turn * ((source.wheelAngle - angle) / turn).roundToInt()
+        v[3] = n * sin(source.wheelAngle * s)
+        v[4] = n * cos(source.wheelAngle * s)
+    }
+
+    /**
+     * The tilt away from the centre. Without a chosen centre the console leans back in the player's
+     * hands all the time: amplifying that too would tip it over, so gravity is only amplified sideways.
+     */
+    private fun amplifyTilt(v: FloatArray, s: Float, hasCentre: Boolean) {
+        for (i in 0..2) v[i] *= s
+        val x = v[3]; val y = v[4]; val z = v[5]
+        val n = sqrt(x * x + y * y + z * z)
+        val half = PI.toFloat() / 2
+        if (hasCentre) {
+            val h = hypot(x, y)
+            if (h < 1e-4f) return
+            val angle = atan2(h, z)
+            // Not past the vertical, unless the console itself is.
+            val wanted = if (s > 1) max(angle, min(angle * s, half)) else angle * s
+            val k = n * sin(wanted) / h
+            v[3] = x * k; v[4] = y * k; v[5] = n * cos(wanted)
+        } else {
+            val h = hypot(y, z)
+            if (h < 1e-4f) return
+            val wanted = (atan2(x, h) * s).coerceIn(-half, half)
+            val k = n * cos(wanted) / h
+            v[3] = n * sin(wanted); v[4] = y * k; v[5] = z * k
+        }
     }
 
     private fun turn(r: FloatArray, v: FloatArray, o: Int) {

@@ -26,6 +26,7 @@ import info.cemu.cemu.common.ui.components.SingleSelection
 import info.cemu.cemu.common.ui.components.Slider
 import info.cemu.cemu.common.ui.components.settingFrame
 import info.cemu.cemu.common.ui.localization.tr
+import info.cemu.cemu.gccstream.GyroCentre
 import info.cemu.cemu.nativeinterface.NativeInput
 
 private val ControllerIndexChoices = (0..<NativeInput.MAX_CONTROLLERS).toList()
@@ -125,12 +126,13 @@ fun MotionInfoFrame(controllerType: Int, modifier: Modifier = Modifier) {
 
 /** The vibration of this console itself, for the player who has its gyroscope and motor. */
 @Composable
-fun ConsoleRumbleSlider() {
+fun ConsoleRumbleSlider(modifier: Modifier = Modifier) {
     DisposableEffect(Unit) {
         onDispose { NativeInput.saveInputs() }
     }
     val context = LocalContext.current
     Slider(
+        modifier = modifier,
         label = tr("This console's rumble"),
         initialValue = { (NativeInput.getDeviceRumble() * 100f).toInt() },
         steps = 19,
@@ -141,5 +143,20 @@ fun ConsoleRumbleSlider() {
             NativeInput.setDeviceRumble(it / 100f)
             info.cemu.cemu.emulation.input.Rumble.test(context, null, it)
         },
+    )
+}
+
+/** CemuDS-gcc: how far a gesture with this console moves the GamePad. A streamed GamePad has its own. */
+@Composable
+fun ConsoleMotionSensitivitySlider(modifier: Modifier = Modifier) {
+    Slider(
+        modifier = modifier,
+        label = tr("This console's motion sensitivity"),
+        initialValue = { GyroCentre.sensitivity(GyroCentre.Source.CONSOLE) },
+        steps = GyroCentre.SENSITIVITY_SLIDER_STEPS,
+        valueFrom = GyroCentre.MIN_SENSITIVITY,
+        valueTo = GyroCentre.MAX_SENSITIVITY,
+        labelFormatter = { "$it%" },
+        onValueChange = { GyroCentre.setSensitivity(GyroCentre.Source.CONSOLE, it) },
     )
 }

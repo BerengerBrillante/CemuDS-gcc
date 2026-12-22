@@ -377,6 +377,9 @@ class GamePadReceiverActivity : ComponentActivity() {
                         it.sendCommand(
                             GamePadStreamServer.CMD_WHOLE_SOUND, if (prefs().getBoolean(PREF_WHOLE_SOUND, true)) 1 else 0,
                         )
+                        it.sendCommand(
+                            GamePadStreamServer.CMD_SENSITIVITY, prefs().getInt(PREF_SENSITIVITY, GyroCentre.DEFAULT_SENSITIVITY),
+                        )
                         sendImageChoices(it)
                     }
                 }
@@ -667,6 +670,9 @@ class GamePadReceiverActivity : ComponentActivity() {
         var latency by remember { mutableStateOf(-1) }
         var fps by remember { mutableStateOf(0) }
         var vibration by remember { mutableStateOf(sensors.strength) }
+        var sensitivity by remember {
+            mutableStateOf(prefs().getInt(PREF_SENSITIVITY, GyroCentre.DEFAULT_SENSITIVITY))
+        }
         var volume by remember { mutableStateOf(prefs().getInt(PREF_VOLUME, DEFAULT_VOLUME)) }
         var wholeSound by remember { mutableStateOf(prefs().getBoolean(PREF_WHOLE_SOUND, true)) }
         var quality by remember { mutableStateOf(prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)) }
@@ -827,6 +833,18 @@ class GamePadReceiverActivity : ComponentActivity() {
                                 receiver?.sendCommand(GamePadStreamServer.CMD_CLEAR_CENTRE, 0)
                                 menuOpen = false
                             })
+                            MenuItem(tr("Motion sensitivity: {0}%", sensitivity)) {
+                                androidx.compose.material3.Slider(
+                                    value = sensitivity.toFloat(),
+                                    valueRange = GyroCentre.MIN_SENSITIVITY.toFloat()..GyroCentre.MAX_SENSITIVITY.toFloat(),
+                                    steps = GyroCentre.SENSITIVITY_SLIDER_STEPS,
+                                    onValueChange = { sensitivity = Math.round(it) },
+                                    onValueChangeFinished = {
+                                        prefs().edit().putInt(PREF_SENSITIVITY, sensitivity).apply()
+                                        receiver?.sendCommand(GamePadStreamServer.CMD_SENSITIVITY, sensitivity)
+                                    },
+                                )
+                            }
                             MenuItem(tr("Vibration: {0}%", (vibration * 100).toInt())) {
                                 androidx.compose.material3.Slider(
                                     value = vibration,
@@ -885,6 +903,7 @@ class GamePadReceiverActivity : ComponentActivity() {
     companion object {
         private const val PREF_PLAYER = "player"
         private const val PREF_VIBRATION = "menu_vibration"
+        private const val PREF_SENSITIVITY = "menu_motion_sensitivity"
         private const val PREF_VOLUME = "menu_pad_volume"
         private const val DEFAULT_VOLUME = 50
         private const val PREF_QUALITY = "menu_quality"
