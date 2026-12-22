@@ -86,4 +86,44 @@ class GyroCentreTest {
         }
         GyroCentre.setSensitivity(GyroCentre.Source.STREAM, 100)
     }
+
+    /** A sensor that reads 0.13 g sideways: leaning the console back and forth must not steer. */
+    private fun assertLeaningDoesNotSteer(centre: FloatArray, sensitivity: Int, tolerance: Float = 1e-5f) {
+        val source = GyroCentre.Source.STREAM
+        source.rotation = centre
+        source.sensitivity = sensitivity
+        for (degree in -10..80 step 5) {
+            val a = Math.toRadians(degree.toDouble())
+            val v = floatArrayOf(1f, 0f, 0f, 0.13f, sin(a).toFloat(), cos(a).toFloat())
+            GyroCentre.apply(source, v) { false }
+            assertEquals(0f, v[1], 1e-6f)
+            assertEquals(0f, v[2], 1e-6f)
+            assertEquals(0f, v[3], tolerance)
+            if (sensitivity == 100) assertEquals(degree - 35f, degrees(kotlin.math.atan2(v[4], v[5])), 0.1f)
+        }
+        source.rotation = null
+        source.sensitivity = 100
+    }
+
+    @Test
+    fun leaningBackAndForthDoesNotSteer() {
+        val a = Math.toRadians(35.0)
+        val n = sqrt(1 + 0.13f * 0.13f)
+        val centre = GyroCentre.flatCentre(floatArrayOf(0.13f / n, sin(a).toFloat() / n, cos(a).toFloat() / n), n)
+        for (sensitivity in listOf(50, 100, 150, 200)) assertLeaningDoesNotSteer(centre, sensitivity)
+    }
+
+    @Test
+    fun anOlderCentreIsTakenOver() {
+        val a = Math.toRadians(35.0)
+        val n = sqrt(1 + 0.13f * 0.13f)
+        val x = 0.13f / n; val y = sin(a).toFloat() / n; val z = cos(a).toFloat() / n
+        // The smallest rotation taking (x, y, z) to (0, 0, 1), as it was saved.
+        val k = 1 / (1 + z)
+        val old = listOf(1 - x * x * k, -x * y * k, -x, -x * y * k, 1 - y * y * k, -y, x, y, z)
+        // How strong the gravity read then was not saved: 0.1 degree is left.
+        assertLeaningDoesNotSteer(GyroCentre.parse(old.joinToString(","))!!, 150, tolerance = 2e-3f)
+        val wheel = GyroCentre.parse("0.8,-0.6,0.0,0.6,0.8,0.0,0.0,0.0,1.0")!!
+        assertEquals(listOf(0.8f, -0.6f, 0f, 0.6f, 0.8f, 0f, 0f, 0f, 1f, 0f), wheel.toList())
+    }
 }

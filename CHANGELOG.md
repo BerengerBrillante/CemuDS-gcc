@@ -17,6 +17,7 @@ with the help of Claude (Anthropic).
   the device for the streamed GamePad.
 
 ### Fixed
+- With a motion centre, leaning the console back and forth no longer steers a little sideways too.
 - The console's motion and vibration could stay on a player using a Pro controller while another player was the
   GamePad: games then got no motion.
 

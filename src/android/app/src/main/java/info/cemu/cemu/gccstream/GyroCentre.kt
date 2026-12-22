@@ -8,6 +8,7 @@ package info.cemu.cemu.gccstream
 import android.content.Context
 import android.content.SharedPreferences
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -34,7 +35,10 @@ object GyroCentre {
     enum class Source(internal val prefix: String) {
         CONSOLE("console_"), STREAM("");
 
-        /** Rotation applied to the gyroscope and accelerometer (3x3, rows), or null. */
+        /**
+         * Rotation applied to the gyroscope and accelerometer (3x3, rows), then the sideways gravity
+         * (g) removed beforehand. Null without a centre.
+         */
         @Volatile
         internal var rotation: FloatArray? = null
 
@@ -95,7 +99,7 @@ object GyroCentre {
         if (n < 0.3f) return false
         for (i in 0..2) a[i] /= n
         // The gravity of a GamePad lying flat, in the device's axes.
-        val r = if (wheel) wheelRotation(a) ?: return false else rotationBetween(a, floatArrayOf(0f, 0f, 1f))
+        val r = if (wheel) wheelRotation(a) ?: return false else flatCentre(a, n)
         source.rotation = r
         gameKey?.let { prefs.edit().putString(prefKey(source, it), r.joinToString(",")).apply() }
         return true
@@ -119,6 +123,7 @@ object GyroCentre {
         for (i in 0..2) a[i] = if (isFirst) v[3 + i] else a[i] + (v[3 + i] - a[i]) * 0.1f
         val r = source.rotation
         if (r != null) {
+            v[3] -= r[9]
             turn(r, v, 0)
             turn(r, v, 3)
         }
@@ -179,7 +184,22 @@ object GyroCentre {
         if (n < 0.35f) return null
         val s = up[0] / n
         val c = up[1] / n
-        return floatArrayOf(c, -s, 0f, s, c, 0f, 0f, 0f, 1f)
+        return floatArrayOf(c, -s, 0f, s, c, 0f, 0f, 0f, 1f, 0f)
+    }
+
+    /**
+     * Makes the unit gravity [up], measured with this [magnitude] (g), read as flat. The sideways part is most often a badly calibrated
+     * sensor: it is subtracted. Turning the axes to hide it would make leaning the device back and
+     * forth steer sideways too.
+     */
+    internal fun flatCentre(up: FloatArray, magnitude: Float = 1f): FloatArray {
+        val x = up[0]
+        // Really held on its side.
+        if (abs(x) > 0.5f) return rotationBetween(up, floatArrayOf(0f, 0f, 1f)) + 0f
+        val n = hypot(up[1], up[2])
+        val s = up[1] / n
+        val c = up[2] / n
+        return floatArrayOf(1f, 0f, 0f, 0f, c, -s, 0f, s, c, x * magnitude)
     }
 
     /** The smallest rotation taking the unit vector [from] to the unit vector [to]. */
@@ -203,8 +223,17 @@ object GyroCentre {
         )
     }
 
-    private fun parse(text: String): FloatArray? =
-        text.split(",").mapNotNull { it.toFloatOrNull() }.takeIf { it.size == 9 }?.toFloatArray()
+    internal fun parse(text: String): FloatArray? {
+        val r = text.split(",").mapNotNull { it.toFloatOrNull() }.toFloatArray()
+        return when {
+            r.size == 10 -> r
+            r.size != 9 -> null
+            // Older centres were only a rotation. That of a wheel stays one.
+            abs(r[6]) < 1e-6f && abs(r[7]) < 1e-6f && r[8] > 0 -> r + 0f
+            // The last row is the gravity it made flat.
+            else -> flatCentre(floatArrayOf(r[6], r[7], r[8]))
+        }
+    }
 
     private fun prefKey(source: Source, game: String) = source.prefix + "centre_" + game.hashCode()
 }
