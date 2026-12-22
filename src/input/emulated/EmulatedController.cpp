@@ -2,6 +2,10 @@
 
 #include "input/api/Controller.h"
 
+#if __ANDROID__
+#include "input/api/Device/DeviceController.h"
+#endif
+
 #ifdef SUPPORTS_WIIMOTE
 #include "input/api/Wiimote/NativeWiimoteController.h"
 #endif
@@ -113,6 +117,18 @@ bool EmulatedController::has_motion() const
 MotionSample EmulatedController::get_motion_data() const
 {
 	std::shared_lock lock(m_mutex);
+#if __ANDROID__
+	// CemuDS-gcc: while the GamePad is streamed to another device, that device's motion
+	// wins over any other controller of the same player (e.g. a GCC virtual pad).
+	if (DeviceController::is_remote())
+	{
+		for (const auto& controller : m_controllers)
+		{
+			if (controller->api() == InputAPI::Device && controller->use_motion())
+				return controller->get_motion_sample();
+		}
+	}
+#endif
 	for (const auto& controller : m_controllers)
 	{
 		if (controller->use_motion())

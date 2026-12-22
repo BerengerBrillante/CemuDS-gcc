@@ -50,7 +50,12 @@ class DeviceController : public Controller<DeviceControllerProvider>
 	// CemuDS-gcc: recentres the motion (the GamePad's position now is "straight ahead").
 	static void reset_motion();
 
+	// CemuDS-gcc: the motion comes from the device the GamePad is streamed to.
+	static void set_remote(bool remote) { s_is_remote = remote; }
+	static bool is_remote() { return s_is_remote; }
+
   private:
+	inline static std::atomic_bool s_is_remote{};
 	inline static bool s_has_motion{};
 	inline static std::mutex s_mutex{};
 	inline static WiiUMotionHandler s_motion_handler{};

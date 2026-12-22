@@ -237,6 +237,10 @@ object NativeInput {
         accelZ: Float,
     )
 
+    /** CemuDS-gcc: the GamePad's motion comes from the device it is streamed to. */
+    @JvmStatic
+    external fun setDeviceMotionRemote(remote: Boolean)
+
     /** CemuDS-gcc: the GamePad's position now becomes the centre of its motion. */
     @JvmStatic
     external fun resetDeviceMotion()

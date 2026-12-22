@@ -37,6 +37,8 @@ object StreamPads {
      * console's own sensors and motor are left out, the device's are used (see
      * DeviceMotionHandler and DeviceControllerCallbacks).
      */
+    @Volatile private var loggedMotion = false
+
     @Volatile
     var isDeviceRemote = false
         private set
@@ -83,7 +85,9 @@ object StreamPads {
             previousDeviceIndex = NativeInput.getDeviceControllerIndex()
             NativeInput.setDeviceControllerIndex(slot)
             NativeInput.setDeviceMotionEnabled(true)
+            NativeInput.setDeviceMotionRemote(true)
             isDeviceRemote = true
+            loggedMotion = false
         }
         Log.i(TAG, "stream device -> controller ${slot + 1} (shared: ${!slotCreated})")
     }
@@ -95,6 +99,7 @@ object StreamPads {
         if (connectedCount > 0) return
         if (isDeviceRemote) {
             isDeviceRemote = false
+            NativeInput.setDeviceMotionRemote(false)
             if (previousDeviceIndex >= 0) NativeInput.setDeviceControllerIndex(previousDeviceIndex)
             NativeInput.setDeviceMotionEnabled(isLocalMotionActive)
         }
@@ -119,6 +124,10 @@ object StreamPads {
     /** Motion of the device, stamped with this console's clock (the one Cemu expects). */
     fun onMotion(v: FloatArray) {
         if (!isDeviceRemote) return
+        if (!loggedMotion) {
+            loggedMotion = true
+            Log.i(TAG, "device motion received (controller ${slot + 1})")
+        }
         NativeInput.onDeviceMotion(android.os.SystemClock.elapsedRealtimeNanos(), v[0], v[1], v[2], v[3], v[4], v[5])
     }
 

@@ -324,6 +324,13 @@ Java_info_cemu_cemu_nativeinterface_NativeInput_onTouchMove([[maybe_unused]] JNI
 	NativeInput::OnTouchEvent(x, y, isTV);
 }
 
+// CemuDS-gcc: the GamePad's motion comes from the device it is streamed to.
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_setDeviceMotionRemote([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jboolean remote)
+{
+	DeviceController::set_remote(remote);
+}
+
 // CemuDS-gcc: recentres the GamePad's motion.
 extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeInput_resetDeviceMotion([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)
