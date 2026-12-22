@@ -5,7 +5,7 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
-## Not released yet
+## 0.2.3 (22 December 2026)
 
 ### Added
 - **Boxes in the games list**: game icon, box or 3D box, in the Display menu. They come from
