@@ -5,6 +5,13 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
+## 0.2.5
+
+### Fixed
+- Two devices set to the same player threw each other out again and again. The second one now gets
+  the first free player, and says so.
+- A device could fail to join while another one was already playing with sound.
+
 ## 0.2.4 (22 December 2026)
 
 ### Added

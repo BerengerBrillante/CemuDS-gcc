@@ -196,8 +196,8 @@ class GamePadStreamServer(
                 socket.close()
                 return
             }
-            val player = hello[7].toInt()
-            if (player !in 0 until MAX_PLAYERS) {
+            val wantedPlayer = hello[7].toInt()
+            if (wantedPlayer !in 0 until MAX_PLAYERS) {
                 socket.close()
                 return
             }
@@ -239,16 +239,24 @@ class GamePadStreamServer(
             pairing.release()
             socket.soTimeout = SILENCE_TIMEOUT_MS
             val wantsAudio = hello[6].toInt() and HELLO_AUDIO != 0
-            val newSession = Session(socket, output, keys, player, wantsAudio)
-            session = newSession
-            synchronized(lock) {
-                // One device per player: the last one paired takes the place (a device that lost
-                // its Wi-Fi for a moment comes back without waiting).
+            val newSession = synchronized(lock) {
+                // One device per player. A device that lost its Wi-Fi for a moment takes its place
+                // back without waiting; another one gets a free player.
+                val player = PlayerSeats.seatFor(
+                    wantedPlayer, address, sessions.mapValues { it.value.socket.inetAddress }, MAX_PLAYERS,
+                )
+                if (player == null) {
+                    Log.i(TAG, "no player left for $address")
+                    return
+                }
+                val newSession = Session(socket, output, keys, player, wantsAudio)
+                session = newSession
                 sessions[player]?.close()
                 sessions[player] = newSession
                 // Told in the order it happened: a device that leaves and comes back at once
                 // would otherwise lose its controller.
                 listener.onPlayerJoined(player)
+                newSession
             }
             val splitter = listener.onDeviceReady()
             if (splitter == null) {
@@ -259,7 +267,7 @@ class GamePadStreamServer(
             newSession.startWriter()
             updateAudio()
             newSession.requestKeyFrame()
-            Log.i(TAG, "streaming the GamePad screen to $address")
+            Log.i(TAG, "streaming the GamePad screen to $address, player ${newSession.player + 1}")
             newSession.readLoop(input)
         } catch (e: Exception) {
             if (e !is SocketException && e !is EOFException) Log.w(TAG, "session ended: $e")
@@ -349,6 +357,13 @@ class GamePadStreamServer(
                 .array()
             synchronized(this) {
                 send(welcome, important = true)
+                // Before the game: the view may follow the player.
+                val seat = ByteBuffer.allocate(1 + 4 + 1).order(ByteOrder.LITTLE_ENDIAN)
+                    .put(T_PLAYER.toByte())
+                    .putInt((++sendCounter).toInt())
+                    .put(player.toByte())
+                    .array()
+                send(seat + mac(keys.video, seat), important = true)
                 val game = ByteBuffer.allocate(1 + 4 + 4).order(ByteOrder.LITTLE_ENDIAN)
                     .put(T_GAME.toByte())
                     .putInt((++sendCounter).toInt())
@@ -409,10 +424,16 @@ class GamePadStreamServer(
 
         fun startWriter() {
             Thread({
+                var isWelcomed = false
                 try {
                     while (!closed) {
                         val message = queue.poll(200, TimeUnit.MILLISECONDS) ?: continue
                         writeMessage(output, message.bytes)
+                        if (!isWelcomed) {
+                            isWelcomed = true
+                            // Not before: the device refuses any sound that comes before the welcome.
+                            if (wantsAudio) Thread(::audioWriter, "GamePadStream-audio-writer").start()
+                        }
                         val waited = (System.nanoTime() - message.queuedAt) / 1_000_000
                         applyRate(rate.onSent(waited))
                     }
@@ -420,7 +441,6 @@ class GamePadStreamServer(
                     close()
                 }
             }, "GamePadStream-writer").start()
-            if (wantsAudio) Thread(::audioWriter, "GamePadStream-audio-writer").start()
         }
 
         private fun applyRate(bitRate: Int?) {
@@ -649,6 +669,9 @@ class GamePadStreamServer(
 
         /** CemuDS-gcc: console -> device, a number that tells this game from the others. */
         const val T_GAME = 16
+
+        /** CemuDS-gcc: console -> device, the player it became: the one it asked for may be taken. */
+        const val T_PLAYER = 17
 
         /** Flag of HELLO's 7th byte: this device plays the GamePad's sound. */
         const val HELLO_AUDIO = 1

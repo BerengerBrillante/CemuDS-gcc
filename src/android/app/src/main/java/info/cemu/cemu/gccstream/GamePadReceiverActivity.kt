@@ -390,6 +390,10 @@ class GamePadReceiverActivity : ComponentActivity() {
                 if (receiver === self) this@GamePadReceiverActivity.onGame(gameId)
             }
 
+            override fun onPlayer(player: Int) = runOnUiThread {
+                if (receiver === self) onPlayerGiven(player)
+            }
+
             override fun onRumble(milliseconds: Int, amplitude: Int) =
                 sensors.vibrate(milliseconds, amplitude)
 
@@ -519,11 +523,22 @@ class GamePadReceiverActivity : ComponentActivity() {
         receiver?.sendCommand(GamePadStreamServer.CMD_SWAP_SCREENS, 0)
     }
 
+    /**
+     * Another device already is the player we asked for: we became this one. Not kept for the next
+     * time, where our own player may be free.
+     */
+    private fun onPlayerGiven(given: Int) {
+        if (given == player) return
+        val text = tr("Player {0} is taken: this GamePad is player {1}", player + 1, given + 1)
+        player = given
+        android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show()
+    }
+
     private fun changePlayer(newPlayer: Int) {
         val console = currentConsole ?: return
+        prefs().edit().putInt(PREF_PLAYER, newPlayer).apply()
         if (newPlayer == player) return
         player = newPlayer
-        prefs().edit().putInt(PREF_PLAYER, newPlayer).apply()
         sensors.stop()
         val old = receiver
         receiver = null

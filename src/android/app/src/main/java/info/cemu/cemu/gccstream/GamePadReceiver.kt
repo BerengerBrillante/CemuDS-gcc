@@ -44,6 +44,9 @@ class GamePadReceiver(
         /** The game being played: the same number each time. */
         fun onGame(gameId: Int) {}
 
+        /** The player (0-7) the console gave us: the one we asked for may be taken. */
+        fun onPlayer(player: Int) {}
+
         /** The session ended; [reason] is null when we closed it ourselves. */
         fun onDisconnected(reason: Reason?)
 
@@ -222,6 +225,19 @@ class GamePadReceiver(
                     if (gc <= lastCounter) continue
                     lastCounter = gc
                     listener.onGame(g.getInt(5))
+                    continue
+                }
+                if (type == GamePadStreamServer.T_PLAYER && message.size == 1 + 4 + 1 + 8) {
+                    val pn = message.size - 8
+                    val pk = videoKey
+                    if (pk != null &&
+                        !MessageDigest.isEqual(hmac(pk, message.copyOf(pn)).copyOf(8), message.copyOfRange(pn, message.size))
+                    ) continue
+                    val pc = ByteBuffer.wrap(message).order(ByteOrder.LITTLE_ENDIAN).getInt(1).toLong() and 0xFFFFFFFFL
+                    if (pc <= lastCounter) continue
+                    lastCounter = pc
+                    val given = message[5].toInt()
+                    if (given in 0 until GamePadStreamServer.MAX_PLAYERS) listener.onPlayer(given)
                     continue
                 }
                 if (type == GamePadStreamServer.T_AUDIO && message.size == 1 + 4 + GamePadStreamServer.AUDIO_BLOCK_BYTES + 8) {

@@ -102,6 +102,8 @@ pas affichée sur la console.
 - La console renvoie chaque **PING** (les deux côtés savent que l'autre est vivant ; délai de silence : 10 s).
 
 ## Son du GamePad (ajout du 22/12)
+- **17 PLAYER** (console → appareil) : compteur ‖ joueur (1 octet, 0-7) ‖ MAC. Le joueur donné, si celui
+  demandé dans HELLO est déjà pris par un autre appareil.
 - **14 AUDIO** (console → appareil) : compteur ‖ 12 ms de son (48 kHz, stéréo, 16 bits LE, 2304 octets) ‖ MAC
   (clé « video », compteur **à part** : le son ne fait pas la queue derrière les images).
 - Envoyé seulement aux appareils qui l'ont demandé dans HELLO (options, bit 0). Tant qu'il y en a un, la console
