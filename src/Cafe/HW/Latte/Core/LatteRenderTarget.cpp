@@ -273,7 +273,11 @@ LatteTextureView* LatteMRT::GetColorAttachmentTexture(uint32 index, bool createN
 		uint32 scissorBoxHeight = LatteGPUState.contextNew.PA_SC_GENERIC_SCISSOR_BR.get_BR_Y();
 		if (((scissorBoxWidth + 7) & ~7) == colorBufferWidth)
 			colorBufferWidth = scissorBoxWidth;
-		if (((colorBufferHeight + 31) & ~31) == colorBufferHeight)
+		// the scissor height must round up to the padded buffer height, like the width test above.
+		// Comparing colorBufferHeight with itself let any smaller scissor (e.g. a partial redraw) create a
+		// separate, shorter texture at the same address. Only the newest one was then copied to the scan
+		// buffer (The Amazing Spider-Man 2: GamePad showed only a 52 pixel band, the rest stayed black)
+		if (((scissorBoxHeight + 31) & ~31) == colorBufferHeight)
 			colorBufferHeight = scissorBoxHeight;
 	}
 
