@@ -9,7 +9,7 @@ import info.cemu.cemu.common.input.GccVirtualPads
 import info.cemu.cemu.nativeinterface.NativeInput
 
 fun InputDevice.isGameController(): Boolean {
-    if (isVirtual || GccVirtualPads.isFirmwareCopy(this)) {
+    if (isVirtual || GccVirtualPads.isIgnored(this)) {
         return false
     }
 
@@ -24,7 +24,7 @@ fun InputDevice.toControllerInfo(): NativeInput.ControllerInfo {
     return NativeInput.ControllerInfo(
         id = id,
         descriptor = GccVirtualPads.stableDescriptor(this),
-        name = name,
+        name = GccVirtualPads.nameOf(this),
         hasRumble = hasRumble(),
         hasMotion = hasMotion(),
     )
@@ -33,7 +33,7 @@ fun InputDevice.toControllerInfo(): NativeInput.ControllerInfo {
 fun listGameControllers() = InputDevice.getDeviceIds()
     .mapNotNull { InputDevice.getDevice(it) }
     .filter { it.isGameController() }
-    .sortedWith(compareBy({ it.name }, { it.descriptor }))
+    .sortedWith(compareBy({ GccVirtualPads.nameOf(it) }, { it.descriptor }))
 
 fun InputDevice.hasRumble(): Boolean {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

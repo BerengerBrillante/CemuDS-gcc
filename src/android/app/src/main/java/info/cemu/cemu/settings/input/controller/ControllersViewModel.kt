@@ -93,7 +93,7 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
         val inputControllers = gameControllers.map {
             InputController(
                 id = it.id,
-                name = it.name,
+                name = GccVirtualPads.nameOf(it),
                 descriptor = GccVirtualPads.stableDescriptor(it),
                 hasMotion = it.hasMotion(),
                 hasRumble = it.hasRumble(),

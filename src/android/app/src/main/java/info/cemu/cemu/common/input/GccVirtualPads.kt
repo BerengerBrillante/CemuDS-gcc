@@ -28,7 +28,13 @@ object GccVirtualPads {
     private const val KEY_ENABLED = "auto_assign"
     private const val KEY_DEFAULTS_DONE = "default_types_done"
     private const val STABLE_PREFIX = "gcc-virtual-p"
-    private val NAME = Regex("^Virtual-P([1-8])$")
+
+    /**
+     * A pad with motion has three nodes ("Virtual-P1", "Virtual-P1 Touchpad" and "Virtual-P1
+     * Motion Sensors") that Android merges into one device, named after the node it saw first:
+     * the pad itself can be called "Virtual-P1 Touchpad". The number is what counts.
+     */
+    private val NAME = Regex("^Virtual-P([1-8])(?: .*)?$")
 
     private var prefs: SharedPreferences? = null
 
@@ -73,12 +79,25 @@ object GccVirtualPads {
     fun playerOf(name: String?): Int? =
         NAME.matchEntire(name ?: "")?.groupValues?.get(1)?.toInt()?.minus(1)
 
+    /** The name to show and save: "Virtual-Pn" for GCC pads, without what Android may add to it. */
+    fun nameOf(device: InputDevice): String =
+        playerOf(device.name)?.let { "Virtual-P${it + 1}" } ?: device.name
+
     /** The id Cemu knows this controller by: fixed for GCC pads, the descriptor otherwise. */
     fun stableDescriptor(device: InputDevice): String {
         if (!isEnabled()) return device.descriptor
         val player = playerOf(device.name) ?: return device.descriptor
         return "$STABLE_PREFIX${player + 1}"
     }
+
+    /**
+     * Gaming Control Center's own helper devices ("GCC-Hotkeys", "GCC-P1-Keys"...): keyboards with
+     * arrow keys, which Android reports like a d-pad. They are not controllers.
+     */
+    private fun isHelper(device: InputDevice): Boolean = device.name?.startsWith("GCC-") == true
+
+    /** A device to leave out of the controllers: a GCC helper, or a firmware's copy of a GCC pad. */
+    fun isIgnored(device: InputDevice): Boolean = isHelper(device) || isFirmwareCopy(device)
 
     /** Handheld makers whose firmware is known to republish virtual pads: AYN, Retroid. */
     private val HANDHELD_VENDOR_IDS = setOf(0x2020, 0x2022)
@@ -90,12 +109,11 @@ object GccVirtualPads {
      * can be the real pad). Never the pad to use.
      */
     fun isFirmwareCopy(device: InputDevice): Boolean {
-        val name = device.name ?: return false
-        if (playerOf(name) == null) return false
+        val player = playerOf(device.name) ?: return false
         val vendor = device.vendorId
         if (vendor == 0 || !isHandheldVendor(vendor)) return false
         return otherDevices(device).any {
-            it.vendorId != vendor && isGamepad(it) && it.name == name
+            it.vendorId != vendor && isGamepad(it) && playerOf(it.name) == player
         }
     }
 
@@ -124,10 +142,10 @@ object GccVirtualPads {
         val descriptor = stableDescriptor(device)
         val key = "rumble_default_${player}_$descriptor"
         if (prefs.getBoolean(key, false)) return
-        val settings = NativeInput.getControllerSettings(player, descriptor, device.name) ?: return
+        val settings = NativeInput.getControllerSettings(player, descriptor, nameOf(device)) ?: return
         if (settings.rumble <= 0f || !settings.motion) {
             NativeInput.setControllerSettings(
-                player, descriptor, device.name,
+                player, descriptor, nameOf(device),
                 settings.copy(rumble = if (settings.rumble <= 0f) 0.5f else settings.rumble, motion = true),
             )
         }
@@ -172,7 +190,7 @@ object GccVirtualPads {
             }
             InputMapper.mapAllInputs(device.id, player)
             ensureRumble(player, device)
-            Log.i(TAG, "player ${player + 1} -> ${device.name}")
+            Log.i(TAG, "player ${player + 1} -> ${nameOf(device)}")
             changed = true
         }
         if (changed) NativeInput.saveInputs()

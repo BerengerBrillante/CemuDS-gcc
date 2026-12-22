@@ -5,7 +5,7 @@ import android.view.InputEvent
 import info.cemu.cemu.common.input.GccVirtualPads
 
 fun InputEvent.isFromPhysicalController(): Boolean {
-    if (deviceId < 0 || device == null || device.isVirtual || GccVirtualPads.isFirmwareCopy(device)) {
+    if (deviceId < 0 || device == null || device.isVirtual || GccVirtualPads.isIgnored(device)) {
         return false
     }
 

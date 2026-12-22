@@ -64,7 +64,7 @@ object InputMapper {
         if (maxAbsAxisValue > MIN_ABS_AXIS_VALUE) {
             setControllerMapping(
                 GccVirtualPads.stableDescriptor(device),
-                device.name,
+                GccVirtualPads.nameOf(device),
                 controllerIndex,
                 mappingId,
                 maxAxis
@@ -83,7 +83,7 @@ object InputMapper {
         val device = event.device
         setControllerMapping(
             GccVirtualPads.stableDescriptor(device),
-            device.name,
+            GccVirtualPads.nameOf(device),
             controllerIndex,
             mappingId,
             event.keyCode
@@ -159,7 +159,7 @@ object InputMapper {
             controllerIndex,
             controllerType,
             GccVirtualPads.stableDescriptor(device),
-            device.name,
+            GccVirtualPads.nameOf(device),
             inputs,
         )
     }
