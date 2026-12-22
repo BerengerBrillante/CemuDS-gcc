@@ -96,6 +96,27 @@ fun GeneralSettingsScreen(
         )
         Row2(items[0], items[1])
         Row2(items[2], items[3])
+        // CemuDS-gcc: the app's colours, same frame size as the others.
+        Row2(
+            { m ->
+                SingleSelection(
+                    label = tr("Theme"),
+                    choice = guiSettings.theme,
+                    onChoiceChanged = { viewModel.setTheme(it) },
+                    choiceToString = {
+                        when (it) {
+                            info.cemu.cemu.common.settings.AppTheme.SYSTEM -> tr("Follow the system")
+                            info.cemu.cemu.common.settings.AppTheme.LIGHT -> tr("Day")
+                            info.cemu.cemu.common.settings.AppTheme.DARK -> tr("Night")
+                            info.cemu.cemu.common.settings.AppTheme.BLACK -> tr("Black (true blacks)")
+                        }
+                    },
+                    choices = info.cemu.cemu.common.settings.AppTheme.entries,
+                    modifier = m,
+                )
+            },
+            { m -> androidx.compose.foundation.layout.Spacer(modifier = m) },
+        )
     }
 }
 

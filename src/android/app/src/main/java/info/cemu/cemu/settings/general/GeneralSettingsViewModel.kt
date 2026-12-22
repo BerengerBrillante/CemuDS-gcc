@@ -48,6 +48,12 @@ class GeneralSettingsViewModel(
         }
     }
 
+    fun setTheme(theme: info.cemu.cemu.common.settings.AppTheme) {
+        viewModelScope.launch {
+            dataStore.updateData { it.copy(guiSettings = it.guiSettings.copy(theme = theme)) }
+        }
+    }
+
     fun setGamePadPosition(gamePadPosition: GamePadPosition) {
         info.cemu.cemu.gccstream.GamePadStreamSettings.setStreamOut(
             gamePadPosition == GamePadPosition.STREAM_OUT

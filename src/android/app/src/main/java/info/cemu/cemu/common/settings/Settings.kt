@@ -22,7 +22,12 @@ data class EmulationSettings(
 @Serializable
 data class GuiSettings(
     val language: String = DEFAULT_LANGUAGE,
+    // CemuDS-gcc: day, night, or black with true blacks.
+    val theme: AppTheme = AppTheme.SYSTEM,
 )
+
+@Serializable
+enum class AppTheme { SYSTEM, LIGHT, DARK, BLACK }
 
 @Serializable
 data class StorageSettings(

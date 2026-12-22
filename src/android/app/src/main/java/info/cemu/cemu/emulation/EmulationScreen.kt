@@ -94,6 +94,7 @@ fun EmulationScreen(
     var showQuitConfirmationDialog by remember { mutableStateOf(false) }
     var inputOverlayInputMode by rememberSaveable { mutableStateOf(DEFAULT) }
     var showEmulatedUSBDevices by remember { mutableStateOf(false) }
+    var showGamePadSettings by remember { mutableStateOf(false) }
 
     val emulationError by viewModel.emulationError.collectAsState()
     val isEmulationInitialized by viewModel.isEmulationInitialized.collectAsState()
@@ -199,6 +200,10 @@ fun EmulationScreen(
                             showEmulatedUSBDevices = true
                             closeDrawer()
                         },
+                        onShowGamePadSettings = {
+                            showGamePadSettings = true
+                            closeDrawer()
+                        },
                     )
                 }
             }
@@ -269,6 +274,20 @@ fun EmulationScreen(
         )
     }
 
+    // CemuDS-gcc: Emulated devices > Wii U GamePad, reachable during the game.
+    if (showGamePadSettings) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showGamePadSettings = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            androidx.compose.material3.Surface(modifier = Modifier.fillMaxSize()) {
+                info.cemu.cemu.settings.general.GamePadSettingsScreen(
+                    navigateBack = { showGamePadSettings = false },
+                )
+            }
+        }
+    }
+
     EmulationTextInputDialog()
 }
 
@@ -315,6 +334,7 @@ private fun EmulationSideMenuContent(
     sideMenuState: SideMenuState,
     updateState: (SideMenuState) -> Unit,
     onShowEmulatedUSBDevices: () -> Unit,
+    onShowGamePadSettings: () -> Unit,
     onEditInputOverlay: () -> Unit,
     onResetInputOverlay: () -> Unit,
     onQuit: () -> Unit,
@@ -355,6 +375,11 @@ private fun EmulationSideMenuContent(
         checked = sideMenuState.isExternalScreenRotatedLeft,
         onCheckedChange = { updateState(sideMenuState.copy(isExternalScreenRotatedLeft = it)) },
         enabled = sideMenuState.isPadOnExternalDisplay,
+    )
+
+    TextButtonItem(
+        label = tr("Wii U GamePad"),
+        onClick = onShowGamePadSettings,
     )
 
     TextButtonItem(
