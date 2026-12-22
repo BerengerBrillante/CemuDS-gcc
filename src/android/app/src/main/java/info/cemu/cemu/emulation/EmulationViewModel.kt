@@ -44,7 +44,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class SideMenuState(
-    val isMotionEnabled: Boolean = false,
     val isTVReplacedWithPad: Boolean = false,
     val isPadVisible: Boolean = false,
     val isPadOnExternalDisplay: Boolean = false,
@@ -91,14 +90,7 @@ class EmulationViewModel(
     private val _emulationError = MutableStateFlow<NativeError?>(null)
     val emulationError = _emulationError.asStateFlow()
 
-    // Motion is on by default when a player is a Wii U GamePad (it has a gyroscope).
-    private val _sideMenuState = MutableStateFlow(
-        SideMenuState(
-            isMotionEnabled = (0 until NativeInput.MAX_CONTROLLERS).any {
-                NativeInput.getControllerType(it) == NativeInput.EmulatedControllerType.VPAD
-            }
-        )
-    )
+    private val _sideMenuState = MutableStateFlow(SideMenuState())
     val sideMenuState = _sideMenuState.asStateFlow()
 
     private val _mainSurfaceDimensions = MutableStateFlow(SurfaceDimensions())

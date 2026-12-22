@@ -7,6 +7,9 @@ with the help of Claude (Anthropic).
 
 ## 0.2.5
 
+### Changed
+- Motion is always on during a game: its switch in the side menu is gone.
+
 ### Fixed
 - Two devices set to the same player threw each other out again and again. The second one now gets
   the first free player, and says so.

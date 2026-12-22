@@ -116,7 +116,8 @@ fun EmulationScreen(
     val gamePadPosition by viewModel.gamePadPosition.collectAsState()
     val isPadStreaming by viewModel.isPadStreaming.collectAsState()
     LaunchedEffect(Unit) {
-        setMotionSensorEnabled(viewModel.sideMenuState.value.isMotionEnabled)
+        // CemuDS-gcc: always on, there is nothing to choose.
+        setMotionSensorEnabled(true)
     }
     val isInputOverlayVisible by viewModel.isInputOverlayVisible.collectAsState()
     val inputOverlaySettings by viewModel.inputOverlaySettings.collectAsState()
@@ -189,7 +190,6 @@ fun EmulationScreen(
                         sideMenuState = sideMenuState,
                         updateState = {
                             viewModel.updateSideMenuState(it)
-                            setMotionSensorEnabled(it.isMotionEnabled)
                             NativeEmulation.setReplaceTVWithPadView(it.isTVReplacedWithPad)
                             closeDrawer()
                         },
@@ -387,12 +387,6 @@ private fun EmulationSideMenuContent(
         label = tr("Wii U Home button") + " (" + tr("not in Cemu") + ")",
         onClick = onWiiUHome,
         enabled = false,
-    )
-
-    CheckboxItem(
-        label = tr("Enable motion"),
-        checked = sideMenuState.isMotionEnabled,
-        onCheckedChange = { updateState(sideMenuState.copy(isMotionEnabled = it)) },
     )
 
     CheckboxItem(

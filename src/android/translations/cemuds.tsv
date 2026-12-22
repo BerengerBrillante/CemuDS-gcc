@@ -167,7 +167,6 @@ Emulated devices	Appareils émulés	Dispositivos emulados	Dispositivi emulati	Em
 Enable audio output for the Wii U Gamepad	Active le son du GamePad de la Wii U	Activa el sonido del GamePad de Wii U	Attiva l'uscita audio per il Wii U GamePad	Audioausgabe für das Wii U GamePad aktivieren	启用 Wii U GamePad 的音频输出	Включить вывод звука для Wii U GamePad	Ota käyttöön Wii U GamePadin äänilähtö
 Enable audio output for the Wii U TV	Active le son de la TV de la Wii U	Activa el sonido de la TV de Wii U	Attiva l'uscita audio per la TV della Wii U	Audioausgabe für den Wii-U-Fernseher aktivieren	启用 Wii U 电视的音频输出	Включить вывод звука для ТВ Wii U	Ota käyttöön Wii U:n TV-äänilähtö
 Enable input overlay	Commandes à l’écran	Controles en pantalla	Attiva i comandi su schermo	Eingabe-Overlay aktivieren	启用屏幕按键	Включить экранные кнопки	Ota näyttöpainikkeet käyttöön
-Enable motion	Activer les mouvements	Activar el movimiento	Attiva il movimento	Bewegungssteuerung aktivieren	启用体感	Включить датчик движения	Ota liikeohjaus käyttöön
 Enable vibrate on touch	Vibrer au toucher	Vibrar al tocar	Attiva la vibrazione al tocco	Vibration bei Berührung aktivieren	启用触摸震动	Включить вибрацию при касании	Ota värinä käyttöön kosketettaessa
 Enabled					已启用		Käytössä
 Enables async shader and pipeline compilation. Reduces stutter at the cost of objects not rendering for a short time.\nVulkan only							Ottaa käyttöön asynkronisen varjostinten ja liukuhihnojen kääntämisen. Vähentää nykimistä, mutta kohteita voi hetkellisesti jäädä piirtymättä.\nVain Vulkan
