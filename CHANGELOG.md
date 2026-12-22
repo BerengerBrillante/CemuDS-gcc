@@ -5,6 +5,14 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
+## 0.2.6
+
+### Fixed
+- Rayman Legends could freeze for good during its intro videos: when a video fell behind, the game restarted
+  the video decoder, which then forgot the format of the video. Taken from the official Cemu
+  (commits 0e1c927d, 02b5f211 and a53cf0ec by Exzap and Crementif).
+- Video playback in Call of Duty: Ghosts, also from the official Cemu (8e4eb1e5). Not tested here.
+
 ## 0.2.5 (22 December 2026)
 
 ### Changed
