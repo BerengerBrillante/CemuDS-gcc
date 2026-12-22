@@ -1,0 +1,425 @@
+About title	À propos du titre	Acerca del título
+Above	Au-dessus	Arriba
+AccountId missing (The account is not connected to a NNID/PNID)	AccountId manquant (le compte n’est pas relié à un NNID/PNID)	Falta AccountId (la cuenta no está vinculada a un NNID/PNID)
+Accurate barriers	Barrières précises	Barreras precisas
+Add game path	Ajouter un dossier de jeux	Añadir carpeta de juegos
+Advanced settings	Paramètres avancés	Ajustes avanzados
+Alphabetical	Alphabétique	Alfabético
+Anybody on this network can then watch the screen and touch it.	Toute personne sur ce réseau peut alors voir l’écran et le toucher.	Cualquiera en esta red podrá ver la pantalla y tocarla.
+Are you really sure you want to delete the following entry?	Veux-tu vraiment supprimer l’entrée suivante ?	¿Seguro que quieres eliminar la siguiente entrada?
+Are you sure you want to delete the account {0} with id {1}?	Supprimer le compte {0} avec l’identifiant {1} ?	¿Eliminar la cuenta {0} con el identificador {1}?
+Are you sure you want to exit?	Veux-tu vraiment quitter ?	¿Seguro que quieres salir?
+Audio settings	Audio	Audio
+Author	Auteur	Autor
+Balance Board	Balance Board	Balance Board
+Balanced	Équilibrée	Equilibrada
+Base	Base	Base
+Below	En dessous	Abajo
+Black (true blacks)	Noir (vrais noirs)	Negro (negros puros)
+Blow into the microphone	Souffler dans le micro	Soplar en el micrófono
+Blow mic	Souffle micro	Soplar micro
+Blowing into this console's microphone presses "blow mic". The sound is only measured, never kept.	Souffler dans le micro de cette console appuie sur « souffle micro ». Le son est seulement mesuré, jamais gardé.	Soplar en el micrófono de esta consola pulsa «soplar micro». El sonido solo se mide, nunca se guarda.
+Bring back the saves kept in Gaming Control Center. For each file, the most recent one is kept.	Reprend les sauvegardes gardées dans Gaming Control Center. Pour chaque fichier, le plus récent est gardé.	Recupera las partidas guardadas en Gaming Control Center. De cada archivo se conserva el más reciente.
+Buttons	Boutons	Botones
+CPU mode	Mode du processeur	Modo de CPU
+Cancel compressing title	Annuler la compression du titre	Cancelar la compresión del título
+Cancel installing title	Annuler l’installation du titre	Cancelar la instalación del título
+Carousel	Carrousel	Carrusel
+Cemu's files in the file manager	Les fichiers de Cemu dans le gestionnaire de fichiers	Los archivos de Cemu en el gestor de archivos
+CemuDS-gcc finds this console by itself. Another device can also join this network in its Wi-Fi settings, or by scanning this code.	CemuDS-gcc trouve cette console tout seul. Un autre appareil peut aussi rejoindre ce réseau dans ses réglages Wi-Fi, ou en scannant ce code.	CemuDS-gcc encuentra esta consola por sí solo. Otro dispositivo también puede unirse a esta red en sus ajustes Wi-Fi o escaneando este código.
+Change the player this GamePad plays as	Change le joueur que contrôle ce GamePad	Cambia el jugador que controla este GamePad
+Choose a custom folder to enable manual import and export	Choisis un dossier pour activer l’import et l’export manuels	Elige una carpeta para activar la importación y exportación manual
+Choose a custom folder to enable save sync	Choisis un dossier pour activer la synchro des sauvegardes	Elige una carpeta para activar la sincronización de partidas
+Choose a folder for portable Cemu data. Game saves sync automatically; other data syncs manually.	Choisis un dossier pour les données de Cemu. Les sauvegardes se synchronisent toutes seules ; le reste se copie à la main.	Elige una carpeta para los datos de Cemu. Las partidas se sincronizan solas; el resto se copia a mano.
+Choose custom root	Choisir un dossier personnalisé	Elegir una carpeta propia
+Choose where Cemu stores saves, MLC, settings and cache	Où Cemu range les sauvegardes, le MLC, les réglages et le cache	Dónde guarda Cemu las partidas, el MLC, los ajustes y la caché
+Close emulation before changing data storage or importing manual data.	Ferme le jeu avant de changer le stockage ou d’importer des données.	Cierra el juego antes de cambiar el almacenamiento o importar datos.
+Close emulation before changing the data storage location.	Ferme le jeu avant de changer l’emplacement des données.	Cierra el juego antes de cambiar la ubicación de los datos.
+Close emulation before deleting the previous data location.	Ferme le jeu avant de supprimer l’ancien emplacement.	Cierra el juego antes de eliminar la ubicación anterior.
+Close emulation before exporting manual data.	Ferme le jeu avant d’exporter les données.	Cierra el juego antes de exportar los datos.
+Close emulation before importing manual data.	Ferme le jeu avant d’importer les données.	Cierra el juego antes de importar los datos.
+Close emulation before importing saves.	Ferme le jeu avant d’importer les sauvegardes.	Cierra el juego antes de importar las partidas.
+Compressing title	Compression du titre	Comprimiendo el título
+Configuring custom root...	Mise en place du dossier personnalisé…	Configurando la carpeta…
+Connect	Connecter	Conectar
+Connecting to {0}…	Connexion à {0}…	Conectando con {0}…
+Connection	Connexion	Conexión
+Console language	Langue de la console	Idioma de la consola
+Console without code	Console sans code	Consola sin código
+Console's address	Adresse de la console	Dirección de la consola
+Controller has no motion sensors	La manette n’a pas de capteur de mouvement	El mando no tiene sensores de movimiento
+Controller {0}	Manette {0}	Mando {0}
+Controls	Contrôles	Controles
+Controls the accuracy of floating point multiplication in shaders	Règle la précision des multiplications à virgule flottante dans les shaders	Ajusta la precisión de las multiplicaciones de coma flotante en los shaders
+Convert to WUA	Convertir en WUA	Convertir a WUA
+Copied to clipboard	Copié dans le presse-papiers	Copiado al portapapeles
+Copy game saves from the custom folder into Cemu.	Copie les sauvegardes du dossier personnalisé dans Cemu.	Copia las partidas de la carpeta propia a Cemu.
+Copy settings, controller profiles, and keys from the custom folder. Saves, games, updates, graphic packs, logs, and shader cache are not copied.	Copie les réglages, les profils de manettes et les clés depuis le dossier personnalisé. Rien d’autre n’est copié.	Copia los ajustes, los perfiles de mandos y las claves desde la carpeta propia. No se copia nada más.
+Copy settings, controller profiles, and keys to the custom folder. Saves, games, updates, graphic packs, logs, and shader cache are not copied.	Copie les réglages, les profils de manettes et les clés dans le dossier personnalisé. Rien d’autre n’est copié.	Copia los ajustes, los perfiles de mandos y las claves a la carpeta propia. No se copia nada más.
+Copy the latest game saves to the custom folder.	Copie les dernières sauvegardes dans le dossier personnalisé.	Copia las últimas partidas a la carpeta propia.
+Copying saves to Gaming Control Center...	Copie des sauvegardes dans Gaming Control Center…	Copiando las partidas a Gaming Control Center…
+Couldn't create shortcut for game	Impossible de créer le raccourci du jeu	No se pudo crear el acceso directo del juego
+Create a network to play	Créer un réseau pour jouer	Crear una red para jugar
+Create shortcut	Créer un raccourci	Crear acceso directo
+Current choice	Choix actuel	Elección actual
+Custom driver	Pilote personnalisé	Controlador personalizado
+Custom drivers	Pilotes personnalisés	Controladores personalizados
+Custom root configured. Restart Cemu before launching games from the new location.	Dossier personnalisé en place. Redémarre Cemu avant de lancer un jeu.	Carpeta configurada. Reinicia Cemu antes de iniciar un juego.
+DLC {0}	DLC {0}	DLC {0}
+Data storage	Stockage des données	Almacenamiento de datos
+Day	Jour	Día
+Default app storage	Stockage de l’application	Almacenamiento de la aplicación
+Default app storage configured. Restart Cemu before launching games from the new location.	Stockage de l’application en place. Redémarre Cemu avant de lancer un jeu.	Almacenamiento de la aplicación configurado. Reinicia Cemu antes de iniciar un juego.
+Delete previous data location	Supprimer l’ancien emplacement	Eliminar la ubicación anterior
+Deleted title entry	Entrée supprimée	Entrada eliminada
+Deleting	Suppression	Eliminando
+Deleting previous data location...	Suppression de l’ancien emplacement…	Eliminando la ubicación anterior…
+Deleting: {0}	Suppression : {0}	Eliminando: {0}
+Device controller	Manette de l’appareil	Mando del dispositivo
+Device settings	Réglages de l’appareil	Ajustes del dispositivo
+Dimensions Figure Mover	Déplacer les figurines Dimensions	Mover figuras de Dimensions
+Dimensions Toypad	Dimensions Toypad	Dimensions Toypad
+Dimensions figure	Figurine Dimensions	Figura de Dimensions
+Dimensions figure creator	Créateur de figurines Dimensions	Creador de figuras de Dimensions
+Dimensions figures	Figurines Dimensions	Figuras de Dimensions
+Disabling the accurate barriers option will lead to flickering graphics but may improve performance. It is highly recommended to leave it turned on	Couper les barrières précises fait clignoter l’image, mais peut améliorer les performances. Il est très conseillé de les laisser activées	Desactivar las barreras precisas hace parpadear la imagen, pero puede mejorar el rendimiento. Se recomienda dejarlas activadas
+Display	Affichage	Pantalla
+Do you really want to cancel compressing the title?	Veux-tu vraiment annuler la compression du titre ?	¿Seguro que quieres cancelar la compresión del título?
+Dolphin Bar	Dolphin Bar	Dolphin Bar
+Done	Terminé	Listo
+Downloaded latest graphic packs	Derniers packs graphiques téléchargés	Últimos paquetes gráficos descargados
+Driver already installed	Pilote déjà installé	Controlador ya instalado
+Driver installed successfully	Pilote installé	Controlador instalado
+Driver version	Version du pilote	Versión del controlador
+Edit game profile	Modifier le profil du jeu	Editar perfil del juego
+Edit input positions	Déplacer les commandes	Mover los controles
+Edit input size	Changer la taille des commandes	Cambiar el tamaño de los controles
+Edit inputs	Modifier les commandes	Editar los controles
+Emulate Dimensions Toypad	Émuler le Toypad Dimensions	Emular el Toypad de Dimensions
+Emulate Infinity Base	Émuler la base Infinity	Emular la base Infinity
+Emulate Skylander Portal	Émuler le portail Skylander	Emular el portal Skylander
+Emulated USB Devices	Appareils USB émulés	Dispositivos USB emulados
+Emulated USB device	Appareil USB émulé	Dispositivo USB emulado
+Emulated devices	Appareils émulés	Dispositivos emulados
+Enable audio output for the Wii U Gamepad	Active le son du GamePad de la Wii U	Activa el sonido del GamePad de Wii U
+Enable audio output for the Wii U TV	Active le son de la TV de la Wii U	Activa el sonido de la TV de Wii U
+Enable input overlay	Commandes à l’écran	Controles en pantalla
+Enable motion	Activer les mouvements	Activar el movimiento
+Enable vibrate on touch	Vibrer au toucher	Vibrar al tocar
+Enter the console's address	Taper l’adresse de la console	Escribir la dirección de la consola
+Error installing	Erreur d’installation	Error al instalar
+Error while converting	Erreur de conversion	Error al convertir
+Exit confirmation	Confirmer pour quitter	Confirmar salida
+Exited input edit mode	Modification des commandes terminée	Edición de controles terminada
+Export manual data	Exporter les réglages	Exportar los ajustes
+Export saves to Gaming Control Center automatically	Exporter automatiquement les sauvegardes vers Gaming Control Center	Exportar automáticamente las partidas a Gaming Control Center
+Exporting manual data...	Export des réglages…	Exportando los ajustes…
+External PAD screen	GamePad sur l’écran externe	GamePad en la pantalla externa
+Extra	Autres	Otros
+FPS, CPU and GPU information on screen	Images par seconde, processeur et GPU à l’écran	FPS, CPU y GPU en pantalla
+Failed creating renderer: {0}	Échec de la création du moteur de rendu : {0}	Error al crear el renderizador: {0}
+Failed creating surface: {0}	Échec de la création de la surface : {0}	Error al crear la superficie: {0}
+Failed to create figure	Impossible de créer la figurine	No se pudo crear la figura
+Failed to delete title entry	Impossible de supprimer l’entrée	No se pudo eliminar la entrada
+Failed to download graphic packs	Échec du téléchargement des packs graphiques	Error al descargar los paquetes gráficos
+Failed to initialize	Échec de l’initialisation	Error de inicialización
+Failed to install driver	Échec de l’installation du pilote	Error al instalar el controlador
+Failed to launch title	Impossible de lancer le titre	No se pudo iniciar el título
+Failed to load figure	Impossible de charger la figurine	No se pudo cargar la figura
+Failed to open Cemu folder	Impossible d’ouvrir le dossier de Cemu	No se pudo abrir la carpeta de Cemu
+Failed to open log file	Impossible d’ouvrir le journal	No se pudo abrir el registro
+Favorite	Favori	Favorito
+Favorites first	Favoris en premier	Favoritos primero
+Figure number	Numéro de figurine	Número de figura
+Finished converting	Conversion terminée	Conversión terminada
+Finished installing	Installation terminée	Instalación terminada
+Follow the system	Comme le système	Como el sistema
+Formats	Formats	Formatos
+From GCC	Depuis GCC	Desde GCC
+GPU driver manager	Gestionnaire de pilotes GPU	Gestor de controladores GPU
+Game paths, language, console language	Dossiers de jeux, langue, langue de la console	Carpetas de juegos, idioma, idioma de la consola
+Game saves sync automatically	Les sauvegardes se synchronisent toutes seules	Las partidas se sincronizan solas
+Game saves sync automatically with the custom folder.	Les sauvegardes se synchronisent toutes seules avec le dossier personnalisé.	Las partidas se sincronizan solas con la carpeta propia.
+GamePad position	Position du GamePad	Posición del GamePad
+GamePad sound: {0}%	Son du GamePad : {0} %	Sonido del GamePad: {0} %
+GamePad: waiting for the other device	GamePad : en attente de l’autre appareil	GamePad: esperando al otro dispositivo
+Gamepad	GamePad	GamePad
+Gamepad channels	Canaux du GamePad	Canales del GamePad
+Gamepad volume	Volume du GamePad	Volumen del GamePad
+Games path already added	Dossier de jeux déjà ajouté	Carpeta de juegos ya añadida
+Gaming Control Center controllers	Manettes de Gaming Control Center	Mandos de Gaming Control Center
+Gaming Control Center no longer receives the saves.	Gaming Control Center ne reçoit plus les sauvegardes.	Gaming Control Center ya no recibe las partidas.
+Global	Global	Global
+Graphic API, resolution, upscaling, VSync	API graphique, résolution, mise à l’échelle, synchro verticale	API gráfica, resolución, escalado, VSync
+Graphic packs download	Téléchargement des packs graphiques	Descarga de paquetes gráficos
+Graphics settings	Graphismes	Gráficos
+Grid	Grille	Cuadrícula
+Grid, title on the picture	Grille, titre sur l’image	Cuadrícula, título en la imagen
+Hold the device as you like to play, then tap. Kept for this game.	Tiens l’appareil comme tu aimes jouer, puis appuie. Gardé pour ce jeu.	Sujeta el dispositivo como te guste jugar y toca. Se guarda para este juego.
+Hold the device straight, then tap	Tiens l’appareil droit, puis appuie	Sujeta el dispositivo recto y toca
+Hold to confirm	Maintenir pour confirmer	Mantén pulsado para confirmar
+Home	Home	Home
+Hotkey settings	Raccourcis	Atajos
+Hotkeys, on-screen controls	Raccourcis, commandes à l’écran	Atajos, controles en pantalla
+Hours: {0} Minutes: {1}	Heures : {0} Minutes : {1}	Horas: {0} Minutos: {1}
+ID	ID	ID
+Image quality	Qualité de l’image	Calidad de imagen
+Import manual data	Importer les réglages	Importar los ajustes
+Import saves from Gaming Control Center now	Importer maintenant les sauvegardes de Gaming Control Center	Importar ahora las partidas de Gaming Control Center
+Import saves from custom root	Importer les sauvegardes du dossier personnalisé	Importar las partidas de la carpeta propia
+Importing manual data...	Import des réglages…	Importando los ajustes…
+Importing saves from Gaming Control Center...	Import des sauvegardes de Gaming Control Center…	Importando las partidas de Gaming Control Center…
+Importing saves...	Import des sauvegardes…	Importando las partidas…
+Infinity Base	Base Infinity	Base Infinity
+Infinity figure	Figurine Infinity	Figura de Infinity
+Infinity figure creator	Créateur de figurines Infinity	Creador de figuras de Infinity
+Infinity figures	Figurines Infinity	Figuras de Infinity
+Initializing emulation	Démarrage de l’émulation	Iniciando la emulación
+Input binding	Association de la touche	Asignación del botón
+Input overlay	Commandes à l’écran	Controles en pantalla
+Input overlay settings	Commandes à l’écran	Controles en pantalla
+Input settings	Autres réglages des contrôles	Otros ajustes de control
+Input text	Saisir du texte	Introducir texto
+Inputs opacity	Opacité des commandes	Opacidad de los controles
+Install other GPU drivers	Installer d’autres pilotes GPU	Instalar otros controladores GPU
+Install other GPU drivers, straight from Gaming Control Center's DRIVERs folder	Installer d’autres pilotes GPU, directement depuis le dossier DRIVERs de Gaming Control Center	Instalar otros controladores GPU desde la carpeta DRIVERs de Gaming Control Center
+Installed games, updates, DLC and saves	Jeux installés, mises à jour, DLC et sauvegardes	Juegos instalados, actualizaciones, DLC y partidas
+Installed only	Installés seulement	Solo instalados
+Installing driver in progress	Installation du pilote en cours	Instalando el controlador
+Installing title	Installation du titre	Instalando el título
+Invalid title	Titre invalide	Título no válido
+Its screen next to the TV, or streamed to another device	Son écran à côté de la TV, ou envoyé vers un autre appareil	Su pantalla junto a la TV, o enviada a otro dispositivo
+Join	Rejoindre	Unirse
+Joined. The console appears above in a few seconds.	Réseau rejoint. La console apparaît au-dessus dans quelques secondes.	Conectado. La consola aparecerá arriba en unos segundos.
+Joining {0}…	Connexion à {0}…	Uniéndose a {0}…
+Keep the game saves in GamingControlCenter/SAVEs/wiiu/cemuds, where Gaming Control Center finds them. Choose the SAVEs folder.	Garde les sauvegardes dans GamingControlCenter/SAVEs/wiiu/cemuds, là où Gaming Control Center les trouve. Choisis le dossier SAVEs.	Guarda las partidas en GamingControlCenter/SAVEs/wiiu/cemuds, donde las encuentra Gaming Control Center. Elige la carpeta SAVEs.
+Kotlin libraries:	Bibliothèques Kotlin :	Bibliotecas de Kotlin:
+Last copy to Gaming Control Center	Dernière copie vers Gaming Control Center	Última copia a Gaming Control Center
+Last manual import or export	Dernier import ou export des réglages	Última importación o exportación de ajustes
+Last played	Dernière partie	Última partida
+Last played {0}	Dernière partie : {0}	Última partida: {0}
+Last save sync	Dernière synchro des sauvegardes	Última sincronización de partidas
+Latency: {0}	Latence : {0}	Latencia: {0}
+Leave	Quitter	Salir
+Leave the GamePad	Quitter le GamePad	Salir del GamePad
+Leave the GamePad?	Quitter le GamePad ?	¿Salir del GamePad?
+Left	Gauche	Izquierda
+Left Axis	Stick gauche	Stick izquierdo
+Left joystick	Stick gauche	Stick izquierdo
+Left stick click	Clic du stick gauche	Clic del stick izquierdo
+List with details	Liste détaillée	Lista con detalles
+Load libraries from the cafeLibs directory	Charge les bibliothèques du dossier cafeLibs	Carga las bibliotecas de la carpeta cafeLibs
+Location of the data	Emplacement des données	Ubicación de los datos
+Locations	Emplacements	Ubicaciones
+Lock the touch screen	Verrouiller l’écran tactile	Bloquear la pantalla táctil
+Log file doesn't exist	Il n’y a pas de journal	No hay archivo de registro
+Look for consoles nearby (Wi-Fi Direct)	Chercher les consoles proches (Wi-Fi Direct)	Buscar consolas cercanas (Wi-Fi Direct)
+Looking for a console streaming its GamePad screen (Controller settings, "Show the second screen on it")…	Recherche d’une console qui envoie l’écran de son GamePad (Réglages, Appareils émulés, Wii U GamePad, Stream out)…	Buscando una consola que envíe la pantalla de su GamePad (Ajustes, Dispositivos emulados, Wii U GamePad, Stream out)…
+Looking… On the console: General settings, GamePad position, Stream out, "Create a network to play".	Recherche… Sur la console : Réglages, Appareils émulés, Wii U GamePad, Stream out, « Créer un réseau pour jouer ».	Buscando… En la consola: Ajustes, Dispositivos emulados, Wii U GamePad, Stream out, «Crear una red para jugar».
+Makes the "show screen" button toggle between the TV and gamepad screens. A double tap with two fingers on the game always switches them too.	Le bouton « afficher l’écran » bascule entre la TV et le GamePad. Un double appui à deux doigts sur le jeu les échange toujours aussi.	El botón «mostrar pantalla» alterna entre la TV y el GamePad. Un doble toque con dos dedos en el juego también los cambia siempre.
+Manage list	Gérer la liste	Gestionar la lista
+Manual data exported.	Réglages exportés.	Ajustes exportados.
+Manual data imported. Restart Cemu before launching games.	Réglages importés. Redémarre Cemu avant de lancer un jeu.	Ajustes importados. Reinicia Cemu antes de iniciar un juego.
+Manual data is stored locally	Les réglages sont gardés sur la console	Los ajustes se guardan en la consola
+Many	Plusieurs	Varias
+Migrate data back to default app-specific storage. Restart Cemu after migration.	Ramène les données dans le stockage de l’application. Redémarre Cemu ensuite.	Devuelve los datos al almacenamiento de la aplicación. Reinicia Cemu después.
+Min api	API minimale	API mínima
+Minus	Moins	Menos
+Minutes: {0}	Minutes : {0}	Minutos: {0}
+Motion and vibration	Mouvement et vibration	Movimiento y vibración
+Motion needs the Wii U GamePad type; vibration is on.	Le mouvement demande le type Wii U GamePad ; la vibration est active.	El movimiento necesita el tipo Wii U GamePad; la vibración está activa.
+Move	Déplacer	Mover
+Move here	Déplacer ici	Mover aquí
+Nearest neighbor	Plus proche voisin	Vecino más cercano
+Network service	Service réseau	Servicio de red
+Network: {0}	Réseau : {0}	Red: {0}
+Never	Jamais	Nunca
+Never played	Jamais joué	Nunca jugado
+New code	Nouveau code	Código nuevo
+Night	Nuit	Noche
+No Wi-Fi around?	Pas de Wi-Fi ?	¿Sin Wi-Fi?
+No available figures	Aucune figurine disponible	No hay figuras disponibles
+No controllers available	Aucune manette disponible	No hay mandos disponibles
+No emulated USB device is enabled	Aucun appareil USB émulé n’est activé	No hay ningún dispositivo USB emulado activado
+Not assigned	Pas assigné	Sin asignar
+Not available yet in Cemu for Android	Pas encore disponible dans Cemu pour Android	Aún no disponible en Cemu para Android
+Not enough space	Pas assez d’espace	No hay espacio suficiente
+Not set	Non défini	Sin definir
+Notifications	Notifications	Notificaciones
+OTP and SEEPROM present but no certificate files were found	OTP et SEEPROM présents, mais aucun fichier de certificat trouvé	OTP y SEEPROM presentes, pero no se encontraron certificados
+OTP.bin or SEEPROM.bin is missing	Il manque OTP.bin ou SEEPROM.bin	Falta OTP.bin o SEEPROM.bin
+Off	Désactivé	Desactivado
+Offline	Hors ligne	Sin conexión
+On by default for every controller of this player that has them.	Actifs par défaut sur toutes les manettes de ce joueur qui les ont.	Activos por defecto en todos los mandos de este jugador que los tengan.
+On the other device: CemuDS-gcc, GamePad icon at the top of the game list.	Sur l’autre appareil : CemuDS-gcc, icône du GamePad en haut de la liste des jeux.	En el otro dispositivo: CemuDS-gcc, icono del GamePad arriba de la lista de juegos.
+Online accounts	Comptes en ligne	Cuentas en línea
+Online play is not set up. Follow the guide below to get started	Le jeu en ligne n’est pas configuré. Suis le guide ci-dessous pour commencer	El juego en línea no está configurado. Sigue la guía de abajo para empezar
+Online play requirements	Conditions du jeu en ligne	Requisitos del juego en línea
+Online status	État en ligne	Estado en línea
+Only do this after restarting Cemu and confirming the new data location works.	À faire seulement après avoir redémarré Cemu et vérifié que le nouvel emplacement marche.	Hazlo solo después de reiniciar Cemu y comprobar que la nueva ubicación funciona.
+Only do this when emulation is closed. Cemu will migrate current local data back to default app storage.	À faire seulement quand aucun jeu ne tourne. Cemu ramène les données actuelles dans le stockage de l’application.	Hazlo solo si no hay ningún juego en marcha. Cemu devolverá los datos actuales al almacenamiento de la aplicación.
+Open Cemu folder	Ouvrir le dossier de Cemu	Abrir la carpeta de Cemu
+Operation failed	L’opération a échoué	La operación falló
+Original authors: {0}	Auteurs d’origine : {0}	Autores originales: {0}
+Other input settings	Autres réglages des contrôles	Otros ajustes de control
+Overlay controller	Manette à l’écran	Mando en pantalla
+Overlay settings	Infos à l’écran	Información en pantalla
+Package version	Version du paquet	Versión del paquete
+Pairing code	Code d’appairage	Código de emparejamiento
+Pairing code: {0}	Code d’appairage : {0}	Código de emparejamiento: {0}
+Parsing title content...	Lecture du contenu du titre…	Leyendo el contenido del título…
+Password: {0}	Mot de passe : {0}	Contraseña: {0}
+Path	Chemin	Ruta
+Permission refused.	Autorisation refusée.	Permiso denegado.
+Permission refused: the network cannot be made.	Autorisation refusée : le réseau ne peut pas être créé.	Permiso denegado: no se puede crear la red.
+PersistentId	PersistentId	PersistentId
+Pick a date	Choisir une date	Elegir una fecha
+Pick up and place	Prendre et poser	Coger y colocar
+Play as	Jouer en tant que	Jugar como
+Play with the GamePad of another console	Jouer avec le GamePad d’une autre console	Jugar con el GamePad de otra consola
+Player {0}	Joueur {0}	Jugador {0}
+Players 1 to 8 (with motion and vibration), Gaming Control Center controllers	Joueurs 1 à 8 (avec mouvement et vibration), manettes de Gaming Control Center	Jugadores 1 a 8 (con movimiento y vibración), mandos de Gaming Control Center
+Plus	Plus	Más
+Portuguese	Portugais	Portugués
+Press a button	Appuie sur un bouton	Pulsa un botón
+Press a key combination	Appuie sur une combinaison de touches	Pulsa una combinación de botones
+Previous data location deleted.	Ancien emplacement supprimé.	Ubicación anterior eliminada.
+Processing...	En cours…	Procesando…
+Quit	Quitter	Salir
+Range	Plage	Rango
+Recenter the motion	Recentrer le mouvement	Recentrar el movimiento
+Recently added	Ajoutés récemment	Añadidos recientemente
+Refreshing titles	Mise à jour des titres	Actualizando los títulos
+Remove the shader caches for {0}?	Supprimer les caches de shaders de {0} ?	¿Eliminar las cachés de shaders de {0}?
+Replace TV with PAD (or double tap with two fingers)	Remplacer la TV par le GamePad (ou double appui à deux doigts)	Cambiar la TV por el GamePad (o doble toque con dos dedos)
+Requires Wii U GamePad	Demande le Wii U GamePad	Requiere el Wii U GamePad
+Reset input overlay	Réinitialiser les commandes à l’écran	Restablecer los controles en pantalla
+Resize	Redimensionner	Cambiar tamaño
+Resolution, FPS and other game patches	Résolution, images par seconde et autres modifications des jeux	Resolución, FPS y otros parches de juegos
+Restart Cemu before deleting the previous data location.	Redémarre Cemu avant de supprimer l’ancien emplacement.	Reinicia Cemu antes de eliminar la ubicación anterior.
+Restart Cemu to activate the configured storage location.	Redémarre Cemu pour utiliser l’emplacement choisi.	Reinicia Cemu para usar la ubicación elegida.
+Restart Cemu to finish changing the storage location.	Redémarre Cemu pour terminer le changement d’emplacement.	Reinicia Cemu para terminar el cambio de ubicación.
+Right	Droite	Derecha
+Right Axis	Stick droit	Stick derecho
+Right joystick	Stick droit	Stick derecho
+Right stick click	Clic du stick droit	Clic del stick derecho
+Rotate external screen left	Tourner l’écran externe à gauche	Girar la pantalla externa a la izquierda
+Rumble	Vibration	Vibración
+Rumble (no motor in this controller: the console vibrates)	Vibration (pas de moteur dans cette manette : la console vibre)	Vibración (este mando no tiene motor: vibra la consola)
+Saves already up to date.	Sauvegardes déjà à jour.	Partidas ya actualizadas.
+Saves are copied to GamingControlCenter/SAVEs/wiiu/cemuds after each game, keeping the most recent file. Tap to copy them now.	Les sauvegardes sont copiées dans GamingControlCenter/SAVEs/wiiu/cemuds après chaque partie, en gardant le fichier le plus récent. Appuie pour les copier maintenant.	Las partidas se copian a GamingControlCenter/SAVEs/wiiu/cemuds después de cada juego, conservando el archivo más reciente. Toca para copiarlas ahora.
+Saves copied to Gaming Control Center.	Sauvegardes copiées dans Gaming Control Center.	Partidas copiadas a Gaming Control Center.
+Saves imported from custom root.	Sauvegardes importées du dossier personnalisé.	Partidas importadas de la carpeta propia.
+Saves synced.	Sauvegardes synchronisées.	Partidas sincronizadas.
+Search games	Chercher un jeu	Buscar juegos
+Search graphic packs	Chercher un pack graphique	Buscar paquetes gráficos
+Search titles	Chercher un titre	Buscar títulos
+Select	Choisir	Elegir
+Select a controller	Choisir une manette	Elegir un mando
+Select a figure	Choisir une figurine	Elegir una figura
+Selected account is a valid online account	Le compte choisi est un compte en ligne valide	La cuenta elegida es una cuenta en línea válida
+Selected account is not linked to a NNID or PNID	Le compte choisi n’est pas relié à un NNID ou PNID	La cuenta elegida no está vinculada a un NNID o PNID
+Set this position as the centre	Prendre cette position comme centre	Usar esta posición como centro
+Set up your controllers as you like: streaming does not change them. The other device becomes the Wii U GamePad. If one of your controllers is already a GamePad, both share it.	Règle tes manettes comme tu veux : l’envoi ne les change pas. L’autre appareil devient le Wii U GamePad. Si une de tes manettes est déjà un GamePad, les deux le partagent.	Configura tus mandos como quieras: el envío no los cambia. El otro dispositivo pasa a ser el Wii U GamePad. Si uno de tus mandos ya es un GamePad, ambos lo comparten.
+Settings, controller profiles, and keys sync only when you tap import or export	Les réglages, profils de manettes et clés ne se copient que par import ou export	Los ajustes, perfiles de mandos y claves solo se copian al importar o exportar
+Setup all inputs	Tout assigner	Asignar todo
+Share Cemu's log to debug issues	Partager le journal de Cemu pour comprendre un problème	Compartir el registro de Cemu para analizar problemas
+Share log file	Partager le journal	Compartir el registro
+Sharp	Nette	Nítida
+Show Emulated USB Devices dialog	Afficher les appareils USB émulés	Mostrar los dispositivos USB emulados
+Show PAD	Afficher le GamePad	Mostrar el GamePad
+Show game titles	Afficher les titres des jeux	Mostrar los títulos de los juegos
+Show input overlay	Afficher les commandes à l’écran	Mostrar los controles en pantalla
+Show online status	Afficher l’état en ligne	Mostrar el estado en línea
+Shown on the console, under "Show the second screen on it".	Affiché sur la console, dans Wii U GamePad.	Se muestra en la consola, en Wii U GamePad.
+Skylander Portal	Portail Skylander	Portal Skylander
+Skylander figure	Figurine Skylander	Figura Skylander
+Skylander figure creator	Créateur de figurines Skylander	Creador de figuras Skylander
+Skylanders Portal	Portail Skylanders	Portal Skylanders
+Skylanders figures	Figurines Skylanders	Figuras Skylanders
+Smooth	Fluide	Fluida
+Sort	Trier	Ordenar
+Starting...	Démarrage…	Iniciando…
+Stop the network	Arrêter le réseau	Detener la red
+Stop using Gaming Control Center	Ne plus utiliser Gaming Control Center	Dejar de usar Gaming Control Center
+Stream out (another device)	Stream out (autre appareil)	Stream out (otro dispositivo)
+Swap screens	Inverser les écrans	Intercambiar pantallas
+Switching to default app storage...	Retour au stockage de l’application…	Volviendo al almacenamiento de la aplicación…
+Sync saves now	Synchroniser les sauvegardes maintenant	Sincronizar las partidas ahora
+Syncing saves...	Synchronisation des sauvegardes…	Sincronizando las partidas…
+System	Système	Sistema
+System driver	Pilote du système	Controlador del sistema
+TV and GamePad: volume, channels, latency	TV et GamePad : volume, canaux, latence	TV y GamePad: volumen, canales, latencia
+TV channels	Canaux de la TV	Canales de la TV
+TV volume	Volume de la TV	Volumen de la TV
+The GamePad's sound plays on this device	Le son du GamePad sort de cet appareil	El sonido del GamePad sale por este dispositivo
+The code is shown on the console's screen while the game waits, and in General settings, GamePad position.	Le code est affiché sur l’écran de la console pendant que le jeu attend, et dans Réglages, Appareils émulés, Wii U GamePad.	El código aparece en la pantalla de la consola mientras el juego espera, y en Ajustes, Dispositivos emulados, Wii U GamePad.
+The following content will be converted to a compressed Wii U archive file (.wua)	Le contenu suivant sera converti en archive Wii U compressée (.wua)	El siguiente contenido se convertirá en un archivo comprimido de Wii U (.wua)
+The persistent id must be greater than {0}!	L’identifiant persistant doit être plus grand que {0} !	¡El identificador persistente debe ser mayor que {0}!
+The persistent id {0} is already in use by account {1}!	L’identifiant persistant {0} est déjà utilisé par le compte {1} !	¡El identificador persistente {0} ya lo usa la cuenta {1}!
+The saves already copied stay in Gaming Control Center.	Les sauvegardes déjà copiées restent dans Gaming Control Center.	Las partidas ya copiadas permanecen en Gaming Control Center.
+Theme	Thème	Tema
+There is no previous data location to delete.	Il n’y a pas d’ancien emplacement à supprimer.	No hay ninguna ubicación anterior que eliminar.
+This console can make its own network. The other devices join it from their "WiiU GamePad" icons, by this console's name.	Cette console peut créer son propre réseau. Les autres appareils le rejoignent depuis leur icône « Connecter », avec le nom de cette console.	Esta consola puede crear su propia red. Los demás dispositivos se unen desde su icono «Conectar», con el nombre de esta consola.
+This console's address: {0}	Adresse de cette console : {0}	Dirección de esta consola: {0}
+This console's rumble	Vibration de cette console	Vibración de esta consola
+This device stops being the GamePad. The game goes on on the console.	Cet appareil ne sera plus le GamePad. Le jeu continue sur la console.	Este dispositivo dejará de ser el GamePad. El juego sigue en la consola.
+This updates local settings, controller profiles, and keys from the custom folder. Saves, games, updates, graphic packs, logs, account data, and shader cache are not replaced by this action.	Remplace les réglages, les profils de manettes et les clés par ceux du dossier personnalisé. Rien d’autre n’est remplacé.	Reemplaza los ajustes, los perfiles de mandos y las claves por los de la carpeta propia. No se reemplaza nada más.
+Thread quantum	Quantum des threads	Quantum de hilos
+Title manager	Gestionnaire de titres	Gestor de títulos
+Title name	Nom du titre	Nombre del título
+To use motion input, the controller type must be set to Wii U GamePad	Pour utiliser le mouvement, le type de manette doit être Wii U GamePad	Para usar el movimiento, el tipo de mando debe ser Wii U GamePad
+Toggle menu	Ouvrir ou fermer le menu	Abrir o cerrar el menú
+Toggle screen	Basculer l’écran	Alternar pantalla
+Touches are ignored, buttons still work	Les appuis à l’écran sont ignorés, les boutons marchent toujours	Se ignoran los toques; los botones siguen funcionando
+Trigger	Gâchette	Gatillo
+Trigger an input to bind it to {0}	Appuie sur une touche pour l’assigner à {0}	Pulsa un botón para asignarlo a {0}
+Type the code shown on the console's screen.	Tape le code affiché sur l’écran de la console.	Escribe el código que aparece en la pantalla de la consola.
+Types	Types	Tipos
+Unable to configure custom root.	Impossible d’utiliser ce dossier.	No se pudo configurar la carpeta.
+Unable to copy the saves to Gaming Control Center.	Impossible de copier les sauvegardes dans Gaming Control Center.	No se pudieron copiar las partidas a Gaming Control Center.
+Unable to delete previous data location.	Impossible de supprimer l’ancien emplacement.	No se pudo eliminar la ubicación anterior.
+Unable to export manual data.	Impossible d’exporter les réglages.	No se pudieron exportar los ajustes.
+Unable to import manual data.	Impossible d’importer les réglages.	No se pudieron importar los ajustes.
+Unable to import saves.	Impossible d’importer les sauvegardes.	No se pudieron importar las partidas.
+Unable to import the saves from Gaming Control Center.	Impossible d’importer les sauvegardes de Gaming Control Center.	No se pudieron importar las partidas de Gaming Control Center.
+Unable to launch game\nPath: {0}	Impossible de lancer le jeu\nChemin : {0}	No se pudo iniciar el juego\nRuta: {0}
+Unable to sync saves. Check SAF access.	Impossible de synchroniser les sauvegardes. Vérifie l’accès au dossier.	No se pudieron sincronizar las partidas. Comprueba el acceso a la carpeta.
+Unable to use default app storage.	Impossible d’utiliser le stockage de l’application.	No se pudo usar el almacenamiento de la aplicación.
+Unsynced save changes	Sauvegardes pas encore synchronisées	Partidas sin sincronizar
+Use default	Utiliser	Usar
+Use default app storage	Utiliser le stockage de l’application	Usar el almacenamiento de la aplicación
+Used libraries:	Bibliothèques utilisées :	Bibliotecas utilizadas:
+Using default app storage.	Stockage de l’application utilisé.	Se usa el almacenamiento de la aplicación.
+Usual centre (upright)	Centre habituel (appareil droit)	Centro habitual (vertical)
+Variant	Variante	Variante
+Vendor	Fabricant	Fabricante
+Version {0}	Version {0}	Versión {0}
+Version, credits and licences	Version, crédits et licences	Versión, créditos y licencias
+Version: {0}	Version : {0}	Versión: {0}
+Vibrate	Vibrer	Vibrar
+Vibration: {0}%	Vibration : {0} %	Vibración: {0} %
+Virtual-P1 to Virtual-P8 always go to players 1 to 8.	Virtual-P1 à Virtual-P8 vont toujours aux joueurs 1 à 8.	Virtual-P1 a Virtual-P8 siempre van a los jugadores 1 a 8.
+Visible Inputs	Commandes visibles	Controles visibles
+WUHB	WUHB	WUHB
+Wii U Classic Controller	Wii U Classic Controller	Wii U Classic Controller
+Wii U GamePad	Wii U GamePad	Wii U GamePad
+Wii U GamePad, Skylander Portal, Infinity Base, Dimensions Toypad…	Wii U GamePad, portail Skylander, base Infinity, Toypad Dimensions…	Wii U GamePad, portal Skylander, base Infinity, Toypad de Dimensions…
+Wii U Home button	Bouton Home de la Wii U	Botón Home de Wii U
+Wii U Pro Controller	Wii U Pro Controller	Wii U Pro Controller
+Wii U settings	Réglages Wii U	Ajustes de Wii U
+Wii U, graphics, audio, overlay, account	Wii U, graphismes, audio, infos à l’écran, compte	Wii U, gráficos, audio, información en pantalla, cuenta
+WiiU GamePad Player {0}	WiiU GamePad joueur {0}	WiiU GamePad jugador {0}
+Wiimote	Wiimote	Wiimote
+Without pairing code	Sans code d’appairage	Sin código de emparejamiento
+Wrong code. The code is shown on the console's screen while the game waits, and in General settings, GamePad position.	Mauvais code. Le code est affiché sur l’écran de la console pendant que le jeu attend, et dans Réglages, Appareils émulés, Wii U GamePad.	Código incorrecto. El código aparece en la pantalla de la consola mientras el juego espera, y en Ajustes, Dispositivos emulados, Wii U GamePad.
+code {0}	code {0}	código {0}
+network {0}	réseau {0}	red {0}
+otp.bin missing in Cemu directory	otp.bin manque dans le dossier de Cemu	Falta otp.bin en la carpeta de Cemu
+seeprom.bin missing in Cemu directory	seeprom.bin manque dans le dossier de Cemu	Falta seeprom.bin en la carpeta de Cemu
+without code	sans code	sin código
+{0} h {1} min	{0} h {1} min	{0} h {1} min
+{0} images/s	{0} images/s	{0} imágenes/s
+{0} min	{0} min	{0} min
+{0} save file(s) imported from Gaming Control Center.	{0} fichier(s) de sauvegarde importé(s) depuis Gaming Control Center.	{0} archivo(s) de guardado importado(s) desde Gaming Control Center.
+{0}: all inputs set	{0} : toutes les touches sont assignées	{0}: todos los botones asignados

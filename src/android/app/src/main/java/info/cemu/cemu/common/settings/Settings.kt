@@ -21,7 +21,7 @@ data class EmulationSettings(
 
 @Serializable
 data class GuiSettings(
-    val language: String = DEFAULT_LANGUAGE,
+    val language: String = systemLanguage(),
     // CemuDS-gcc: day, night, or black with true blacks.
     val theme: AppTheme = AppTheme.SYSTEM,
 )
@@ -100,3 +100,7 @@ object AppSettingsStore {
         )
     }
 }
+
+/** CemuDS-gcc: the console's language when the app is fully translated in it, else English. */
+private fun systemLanguage(): String =
+    java.util.Locale.getDefault().language.takeIf { it == "fr" || it == "es" } ?: DEFAULT_LANGUAGE
