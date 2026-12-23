@@ -20,6 +20,8 @@ with the help of Claude (Anthropic).
 - With Gaming Control Center sending the console's motion to Virtual-P1, games got that copy, whose axes are those of
   the panel: on an AYN Thor leaning back and forth steered, and the motion centre and sensitivity did nothing. The
   console's sensor is now used directly. A real controller's motion still wins.
+- A button held on a Gaming Control Center pad no longer lets go by itself: on consoles that shift their picture against
+  screen burn-in (AYN Thor), Android cancelled the held buttons every few seconds.
 - The console's motion follows the screen when it is turned upside down during a game. The console's centres have to be
   taken again.
 - With a motion centre, leaning the console back and forth no longer steers a little sideways too.

@@ -93,6 +93,11 @@ class EmulationActivity : AppCompatActivity() {
         return super.dispatchTouchEvent(event)
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) InputHandler.onFocusLost()
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (GamepadInputSource.hasKeySubscribers) {
             GamepadInputSource.emitKey(event)
@@ -101,7 +106,7 @@ class EmulationActivity : AppCompatActivity() {
 
         HotkeyManager.onKeyEvent(event)
 
-        if (processInputEvents && InputHandler.onKeyEvent(event)) {
+        if (processInputEvents && InputHandler.onKeyEvent(event, hasWindowFocus())) {
             return true
         }
 

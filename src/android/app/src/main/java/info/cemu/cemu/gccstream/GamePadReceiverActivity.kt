@@ -446,14 +446,28 @@ class GamePadReceiverActivity : ComponentActivity() {
             source and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK ||
             source and InputDevice.SOURCE_DPAD == InputDevice.SOURCE_DPAD
 
+    // The buttons Android cancelled while they were held.
+    private val heldButtons = info.cemu.cemu.emulation.input.HeldButtons { _, keyCode -> setButton(keyCode, false) }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) heldButtons.releaseAll()
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val r = receiver
         if (state !is State.Playing || r == null || !isController(event.source)) return super.dispatchKeyEvent(event)
         if (event.keyCode == KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
         val down = event.action == KeyEvent.ACTION_DOWN
         if (event.action != KeyEvent.ACTION_DOWN && event.action != KeyEvent.ACTION_UP) return true
+        if (heldButtons.keeps("", event.keyCode, down, event.isCanceled, hasWindowFocus())) return true
+        return setButton(event.keyCode, down) || super.dispatchKeyEvent(event)
+    }
+
+    /** False when it is not a button of the GamePad. */
+    private fun setButton(keyCode: Int, down: Boolean): Boolean {
         val value = if (down) 1f else 0f
-        when (event.keyCode) {
+        when (keyCode) {
             // The triggers and the directions always go as axes.
             KeyEvent.KEYCODE_BUTTON_L2 -> axes[4] = value
             KeyEvent.KEYCODE_BUTTON_R2 -> axes[5] = value
@@ -462,12 +476,12 @@ class GamePadReceiverActivity : ComponentActivity() {
             KeyEvent.KEYCODE_DPAD_UP -> axes[7] = if (down) -1f else 0f
             KeyEvent.KEYCODE_DPAD_DOWN -> axes[7] = value
             else -> {
-                val i = StreamPads.STANDARD_KEYS.indexOf(event.keyCode)
-                if (i < 0) return super.dispatchKeyEvent(event)
+                val i = StreamPads.STANDARD_KEYS.indexOf(keyCode)
+                if (i < 0) return false
                 buttons = if (down) buttons or (1 shl i) else buttons and (1 shl i).inv()
             }
         }
-        r.sendInput(buttons, axes)
+        receiver?.sendInput(buttons, axes)
         return true
     }
 
