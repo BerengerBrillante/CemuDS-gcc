@@ -5,7 +5,7 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
-## 0.2.7 (in progress)
+## 0.2.7 (23 December 2026)
 
 ### Added
 - With a second screen (AYN Thor, Odin 2 with its screen, HDMI), the GamePad goes there by itself. A double tap with
@@ -32,7 +32,7 @@ with the help of Claude (Anthropic).
 - Merged the official Cemu up to c9f3f1b4 (22 December 2026): about 170 changes since the end of June, with fixes
   for graphics, sound, the CPU recompiler on ARM and stability.
 
-## 0.2.6
+## 0.2.6 (never published on its own, included in 0.2.7)
 
 ### Fixed
 - Rayman Legends could freeze for good during its intro videos: when a video fell behind, the game restarted
