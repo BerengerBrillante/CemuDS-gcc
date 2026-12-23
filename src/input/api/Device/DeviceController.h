@@ -59,8 +59,13 @@ class DeviceController : public Controller<DeviceControllerProvider>
 	static void set_remote(bool remote) { s_is_remote = remote; }
 	static bool is_remote() { return s_is_remote; }
 
+	// CemuDS-gcc: a GCC virtual pad of the same player only repeats the console's motion.
+	static void set_motion_preferred(bool preferred) { s_is_motion_preferred = preferred; }
+	static bool is_motion_preferred() { return s_is_motion_preferred; }
+
   private:
 	inline static std::atomic_bool s_is_remote{};
+	inline static std::atomic_bool s_is_motion_preferred{};
 	inline static bool s_has_motion{};
 	inline static std::mutex s_mutex{};
 	inline static WiiUMotionHandler s_motion_handler{};

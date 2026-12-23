@@ -17,8 +17,11 @@ with the help of Claude (Anthropic).
   the device for the streamed GamePad.
 
 ### Fixed
-- The console's motion axes could be swapped for a whole game, when it started before the screen had turned: leaning
-  back and forth steered. The console's centres have to be taken again.
+- With Gaming Control Center sending the console's motion to Virtual-P1, games got that copy, whose axes are those of
+  the panel: on an AYN Thor leaning back and forth steered, and the motion centre and sensitivity did nothing. The
+  console's sensor is now used directly. A real controller's motion still wins.
+- The console's motion follows the screen when it is turned upside down during a game. The console's centres have to be
+  taken again.
 - With a motion centre, leaning the console back and forth no longer steers a little sideways too.
 - The console's motion and vibration could stay on a player using a Pro controller while another player was the
   GamePad: games then got no motion.

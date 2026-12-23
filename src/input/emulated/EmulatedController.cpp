@@ -127,7 +127,8 @@ MotionSample EmulatedController::get_motion_data() const
 #if __ANDROID__
 	// CemuDS-gcc: while the GamePad is streamed to another device, that device's motion
 	// wins over any other controller of the same player (e.g. a GCC virtual pad).
-	if (DeviceController::is_remote())
+	// So does the console's own sensor over a GCC virtual pad that repeats it.
+	if (DeviceController::is_remote() || DeviceController::is_motion_preferred())
 	{
 		for (const auto& controller : m_controllers)
 		{

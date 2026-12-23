@@ -248,6 +248,10 @@ object NativeInput {
     @JvmStatic
     external fun setDeviceMotionRemote(remote: Boolean)
 
+    /** CemuDS-gcc: the console's sensor rather than the GCC virtual pad that repeats it. */
+    @JvmStatic
+    external fun setDeviceMotionPreferred(preferred: Boolean)
+
     /** CemuDS-gcc: the GamePad's position now becomes the centre of its motion. */
     @JvmStatic
     external fun resetDeviceMotion()

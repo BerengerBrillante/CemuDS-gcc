@@ -1,5 +1,6 @@
 package info.cemu.cemu.emulation.input
 
+import android.util.Log
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -12,6 +13,7 @@ import info.cemu.cemu.common.android.inputdevice.listGameControllers
 import info.cemu.cemu.common.input.GccVirtualPads
 import info.cemu.cemu.common.input.InputDeviceListener
 import info.cemu.cemu.nativeinterface.NativeInput
+import kotlin.math.sqrt
 
 class ControllerMotionHandler(private val context: Context) {
     private val inputManager
@@ -21,6 +23,8 @@ class ControllerMotionHandler(private val context: Context) {
         private val deviceDescriptor: String,
         inputDevice: InputDevice,
     ) : SensorEventListener {
+        // CemuDS-gcc: the GCC pad of the player who has the console's motion.
+        private val isConsolePlayer = GccVirtualPads.playerOf(inputDevice.name) == NativeInput.getDeviceControllerIndex()
         private var isActive = false
         private var hasAccelData = false
         private var hasGyroData = false
@@ -54,6 +58,7 @@ class ControllerMotionHandler(private val context: Context) {
                 return
             }
 
+            if (isConsolePlayer) gccSource.start()
             sensorManager.registerListener(this, gyroscope, SensorManager.SENSOR_DELAY_GAME)
             sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME)
         }
@@ -70,6 +75,7 @@ class ControllerMotionHandler(private val context: Context) {
             }
 
             sensorManager.unregisterListener(this)
+            if (isConsolePlayer) gccSource.stop()
         }
 
         override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
@@ -89,6 +95,11 @@ class ControllerMotionHandler(private val context: Context) {
             if (hasAccelData && hasGyroData) {
                 hasAccelData = false
                 hasGyroData = false
+                if (isConsolePlayer) {
+                    gccSource.onPad(
+                        sqrt(gyroValues[0] * gyroValues[0] + gyroValues[1] * gyroValues[1] + gyroValues[2] * gyroValues[2])
+                    )
+                }
                 NativeInput.onControllerMotion(
                     deviceDescriptor,
                     event.timestamp,
@@ -100,6 +111,13 @@ class ControllerMotionHandler(private val context: Context) {
                     accelValues[2] / SensorManager.GRAVITY_EARTH,
                 )
             }
+        }
+    }
+
+    companion object {
+        internal val gccSource = MotionSourcePicker { isConsole ->
+            Log.i("MotionSource", if (isConsole) "the console" else "the controller")
+            NativeInput.setDeviceMotionPreferred(isConsole)
         }
     }
 

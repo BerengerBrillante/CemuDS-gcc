@@ -348,6 +348,13 @@ Java_info_cemu_cemu_nativeinterface_NativeInput_setDeviceMotionRemote([[maybe_un
 	DeviceController::set_remote(remote);
 }
 
+// CemuDS-gcc: the console's sensor is used rather than the GCC virtual pad that repeats it.
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_setDeviceMotionPreferred([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jboolean preferred)
+{
+	DeviceController::set_motion_preferred(preferred);
+}
+
 // CemuDS-gcc: recentres the GamePad's motion.
 extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeInput_resetDeviceMotion([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)

@@ -8,6 +8,7 @@ import android.hardware.SensorManager
 import android.view.Surface
 import info.cemu.cemu.gccstream.GyroCentre
 import info.cemu.cemu.nativeinterface.NativeInput
+import kotlin.math.sqrt
 
 
 /**
@@ -103,6 +104,7 @@ class DeviceMotionHandler(context: Context, private val rotation: () -> Int) : S
                 accelValues.y / SensorManager.GRAVITY_EARTH,
                 accelValues.z / SensorManager.GRAVITY_EARTH,
             )
+            ControllerMotionHandler.gccSource.onConsole(sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]))
             // CemuDS-gcc: the centre chosen for this game.
             GyroCentre.apply(GyroCentre.Source.CONSOLE, m, NativeInput::usesWheelMotion)
             NativeInput.onDeviceMotion(event.timestamp, m[0], m[1], m[2], m[3], m[4], m[5])
