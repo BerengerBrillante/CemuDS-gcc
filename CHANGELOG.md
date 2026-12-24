@@ -5,7 +5,7 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
-## 0.2.8 (in progress)
+## 0.2.8 (24 December 2026)
 
 - Vibration was weak, above all on the Odin 2: the motor was restarted on every frame and never reached its strength. It now starts once and keeps running until the game stops it.
 - The vibration setting of the console was ignored when its own buttons are a pad without a motor (Odin 2): the game
