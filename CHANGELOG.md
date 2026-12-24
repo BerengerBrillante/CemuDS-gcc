@@ -10,6 +10,12 @@ with the help of Claude (Anthropic).
 - "Automatic" controller type, from what the controller can do and not its brand: the Wii U GamePad for player 1, Wiimote
   for a real Wii Remote (with the Nunchuk when it is plugged in), Pro Controller for the others. A type chosen by hand
   is never changed.
+- Wii U GamePad on another device, on a phone's hotspot: the consoles are now also looked for on the hotspot this device
+  makes and on a Wi-Fi without Internet, and an address typed by hand is tried by a direct connection.
+- When it does not connect, the screen says why: wrong address, no game streaming, or a network that keeps its devices
+  apart.
+- Wi-Fi Direct: a device that still had an old network of its own could not join the console's. It now leaves it first.
+  Such a forgotten network no longer shows its useless address (192.168.49.1), and can be stopped from the settings.
 
 ## 0.2.9 (24 December 2026)
 

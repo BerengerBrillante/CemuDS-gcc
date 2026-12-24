@@ -14,8 +14,6 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.net.Inet4Address
-import java.net.NetworkInterface
 
 /**
  * Playing without any Wi-Fi around (at the beach): the console that runs the game makes its own
@@ -28,6 +26,7 @@ import java.net.NetworkInterface
  */
 object WifiDirect {
     private const val TAG = "WifiDirect"
+    private const val NAME_PREFIX = "DIRECT-CE-"
 
     /** The runtime permission Wi-Fi Direct needs on this Android version. */
     val permission: String =
@@ -88,7 +87,7 @@ object WifiDirect {
 
     /** Wi-Fi Direct network name of a console, from its Wi-Fi Direct device name. */
     fun networkName(deviceName: String): String =
-        "DIRECT-CE-" + deviceName.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.take(22)
+        NAME_PREFIX + deviceName.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.take(22)
 
     /** Network password: from the pairing code, or a fixed one for a console without code. */
     fun passphrase(code: Int?): String = if (code == null) "cemudsgcc" else "cemugcc$code"
@@ -122,6 +121,20 @@ object WifiDirect {
         }
     }
 
+    /**
+     * The network may have been made before this app was last closed: Android keeps it. Without
+     * this, it would stay on with no button to stop it.
+     */
+    @SuppressLint("MissingPermission")
+    fun refreshNetwork(context: Context) {
+        if (context.checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        val (m, c) = init(context) ?: return
+        m.requestGroupInfo(c) { group ->
+            val isOurs = group != null && group.isGroupOwner && group.networkName?.startsWith(NAME_PREFIX) == true
+            _network.value = if (isOurs) Network(group!!.networkName, group.passphrase ?: "") else null
+        }
+    }
+
     fun stopNetwork(context: Context) {
         val (m, c) = init(context) ?: return
         m.removeGroup(c, null)
@@ -132,17 +145,6 @@ object WifiDirect {
     fun Network.qrText(): String {
         fun esc(s: String) = s.replace(Regex("""([\\;,:"])"""), "\\\\$1")
         return "WIFI:T:WPA;S:${esc(name)};P:${esc(password)};;"
-    }
-
-    /** This console's IPv4 addresses, to type by hand on a device that does not find it. */
-    fun localAddresses(): List<String> = try {
-        NetworkInterface.getNetworkInterfaces().toList()
-            .filter { it.isUp && !it.isLoopback }
-            .flatMap { it.inetAddresses.toList() }
-            .filterIsInstance<Inet4Address>()
-            .mapNotNull { it.hostAddress }
-    } catch (_: Exception) {
-        emptyList()
     }
 
     // ---- The device that plays: find the consoles nearby and join one ----
@@ -191,11 +193,33 @@ object WifiDirect {
             .setPassphrase(passphrase(code))
             .enablePersistentMode(false)
             .build()
-        Log.i(TAG, "joining ${networkName(device.deviceName)}")
-        m.connect(c, config, object : WifiP2pManager.ActionListener {
-            override fun onSuccess() = onResult(null)
-            override fun onFailure(reason: Int) = onResult("Wi-Fi Direct refused (${reasonText(reason)})")
-        })
+        fun connect() {
+            Log.i(TAG, "joining ${networkName(device.deviceName)}")
+            m.connect(c, config, object : WifiP2pManager.ActionListener {
+                override fun onSuccess() = onResult(null)
+                override fun onFailure(reason: Int) = onResult("Wi-Fi Direct refused (${reasonText(reason)})")
+            })
+        }
+        // A device that still has its own network (an old one, forgotten) cannot join another, and
+        // would look for the console at its own address, 192.168.49.1.
+        fun connectOnceAlone(attempts: Int) {
+            m.requestGroupInfo(c) { group ->
+                if (group == null || attempts == 0) connect()
+                else handler.postDelayed({ connectOnceAlone(attempts - 1) }, 300)
+            }
+        }
+        m.requestGroupInfo(c) { group ->
+            if (group == null) {
+                connect()
+            } else {
+                Log.i(TAG, "leaving ${group.networkName} first")
+                _network.value = null
+                m.removeGroup(c, object : WifiP2pManager.ActionListener {
+                    override fun onSuccess() = connectOnceAlone(10)
+                    override fun onFailure(reason: Int) = connect()
+                })
+            }
+        }
     }
 
     private fun reasonText(reason: Int) = when (reason) {

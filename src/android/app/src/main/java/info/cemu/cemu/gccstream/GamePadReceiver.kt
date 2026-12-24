@@ -2,6 +2,8 @@
 
 package info.cemu.cemu.gccstream
 
+import android.content.Context
+import android.net.Network
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.util.Log
@@ -33,6 +35,8 @@ class GamePadReceiver(
     private val player: Int,
     private val code: Int,
     private val listener: Listener,
+    /** Ties the connection to the console's network (see [LocalNetworks]). */
+    private val bind: (Socket) -> Unit = {},
 ) {
     interface Listener {
         /** Paired: the image is width x height. */
@@ -108,6 +112,7 @@ class GamePadReceiver(
         try {
             val s = Socket()
             socket = s
+            bind(s)
             s.connect(InetSocketAddress(console.address, GamePadStreamServer.PORT), 3000)
             s.tcpNoDelay = true
             // Small, so that old controls wait in ControlQueue, where the newest replace them.
@@ -476,48 +481,106 @@ class GamePadReceiver(
         private const val MAX_RUMBLE_MS = 10_000
         private const val SEND_BUFFER = 8 * 1024
 
-        /** Address of the group owner in a Wi-Fi Direct group: always this one on Android. */
-        private const val WIFI_DIRECT_OWNER = "192.168.49.1"
-
         /**
-         * Asks the Wi-Fi for streaming consoles, for [timeoutMs]: to everybody, and also straight
-         * to [extra] (the gateways, an address typed by hand) and to the Wi-Fi Direct group owner.
-         * Some hotspots do not pass the message sent to everybody; the console that made the
-         * network is its gateway, so it is still found.
+         * Asks for streaming consoles, for [timeoutMs]: to everybody, and also straight to [extra]
+         * (the gateways, an address typed by hand) and to the Wi-Fi Direct group owner. Some
+         * hotspots do not pass the message sent to everybody; the console that made the network is
+         * its gateway, so it is still found.
+         *
+         * Asked once by Android's usual way, then once on each Wi-Fi: a hotspot without Internet
+         * is not the usual way when there is also a mobile network.
          */
-        fun discover(extra: List<InetAddress> = emptyList(), timeoutMs: Int = 1200): List<StreamingConsole> {
+        fun discover(context: Context, extra: List<InetAddress> = emptyList(), timeoutMs: Int = 1200): List<StreamingConsole> {
             val found = LinkedHashMap<InetAddress, StreamingConsole>()
+            val own = LocalNetworks.all()
+            val everybody = listOf(InetAddress.getByName("255.255.255.255")) +
+                own.map { LocalNetworks.broadcast(it.address, it.prefix) }
+            val targets = (everybody + InetAddress.getByName(LocalNetworks.WIFI_DIRECT_OWNER) + extra)
+                .distinct().filter { target -> own.none { it.address == target } }
+            val sockets = ArrayList<DatagramSocket>()
             try {
-                DatagramSocket().use { socket ->
-                    socket.broadcast = true
-                    socket.soTimeout = 200
-                    val ask = "GCCV?".toByteArray(Charsets.US_ASCII)
-                    val targets = listOf(InetAddress.getByName("255.255.255.255"), InetAddress.getByName(WIFI_DIRECT_OWNER)) + extra
-                    targets.distinct().forEach { target ->
-                        try {
-                            socket.send(DatagramPacket(ask, ask.size, target, GamePadStreamServer.PORT))
-                        } catch (_: Exception) {
-                            // No route to that one (not on this network): the others are still asked.
+                val ask = "GCCV?".toByteArray(Charsets.US_ASCII)
+                (listOf<Network?>(null) + LocalNetworks.androidNetworks(context)).forEach { network ->
+                    try {
+                        val socket = DatagramSocket()
+                        sockets.add(socket)
+                        network?.bindSocket(socket)
+                        socket.broadcast = true
+                        socket.soTimeout = 60
+                        targets.forEach { target ->
+                            try {
+                                socket.send(DatagramPacket(ask, ask.size, target, GamePadStreamServer.PORT))
+                            } catch (_: Exception) {
+                                // No route to that one (not on this network): the others are still asked.
+                            }
                         }
+                    } catch (e: Exception) {
+                        Log.i(TAG, "discovery failed on $network: ${e.message}")
                     }
-                    val end = System.currentTimeMillis() + timeoutMs
-                    val buf = ByteArray(128)
-                    while (System.currentTimeMillis() < end) {
+                }
+                val end = System.currentTimeMillis() + timeoutMs
+                val buf = ByteArray(128)
+                while (System.currentTimeMillis() < end) {
+                    for (socket in sockets) {
                         val packet = DatagramPacket(buf, buf.size)
                         try {
                             socket.receive(packet)
                         } catch (_: SocketTimeoutException) {
                             continue
+                        } catch (_: java.io.IOException) {
+                            Thread.sleep(20)
+                            continue
                         }
-                        if (packet.length < 7 || String(buf, 0, 5, Charsets.US_ASCII) != "GCCV!") continue
-                        val name = String(buf, 7, packet.length - 7, Charsets.UTF_8)
-                        found[packet.address] = StreamingConsole(packet.address, name, buf[6].toInt() == 1)
+                        consoleOf(packet.address, buf.copyOf(packet.length))?.let { found[packet.address] = it }
                     }
                 }
-            } catch (e: Exception) {
-                Log.i(TAG, "discovery failed: ${e.message}")
+            } finally {
+                sockets.forEach { it.close() }
             }
             return found.values.toList()
+        }
+
+        private fun consoleOf(address: InetAddress, reply: ByteArray): StreamingConsole? {
+            if (reply.size < 7 || String(reply, 0, 5, Charsets.US_ASCII) != "GCCV!") return null
+            return StreamingConsole(address, String(reply, 7, reply.size - 7, Charsets.UTF_8), reply[6].toInt() == 1)
+        }
+
+        /** What is at an address typed by hand. */
+        sealed interface Probe {
+            data class Found(val console: StreamingConsole) : Probe
+            /** The device is there, but no game streams. */
+            data object NotStreaming : Probe
+            /** No answer: wrong address, or a network that keeps its devices apart. */
+            data object NoAnswer : Probe
+            data object ThisDevice : Probe
+        }
+
+        /** Asks [address] by a direct connection, which says more than a message without answer. */
+        fun probe(context: Context, address: InetAddress): Probe {
+            if (LocalNetworks.isOwn(address)) return Probe.ThisDevice
+            return try {
+                Socket().use { s ->
+                    LocalNetworks.networkFor(context, address)?.bindSocket(s)
+                    s.connect(InetSocketAddress(address, GamePadStreamServer.PORT), 2500)
+                    s.soTimeout = 2500
+                    writeMessage(s.getOutputStream(), "GCCV?".toByteArray(Charsets.US_ASCII))
+                    val reply = try {
+                        readMessage(DataInputStream(s.getInputStream()), 128)
+                    } catch (_: Exception) {
+                        null // An older version, which does not know this question.
+                    }
+                    Probe.Found(reply?.let { consoleOf(address, it) } ?: StreamingConsole(address, "Cemu", true))
+                }
+            } catch (e: java.net.ConnectException) {
+                // "Refused" is an answer; a time out or no route is not.
+                val refused = generateSequence<Throwable>(e) { it.cause }
+                    .any { it is android.system.ErrnoException && it.errno == android.system.OsConstants.ECONNREFUSED }
+                Log.i(TAG, "probe: $e")
+                if (refused) Probe.NotStreaming else Probe.NoAnswer
+            } catch (e: Exception) {
+                Log.i(TAG, "probe: $e")
+                Probe.NoAnswer
+            }
         }
 
         private fun hmac(key: ByteArray, data: ByteArray): ByteArray =

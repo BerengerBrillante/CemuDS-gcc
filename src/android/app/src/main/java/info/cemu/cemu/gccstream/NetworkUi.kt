@@ -88,6 +88,8 @@ fun PlayWithoutWifiSection() {
         WifiDirect.createNetwork(context)
     }
 
+    androidx.compose.runtime.LaunchedEffect(Unit) { WifiDirect.refreshNetwork(context) }
+
     ConnectionFrame(tr("No Wi-Fi around?")) {
         val current = network
         if (current == null) {

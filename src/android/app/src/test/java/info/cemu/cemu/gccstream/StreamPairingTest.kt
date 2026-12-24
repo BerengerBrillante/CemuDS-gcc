@@ -63,7 +63,7 @@ class StreamPairingTest {
             override fun onKey(player: Int, keyCode: Int, isPressed: Boolean) {}
             override fun onAxis(player: Int, axis: Int, value: Float) {}
             override fun onTouch(action: Int, x: Float, y: Float) {}
-            override fun onMotion(values: FloatArray) {}
+            override fun onMotion(player: Int, values: FloatArray) {}
         })
         server.start()
         try {

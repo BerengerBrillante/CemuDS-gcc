@@ -72,7 +72,18 @@ fun StreamOutSettings() {
                 }
             }
             ConnectionFrame(tr("Console's address")) {
-                val addresses = WifiDirect.localAddresses()
+                // Read again now and then: a hotspot may be joined while this page is open.
+                val network by WifiDirect.network.collectAsState()
+                val locals by androidx.compose.runtime.produceState(LocalNetworks.all()) {
+                    while (true) {
+                        kotlinx.coroutines.delay(3000)
+                        value = LocalNetworks.all()
+                    }
+                }
+                // An address of Wi-Fi Direct is of no use without the network made here.
+                val addresses = locals.filter { !it.isWifiDirect || network != null }.map {
+                    it.address.hostAddress + if (it.isWifiDirect) "  (Wi-Fi Direct)" else ""
+                }
                 Text(
                     if (addresses.isEmpty()) tr("Not set") else addresses.joinToString("\n"),
                     style = MaterialTheme.typography.titleLarge,

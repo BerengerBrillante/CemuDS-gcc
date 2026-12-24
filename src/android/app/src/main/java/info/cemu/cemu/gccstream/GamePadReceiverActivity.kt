@@ -140,36 +140,44 @@ class GamePadReceiverActivity : ComponentActivity() {
     }
 
     /**
-     * Every address of the local networks (at most 254 each): some consoles never receive the
-     * message sent to everybody, but answer when they are asked directly.
+     * Every address of the local networks (at most 254 each), this device's own hotspot included:
+     * some consoles never receive the message sent to everybody, but answer when asked directly.
      */
-    private fun neighbours(): List<InetAddress> {
-        val cm = getSystemService(ConnectivityManager::class.java) ?: return emptyList()
-        @Suppress("DEPRECATION")
-        return cm.allNetworks.flatMap { network ->
-            cm.getLinkProperties(network)?.linkAddresses.orEmpty()
-                .filter { it.address is Inet4Address && it.address.isSiteLocalAddress }
-                .flatMap { link ->
-                    val own = link.address.address
-                    (1..254).filter { it != own[3].toInt() and 0xff }.map { last ->
-                        InetAddress.getByAddress(byteArrayOf(own[0], own[1], own[2], last.toByte()))
-                    }
-                }
-        }.distinct()
-    }
+    private fun neighbours(): List<InetAddress> = LocalNetworks.all()
+        .filter { it.address.isSiteLocalAddress && !it.isWifiDirect }
+        .flatMap { LocalNetworks.neighbours(it.address, it.prefix) }
+        .distinct()
+
+    /** Why the last try did not work, shown on the search screen. */
+    private var problem by mutableStateOf<String?>(null)
 
     @Composable
     private fun SearchScreen() {
+        var typedProblem by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(Unit) {
             var round = 0
             while (state == State.Searching) {
                 // One by one only now and then, and while nothing is found: it is a lot of messages.
                 val oneByOne = if (consoles.isEmpty() && round++ % 5 == 0) neighbours() else emptyList()
                 val extra = gateways() + listOfNotNull(typedAddress) + oneByOne
-                consoles = withContext(Dispatchers.IO) { GamePadReceiver.discover(extra) }
+                val answered = withContext(Dispatchers.IO) { GamePadReceiver.discover(applicationContext, extra) }
+                // The address typed by hand did not answer: a direct connection tells why.
+                val typed = typedAddress?.takeIf { address -> answered.none { it.address == address } }
+                val probe = typed?.let { withContext(Dispatchers.IO) { GamePadReceiver.probe(applicationContext, it) } }
+                typedProblem = when (probe) {
+                    GamePadReceiver.Companion.Probe.ThisDevice ->
+                        tr("This is this device's own address: type the address of the console that runs the game.")
+                    GamePadReceiver.Companion.Probe.NotStreaming ->
+                        tr("The console is there, but no game is streaming: start a game on it, with \"Stream out\" on.")
+                    GamePadReceiver.Companion.Probe.NoAnswer ->
+                        tr("No answer from this address. Check it, or this network keeps its devices apart: then use \"No Wi-Fi around?\".")
+                    else -> null
+                }
+                consoles = answered + listOfNotNull((probe as? GamePadReceiver.Companion.Probe.Found)?.console)
             }
         }
         var showAddressDialog by remember { mutableStateOf(false) }
+        problem?.let { why -> LaunchedEffect(why) { kotlinx.coroutines.delay(15_000); problem = null } }
         if (showAddressDialog) {
             AddressDialog(onDismiss = { showAddressDialog = false })
         }
@@ -184,6 +192,9 @@ class GamePadReceiverActivity : ComponentActivity() {
                     tr("Looking for a console streaming its GamePad screen (Settings, Emulated devices, Wii U GamePad, Stream out)…"),
                     style = MaterialTheme.typography.bodyMedium,
                 )
+            }
+            problem?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 12.dp))
             }
             SettingsColumns(
                 left = {
@@ -201,6 +212,7 @@ class GamePadReceiverActivity : ComponentActivity() {
                     ConnectionFrame(tr("Console's address")) {
                         Text(tr("Shown on the console, under Wii U GamePad."))
                         typedAddress?.hostAddress?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+                        typedProblem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         Button(onClick = { showAddressDialog = true }) { Text(tr("Enter the console's address")) }
                     }
                 },
@@ -360,6 +372,7 @@ class GamePadReceiverActivity : ComponentActivity() {
     private fun connect(console: StreamingConsole, code: Int, retry: Boolean = false) {
         currentConsole = console
         currentCode = code
+        problem = null
         state = State.Connecting(console)
         receiver?.stop()
         var wasPlaying = retry
@@ -417,10 +430,15 @@ class GamePadReceiverActivity : ComponentActivity() {
                                 }
                             }, 1000)
                         }
-                        else -> state = State.Searching
+                        else -> {
+                            problem = tr("Could not connect to {0}.", console.address.hostAddress ?: console.name)
+                            state = State.Searching
+                        }
                     }
                 }
             }
+        }, bind = { socket ->
+            LocalNetworks.networkFor(applicationContext, console.address)?.bindSocket(socket)
         })
         self = r
         receiver = r

@@ -137,16 +137,20 @@ class GamePadStreamServer(
                 val packet = DatagramPacket(buf, buf.size)
                 socket.receive(packet)
                 if (packet.length < 5 || String(buf, 0, 5, Charsets.US_ASCII) != "GCCV?") continue
-                // Like Gaming Control Center's PONG: the model only in the mode without code.
-                val name = if (GamePadStreamSettings.isWithoutCode()) Build.MODEL else "Cemu"
-                val reply = "GCCV!".toByteArray(Charsets.US_ASCII) +
-                    byteArrayOf(VERSION.toByte(), if (GamePadStreamSettings.isWithoutCode()) 0 else 1) +
-                    name.take(40).toByteArray(Charsets.UTF_8)
+                val reply = discoveryReply()
                 socket.send(DatagramPacket(reply, reply.size, packet.socketAddress))
             }
         } catch (e: Exception) {
             if (running) Log.w(TAG, "discovery stopped: ${e.message}")
         }
+    }
+
+    private fun discoveryReply(): ByteArray {
+        // Like Gaming Control Center's PONG: the model only in the mode without code.
+        val name = if (GamePadStreamSettings.isWithoutCode()) Build.MODEL else "Cemu"
+        return "GCCV!".toByteArray(Charsets.US_ASCII) +
+            byteArrayOf(VERSION.toByte(), if (GamePadStreamSettings.isWithoutCode()) 0 else 1) +
+            name.take(40).toByteArray(Charsets.UTF_8)
     }
 
     // ---- Session ----
@@ -190,6 +194,12 @@ class GamePadStreamServer(
             val output = socket.getOutputStream()
 
             val hello = readMessage(input)
+            // The discovery question, for the networks that do not pass UDP messages.
+            if (hello.size == 5 && String(hello, Charsets.US_ASCII) == "GCCV?") {
+                writeMessage(output, discoveryReply())
+                socket.close()
+                return
+            }
             if (hello.size < 8 || hello[0].toInt() != T_HELLO ||
                 String(hello, 1, 4, Charsets.US_ASCII) != "GCCV" || hello[5].toInt() != VERSION
             ) {
