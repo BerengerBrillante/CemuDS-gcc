@@ -94,6 +94,7 @@ fun ControllerInputSettingsScreen(
     val controllers by viewModel.controllers.collectAsState()
     val buttonToBind by viewModel.buttonToBind.collectAsState()
     val controllerType by viewModel.controllerType.collectAsState()
+    val isAutoType by viewModel.isAutoType.collectAsState()
     val controls by viewModel.controls.collectAsState()
     val activeController by viewModel.activeController.collectAsState()
 
@@ -136,6 +137,8 @@ fun ControllerInputSettingsScreen(
                 tr("Choose the Wii U GamePad here first.")
             isRefreshed && !viewModel.isControllerTypeAllowed(EmulatedControllerType.VPAD) ->
                 tr("Wii U GamePad greyed out: 2 players already have it.")
+            isAutoType && controllerType == EmulatedControllerType.PRO && activeController?.controller?.hasMotion == true ->
+                tr("No motion with this type. To play with motion, choose Wiimote.")
             controllerType == EmulatedControllerType.PRO || controllerType == EmulatedControllerType.CLASSIC ->
                 tr("No motion with this type: keep it for the last players.")
             else -> null
@@ -156,18 +159,25 @@ fun ControllerInputSettingsScreen(
             left = { m ->
                 SingleSelection(
                     modifier = m,
-                    isChoiceEnabled = viewModel::isControllerTypeAllowed,
+                    isChoiceEnabled = { it == ControllersViewModel.AUTO_TYPE || viewModel.isControllerTypeAllowed(it) },
                     label = tr("Emulated controller"),
-                    initialChoice = { controllerType },
+                    choice = if (isAutoType && isEnabled) ControllersViewModel.AUTO_TYPE else controllerType,
                     choices = listOf(
+                        ControllersViewModel.AUTO_TYPE,
                         EmulatedControllerType.DISABLED,
                         EmulatedControllerType.VPAD,
                         EmulatedControllerType.PRO,
                         EmulatedControllerType.CLASSIC,
                         EmulatedControllerType.WIIMOTE
                     ),
-                    choiceToString = { controllerTypeToString(it) },
-                    onChoiceChanged = viewModel::setControllerType
+                    choiceToString = {
+                        when {
+                            it != ControllersViewModel.AUTO_TYPE -> controllerTypeToString(it)
+                            isAutoType && isEnabled -> tr("Automatic: {0}", controllerTypeToString(controllerType))
+                            else -> tr("Automatic")
+                        }
+                    },
+                    onChoiceChanged = viewModel::chooseType
                 )
             },
             right = { m ->
@@ -260,6 +270,7 @@ fun ControllerInputSettingsScreen(
 
             EmulatedControllerType.WIIMOTE -> WiimoteControllerInputs(
                 controllerIndex = controllerIndex,
+                onHoldChosen = { viewModel.stopAuto() },
                 onInputClick = ::onInputClick,
                 onInputLongClick = ::onInputLongClick,
                 controlsMapping = controls,

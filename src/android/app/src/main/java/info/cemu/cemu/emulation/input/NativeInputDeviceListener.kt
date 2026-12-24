@@ -19,6 +19,7 @@ class NativeInputDeviceListener(private val context: Context) {
         NativeInput.setControllers(info.cemu.cemu.gccstream.StreamPads.allControllerInfos())
         GccVirtualPads.applyDefaults()
         GccVirtualPads.bindPlayers(gameControllers)
+        info.cemu.cemu.common.input.AutoControllerType.onControllersChanged()
     }
 
     private val listener = object : InputDeviceListener {

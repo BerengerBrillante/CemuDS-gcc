@@ -10,6 +10,7 @@ import info.cemu.cemu.nativeinterface.NativeInput.WiimoteHold
 @Composable
 fun WiimoteControllerInputs(
     controllerIndex: Int,
+    onHoldChosen: () -> Unit,
     onInputClick: (String, Int) -> Unit,
     onInputLongClick: (Int) -> Unit,
     controlsMapping: Map<Int, String>,
@@ -41,6 +42,7 @@ fun WiimoteControllerInputs(
             }
         },
         onChoiceChanged = {
+            onHoldChosen()
             NativeInput.setWiimoteHold(controllerIndex, it)
             NativeInput.saveInputs()
         },

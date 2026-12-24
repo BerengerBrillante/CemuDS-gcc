@@ -9,7 +9,7 @@ import org.junit.Test
 class RealWiimoteTest {
     @Test
     fun gyroThatNeverChangesHasNotMoved() {
-        val gyro = SteadyGyro()
+        val gyro = SteadySensor()
         repeat(200) { gyro.onSample(0f, 0f, 0f) }
         assertFalse(gyro.hasMoved)
         gyro.onSample(0f, 0.01f, 0f)

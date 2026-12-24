@@ -1,5 +1,6 @@
 package info.cemu.cemu.settings.input.controller
 
+import info.cemu.cemu.common.input.AutoControllerType
 import info.cemu.cemu.common.input.GccVirtualPads
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -64,6 +65,23 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
     private fun getControllerMapping(buttonId: Int) =
         buttonId to NativeInput.getControllerMapping(controllerIndex, buttonId)
 
+    private val _isAutoType = MutableStateFlow(AutoControllerType.isAuto(controllerIndex))
+    val isAutoType = _isAutoType.asStateFlow()
+
+    /** CemuDS-gcc: [AUTO_TYPE] follows the controller; any other choice is the user's, and stays. */
+    fun chooseType(choice: Int) {
+        stopAuto(choice == AUTO_TYPE)
+        if (choice != AUTO_TYPE) return setControllerType(choice)
+        setControllerType(AutoControllerType.startType(controllerIndex, _activeController.value?.controller?.name))
+        if (AutoControllerType.applyHold(controllerIndex)) save()
+    }
+
+    /** The user decided something themself: nothing changes on its own any more, unless [isAuto]. */
+    fun stopAuto(isAuto: Boolean = false) {
+        AutoControllerType.setAuto(controllerIndex, isAuto)
+        _isAutoType.value = isAuto
+    }
+
     fun setControllerType(controllerType: Int) {
         if (!isControllerTypeAllowed(controllerType) || _controllerType.value == controllerType)
             return
@@ -105,6 +123,7 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
         // CemuDS-gcc: the GCC pads get their default mapping here too, not only in a game.
         GccVirtualPads.bindPlayers(gameControllers)
         _controllerType.value = NativeInput.getControllerType(controllerIndex)
+        _isAutoType.value = AutoControllerType.isAuto(controllerIndex)
         refreshControllerData()
 
         val inputControllers = gameControllers.map {
@@ -219,6 +238,8 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
     }
 
     companion object {
+        /** Not a type of Cemu's. */
+        const val AUTO_TYPE = -100
         val CONTROLLER_INDEX_KEY = object : CreationExtras.Key<Int> {}
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {

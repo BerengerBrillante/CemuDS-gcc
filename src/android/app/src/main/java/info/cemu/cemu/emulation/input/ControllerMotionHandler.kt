@@ -25,10 +25,11 @@ class ControllerMotionHandler(private val context: Context) {
     ) : SensorEventListener {
         // CemuDS-gcc: only Virtual-P1 can repeat the console's motion, for the player who holds it.
         private val isConsolePlayer = GccVirtualPads.playerOf(inputDevice.name) == 0 && NativeInput.getDeviceControllerIndex() == 0
-        private val realWiimote = RealWiimote(GccVirtualPads.nameOf(inputDevice))
+        private val realWiimote = RealWiimote(deviceDescriptor, GccVirtualPads.nameOf(inputDevice))
         private var isActive = false
         private var hasAccelData = false
         private var hasGyroData = false
+        private var accelsWithoutGyro = 0
         private var gyroValues: FloatArray = arrayOf(0.0f, 0.0f, 0.0f).toFloatArray()
         private var accelValues: FloatArray = arrayOf(0.0f, 0.0f, 0.0f).toFloatArray()
 
@@ -88,15 +89,19 @@ class ControllerMotionHandler(private val context: Context) {
             if (event.sensor.type == Sensor.TYPE_GYROSCOPE) {
                 gyroValues = values
                 hasGyroData = true
+                accelsWithoutGyro = 0
+                realWiimote.onGyro(values[0], values[1], values[2])
             } else if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) {
                 accelValues = values
                 hasAccelData = true
+                realWiimote.onAccel(values[0], values[1], values[2])
+                // A controller without a gyro (a real Wii Remote) may never say so: its tilt still counts.
+                if (++accelsWithoutGyro > MAX_ACCELS_WITHOUT_GYRO) hasGyroData = true
             }
 
             if (hasAccelData && hasGyroData) {
                 hasAccelData = false
                 hasGyroData = false
-                realWiimote.onGyro(gyroValues[0], gyroValues[1], gyroValues[2])
                 if (isConsolePlayer) {
                     gccSource.onPad(
                         sqrt(gyroValues[0] * gyroValues[0] + gyroValues[1] * gyroValues[1] + gyroValues[2] * gyroValues[2])
@@ -117,6 +122,8 @@ class ControllerMotionHandler(private val context: Context) {
     }
 
     companion object {
+        private const val MAX_ACCELS_WITHOUT_GYRO = 20
+
         internal val gccSource = MotionSourcePicker { isConsole ->
             Log.i("MotionSource", if (isConsole) "the console" else "the controller")
             NativeInput.setDeviceMotionPreferred(isConsole)

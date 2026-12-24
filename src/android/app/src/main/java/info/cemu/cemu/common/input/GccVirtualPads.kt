@@ -48,8 +48,8 @@ object GccVirtualPads {
     }
 
     /**
-     * Once, when Gaming Control Center is on this console: players 1 and 2 become Wii U GamePads
-     * and players 3 to 8 Pro Controllers, so the Virtual-P pads have somewhere to go. Only players
+     * Once, when Gaming Control Center is on this console: every player gets the type that suits their
+     * controller, see [AutoControllerType], so the Virtual-P pads have somewhere to go. Only players
      * that are still disabled change. The console's own vibration starts at 50 % if it was off.
      */
     fun applyDefaults() {
@@ -59,11 +59,8 @@ object GccVirtualPads {
         if (!isEnabled() || !info.cemu.cemu.common.customdrivers.GccDrivers.isAvailable(context)) return
         for (player in 0 until NativeInput.MAX_CONTROLLERS) {
             if (!NativeInput.isControllerDisabled(player)) continue
-            NativeInput.setControllerType(
-                player,
-                if (player < NativeInput.MAX_VPAD_CONTROLLERS) NativeInput.EmulatedControllerType.VPAD
-                else NativeInput.EmulatedControllerType.PRO,
-            )
+            NativeInput.setControllerType(player, AutoControllerType.startType(player, null))
+            AutoControllerType.setAuto(player, true)
         }
         if (NativeInput.getDeviceRumble() <= 0f) NativeInput.setDeviceRumble(0.5f)
         NativeInput.saveInputs()
@@ -135,8 +132,7 @@ object GccVirtualPads {
 
     /**
      * Gives player n the pad "Virtual-Pn" with the default mapping, when player n has no
-     * mapping at all. A disabled player is first made a Wii U GamePad (players 1 and 2) or a
-     * Pro Controller (players 3 to 8). Players that already have a mapping are left alone.
+     * mapping at all. A disabled player first gets a type, see [AutoControllerType]. Players that already have a mapping are left alone.
      */
     /** Once per player and pad: vibration at 50 % and motion on, when the saved profile had them off. */
     private fun ensureRumble(player: Int, device: InputDevice) {
@@ -214,11 +210,8 @@ object GccVirtualPads {
             val player = playerOf(device.name) ?: return@forEach
             if (player >= NativeInput.MAX_CONTROLLERS) return@forEach
             if (NativeInput.isControllerDisabled(player)) {
-                val type = if (player < NativeInput.MAX_VPAD_CONTROLLERS)
-                    NativeInput.EmulatedControllerType.VPAD
-                else
-                    NativeInput.EmulatedControllerType.PRO
-                NativeInput.setControllerType(player, type)
+                NativeInput.setControllerType(player, AutoControllerType.startType(player, nameOf(device)))
+                AutoControllerType.setAuto(player, true)
             } else if (NativeInput.getControllerMappings(player).isNotEmpty() &&
                 !isMissingButtons(player, device)
             ) {

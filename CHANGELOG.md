@@ -5,6 +5,12 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
+## 0.3.0 (in progress)
+
+- "Automatic" controller type, from what the controller can do and not its brand: the Wii U GamePad for player 1, Wiimote
+  for a real Wii Remote (with the Nunchuk when it is plugged in), Pro Controller for the others. A type chosen by hand
+  is never changed.
+
 ## 0.2.9 (24 December 2026)
 
 - Each controller keeps its motion for its own player, as it already does for vibration. The console's sensor goes

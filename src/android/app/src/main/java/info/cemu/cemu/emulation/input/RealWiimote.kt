@@ -2,7 +2,8 @@
 
 package info.cemu.cemu.emulation.input
 
-import android.view.InputDevice
+import android.util.Log
+import info.cemu.cemu.common.input.AutoControllerType
 import info.cemu.cemu.nativeinterface.NativeInput
 
 /**
@@ -10,17 +11,30 @@ import info.cemu.cemu.nativeinterface.NativeInput
  * the same virtual pad as a phone or a gamepad, but its directions and motion are along its own
  * axes: turning them for "sideways", as for a phone, turned them twice.
  */
-internal class RealWiimote(private val padName: String) {
-    private val gyro = SteadyGyro()
+internal class RealWiimote(private val padDescriptor: String, private val padName: String) {
+    private val gyro = SteadySensor()
+    private val accel = SteadySensor()
     private var samples = 0
     private var last: Boolean? = null
+    private var lastKnown: Boolean? = null
 
-    fun onGyro(x: Float, y: Float, z: Float) {
-        gyro.onSample(x, y, z)
-        if (samples++ % CHECK_EVERY != 0) return
-        val types = (0 until NativeInput.MAX_CONTROLLERS).map { NativeInput.getControllerType(it) }
-        val wiimotes = types.indices.filter { types[it] == NativeInput.EmulatedControllerType.WIIMOTE }
-        val real = isReal(isRemoteConnected(), gyro.hasMoved, wiimotes.size)
+    fun onGyro(x: Float, y: Float, z: Float) = gyro.onSample(x, y, z)
+
+    fun onAccel(x: Float, y: Float, z: Float) {
+        accel.onSample(x, y, z)
+        if (++samples % CHECK_EVERY != 0) return
+        val isConnected = AutoControllerType.isRemoteConnected()
+        val known = AutoControllerType.isRealRemote(isConnected, gyro.hasMoved, accel.hasMoved)
+        if (known != null && known != lastKnown) {
+            lastKnown = known
+            Log.i("RealWiimote", "$padName: real remote $known")
+            AutoControllerType.onControllerKnown(padDescriptor, padName, known)
+        }
+
+        val wiimotes = (0 until NativeInput.MAX_CONTROLLERS).filter {
+            NativeInput.getControllerType(it) == NativeInput.EmulatedControllerType.WIIMOTE
+        }
+        val real = isReal(isConnected, gyro.hasMoved, wiimotes.size)
         if (real == last) return
         last = real
         wiimotes.filter { player ->
@@ -30,10 +44,6 @@ internal class RealWiimote(private val padName: String) {
 
     companion object {
         private const val CHECK_EVERY = 100
-        private const val REMOTE_NAME = "Nintendo Wii Remote"
-
-        private fun isRemoteConnected() =
-            InputDevice.getDeviceIds().any { InputDevice.getDevice(it)?.name == REMOTE_NAME }
 
         /**
          * A Wii Remote without Motion Plus has no gyro: a pad whose gyro moves is a phone or a gamepad,
@@ -44,8 +54,8 @@ internal class RealWiimote(private val padName: String) {
     }
 }
 
-/** Has this gyro ever given two different values? */
-internal class SteadyGyro {
+/** Has this sensor ever given two different values? */
+internal class SteadySensor {
     private var first: Triple<Float, Float, Float>? = null
     var hasMoved = false
         private set
