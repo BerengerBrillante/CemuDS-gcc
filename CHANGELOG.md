@@ -9,9 +9,8 @@ with the help of Claude (Anthropic).
 
 - Each controller keeps its motion for its own player, as it already does for vibration. The console's sensor goes
   only to the player who holds the console: player 1 as a Wii Remote had none when another player was a GamePad.
-- The page of a Pro or Classic player says to keep these types, which have no motion, for the last players.
-- Controls says to always put the Wii U GamePad on player 1, in red when it is not, and a player's page explains why
-  the GamePad is greyed out: only two players can have it.
+- The Controls pages say, in their top bar, to put the Wii U GamePad first and the types without motion (Pro, Classic)
+  last, and why the GamePad is greyed out: only two players can have it.
 
 ## 0.2.8 (24 December 2026)
 

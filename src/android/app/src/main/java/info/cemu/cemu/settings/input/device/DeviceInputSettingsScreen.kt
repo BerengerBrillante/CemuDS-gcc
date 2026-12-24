@@ -67,20 +67,6 @@ fun DeviceInputSettingsScreen(navigateBack: () -> Unit) {
     }
 }
 
-/** CemuDS-gcc: a message to the player in a frame of its own; red when there is something to change. */
-@Composable
-fun PlayersNotice(text: String, isWarning: Boolean, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth().settingFrame().padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val color = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-        Icon(painter = painterResource(R.drawable.ic_warning), contentDescription = null, tint = color)
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = color)
-    }
-}
-
 /** CemuDS-gcc, in each player's page: motion and vibration are on by default. */
 @Composable
 fun MotionInfoFrame(controllerType: Int, modifier: Modifier = Modifier) {
@@ -100,16 +86,6 @@ fun MotionInfoFrame(controllerType: Int, modifier: Modifier = Modifier) {
             else tr("This type has no motion, as on the Wii U. Vibration is on."),
             style = MaterialTheme.typography.bodyMedium,
         )
-        if (controllerType == NativeInput.EmulatedControllerType.PRO ||
-            controllerType == NativeInput.EmulatedControllerType.CLASSIC
-        ) {
-            Text(
-                modifier = Modifier.padding(vertical = 8.dp),
-                text = tr("Players without motion (Pro, Classic) go last: keep the first players for the Wii U GamePad and the Wii Remote. The player who holds the console in particular: as this type, its gyroscope is not used."),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
     }
 }
 

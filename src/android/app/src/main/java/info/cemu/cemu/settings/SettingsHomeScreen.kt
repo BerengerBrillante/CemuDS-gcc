@@ -158,12 +158,11 @@ fun ControlsScreen(
             }, modifier = m)
         }
     }
-    ScreenContent(appBarText = tr("Controls"), navigateBack = navigateBack) {
-        info.cemu.cemu.settings.input.device.PlayersNotice(
-            tr("Always put the Wii U GamePad on player 1. Only two players can have it: after that, it is greyed out for the others. Players without motion (Pro, Classic) go last."),
-            isWarning = NativeInput.isControllerDisabled(0) ||
-                NativeInput.getControllerType(0) != NativeInput.EmulatedControllerType.VPAD,
-        )
+    ScreenContent(
+        appBarText = tr("Controls"),
+        appBarHint = tr("Wii U GamePad first (2 at most), Pro and Classic last."),
+        navigateBack = navigateBack,
+    ) {
         TwoColumns(*players)
         if (goToInputSettings != null) TwoColumns(
             {
