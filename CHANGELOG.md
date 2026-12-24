@@ -5,14 +5,14 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
-## 0.2.9 (in progress)
+## 0.2.9 (24 December 2026)
 
 - Each controller keeps its motion for its own player, as it already does for vibration. The console's sensor goes
   only to the player who holds the console: player 1 as a Wii Remote had none when another player was a GamePad.
 - The Controls pages say, in their top bar, to put the Wii U GamePad first and the types without motion (Pro, Classic)
   last, and why the GamePad is greyed out: only two players can have it.
 - A controller's motor stops when the game asks. On the AYN Thor it could keep running for seconds after each shock.
-- A real Wii Remote through Gaming Control Center: its D-pad and tilt go the right way when it is held sideways.
+- Known problem: a real Wii Remote through Gaming Control Center does not steer yet without its Nunchuk.
 - Changing a player's type or controller always sets its buttons, even when Android has just announced it again.
 
 ## 0.2.8 (24 December 2026)
