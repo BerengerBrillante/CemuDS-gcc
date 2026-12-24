@@ -92,8 +92,19 @@ void EmulatedController::start_rumble()
 #endif
 	m_rumble = true;
 	std::shared_lock lock(m_mutex);
+#if __ANDROID__
+	// CemuDS-gcc: a pad without a motor makes the console vibrate. When the console is already one of
+	// this player's controllers, its own setting counts: the pad's would override it.
+	const bool has_console = std::any_of(m_controllers.cbegin(), m_controllers.cend(), [](const auto& c) {
+		return c->api() == InputAPI::Device;
+	});
+#endif
 	for (const auto& controller : m_controllers)
 	{
+#if __ANDROID__
+		if (has_console && controller->api() == InputAPI::Android && !controller->has_rumble())
+			continue;
+#endif
 		controller->start_rumble();
 	}
 }
