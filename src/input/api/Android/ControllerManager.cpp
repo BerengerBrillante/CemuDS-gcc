@@ -66,6 +66,15 @@ void ControllerManager::set_controllers(const std::vector<ControllerInfo>& contr
 		}
 	}
 
+	// CemuDS-gcc: a controller that disappears in the middle of a move never says it was let go, and
+	// the game kept its last direction.
+	for (auto& [descriptor, controller] : m_states)
+	{
+		std::scoped_lock stateLock{controller->mutex};
+		if (!controller->isConnected)
+			controller->inputs = {};
+	}
+
 	m_controllers = controllers;
 }
 

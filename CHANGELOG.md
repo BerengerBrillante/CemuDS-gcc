@@ -10,6 +10,8 @@ with the help of Claude (Anthropic).
 - Vibration was weak, above all on the Odin 2: the motor was restarted on every frame and never reached its strength. It now starts once and keeps running until the game stops it.
 - The vibration setting of the console was ignored when its own buttons are a pad without a motor (Odin 2): the game
   always vibrated at 50 %.
+- A controller that disappears in the middle of a move no longer leaves its direction pressed, and a vibration the
+  controller is slow to accept no longer freezes the game's controls.
 
 ## 0.2.7 (23 December 2026)
 

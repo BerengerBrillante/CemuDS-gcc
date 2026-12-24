@@ -14,12 +14,11 @@ class ControllerCallbacks(private val context: Context) : NativeInput.Controller
     private val inputManager
         get() = context.getSystemService(Context.INPUT_SERVICE) as InputManager?
 
+    @Volatile
     private var inputs = mapOf<String, InputDevice>()
 
     private fun refreshControllers() {
-        synchronized(inputs) {
-            inputs = listGameControllers().associateBy { GccVirtualPads.stableDescriptor(it) }
-        }
+        inputs = listGameControllers().associateBy { GccVirtualPads.stableDescriptor(it) }
     }
 
     private val inputDeviceListener = object : InputDeviceListener {
@@ -41,14 +40,10 @@ class ControllerCallbacks(private val context: Context) : NativeInput.Controller
     override fun vibrateController(
         descriptor: String, milliseconds: Long, amplitude: Int
     ) {
-        synchronized(inputs) {
-            Rumble.vibrate(context, inputs[descriptor], milliseconds, amplitude)
-        }
+        Rumble.later(descriptor) { Rumble.vibrate(context, inputs[descriptor], milliseconds, amplitude) }
     }
 
     override fun cancelControllerVibration(descriptor: String) {
-        synchronized(inputs) {
-            Rumble.cancel(context, inputs[descriptor])
-        }
+        Rumble.later(descriptor) { Rumble.cancel(context, inputs[descriptor]) }
     }
 }

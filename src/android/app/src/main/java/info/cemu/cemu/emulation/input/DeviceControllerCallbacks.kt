@@ -20,7 +20,7 @@ class DeviceControllerCallbacks(context: Context) : NativeInput.DeviceCallbacks 
         // GamePad streamed to another device: its motor, not this console's.
         if (info.cemu.cemu.gccstream.StreamPads.vibrate(milliseconds.toInt(), amplitude)) return
         val effect = VibrationEffect.createOneShot(milliseconds, amplitude.coerceIn(1, 255))
-        vibrator.vibrate(effect)
+        Rumble.later(vibrator) { vibrator.vibrate(effect) }
     }
 
     override fun vibratePlayer(player: Int, isOn: Boolean) =
@@ -28,6 +28,6 @@ class DeviceControllerCallbacks(context: Context) : NativeInput.DeviceCallbacks 
 
     override fun cancelVibration() {
         info.cemu.cemu.gccstream.StreamPads.vibrate(0, 0)
-        vibrator.cancel()
+        Rumble.later(vibrator) { vibrator.cancel() }
     }
 }
