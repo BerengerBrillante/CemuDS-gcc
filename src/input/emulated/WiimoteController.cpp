@@ -12,6 +12,7 @@ void WiimoteController::set_device_type(WPADDeviceType device_type)
 {
 	m_device_type = device_type;
 	m_data_format = get_default_data_format();
+	m_extension_status = ConnectCallbackStatus::ReportConnect; // CemuDS-gcc: tells the running game
 }
 
 bool WiimoteController::is_mpls_attached()
@@ -140,7 +141,10 @@ void WiimoteController::load(const pugi::xml_node& node)
 	base_type::load(node);
 
 	if (const auto value = node.child("device_type"))
+	{
 		m_device_type = ConvertString<WPADDeviceType>(value.child_value());
+		m_data_format = get_default_data_format();
+	}
 	if (const auto value = node.child("sideways"))
 		m_is_sideways = ConvertString<bool>(value.child_value());
 }

@@ -57,6 +57,9 @@ void EmulatedControllerManager::SetType(EmulatedController::Type type)
 	}
 
 	m_emulatedController = InputManager::instance().set_controller(m_index, type);
+	// CemuDS-gcc: with a Nunchuk, or the game cannot see the stick
+	if (const auto wiimote = std::dynamic_pointer_cast<WiimoteController>(m_emulatedController))
+		wiimote->set_device_type(kWAPDevFreestyle);
 }
 
 void EmulatedControllerManager::SetMapping(uint64 mappingId, ControllerPtr controller, uint64 buttonId)

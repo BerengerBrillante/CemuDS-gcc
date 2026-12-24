@@ -119,18 +119,31 @@ class ControllerMotionHandler(private val context: Context) {
             Log.i("MotionSource", if (isConsole) "the console" else "the controller")
             NativeInput.setDeviceMotionPreferred(isConsole)
         }
+
+        private var registered: ControllerMotionHandler? = null
+
+        /** A player got another controller or type while the game runs: listen to the right ones. */
+        fun onAssignmentsChanged() {
+            registered?.run {
+                listeners.values.forEach { it.unregister() }
+                listeners.clear()
+                refreshControllers()
+            }
+        }
     }
 
     private val listeners = mutableMapOf<String, ControllerSensorEventListener>()
 
     fun register() {
         inputManager?.registerInputDeviceListener(inputDeviceListener, null)
+        registered = this
         refreshControllers()
         listeners.forEach { (_, listener) -> listener.register() }
     }
 
     fun unregister() {
         inputManager?.unregisterInputDeviceListener(inputDeviceListener)
+        if (registered === this) registered = null
         listeners.forEach { (_, listener) -> listener.unregister() }
     }
 

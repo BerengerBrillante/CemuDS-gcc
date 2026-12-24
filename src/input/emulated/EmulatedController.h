@@ -122,6 +122,10 @@ protected:
 		uint64 button;
 	};
 	std::unordered_map<uint64, Mapping> m_mappings;
+
+	// CemuDS-gcc: this player presses its buttons; a controller only looked at in the settings stays in
+	// m_controllers too. The caller holds m_mutex.
+	bool is_mapped(const std::shared_ptr<ControllerBase>& controller) const;
 	std::unordered_map<uint64, bool> m_overriddenButtonMappings;
 	std::unordered_map<uint64, float> m_overriddenAxisMappings;
 

@@ -27,6 +27,7 @@ data class InputController(
     val descriptor: String,
     val hasMotion: Boolean,
     val hasRumble: Boolean,
+    val usesConsoleMotor: Boolean,
 )
 
 data class ActiveController(
@@ -76,6 +77,25 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
             }
         }
         refreshControllerData()
+        // CemuDS-gcc: the new type starts without any button: the player's controller gets them at once.
+        if (controllerType != NativeInput.EmulatedControllerType.DISABLED) {
+            _activeController.value?.controller?.let(::assign)
+        }
+        save()
+        info.cemu.cemu.emulation.input.ControllerMotionHandler.onAssignmentsChanged()
+    }
+
+    /** CemuDS-gcc: another controller for this player, with all its buttons. */
+    fun chooseController(controller: InputController) {
+        if (controller == _activeController.value?.controller && _controls.value.isNotEmpty()) return
+        assign(controller)
+        save()
+        info.cemu.cemu.emulation.input.ControllerMotionHandler.onAssignmentsChanged()
+    }
+
+    private fun assign(controller: InputController) {
+        mapAllInputs(controller.id)
+        setActiveController(controller)
     }
 
     fun mapKeyEvent(keyEvent: KeyEvent, buttonId: Int) {
@@ -97,6 +117,7 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
                 descriptor = GccVirtualPads.stableDescriptor(it),
                 hasMotion = it.hasMotion(),
                 hasRumble = it.hasRumble(),
+                usesConsoleMotor = !it.hasRumble() && info.cemu.cemu.emulation.input.Rumble.isConsole(it),
             )
         }
         // CemuDS-gcc: this player's GCC pad (Virtual-Pn) first, then the one they already use. Else

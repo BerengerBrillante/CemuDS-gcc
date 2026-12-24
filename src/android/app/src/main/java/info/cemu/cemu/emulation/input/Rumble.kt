@@ -11,11 +11,12 @@ import android.view.InputDevice
 import info.cemu.cemu.common.android.context.getDeviceVibrator
 import info.cemu.cemu.common.android.inputdevice.hasRumble
 import info.cemu.cemu.common.android.inputdevice.tryUseVibrator
+import info.cemu.cemu.common.input.GccVirtualPads
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * CemuDS-gcc: makes a controller vibrate; a controller without a motor (Gaming Control Center
- * pads, the console's own buttons) makes the console vibrate instead.
+ * CemuDS-gcc: makes a controller vibrate with its own motor. Only the console's own buttons
+ * use the console's motor: never another player's controller.
  */
 object Rumble {
     private fun Vibrator.oneShot(milliseconds: Long, amplitude: Int) {
@@ -36,18 +37,25 @@ object Rumble {
         handler.post { runCatching(block) }
     }
 
+    /** The console's own buttons: "Virtual-P1" is what Gaming Control Center makes of them. */
+    fun isConsole(device: InputDevice): Boolean {
+        val player = GccVirtualPads.playerOf(device.name) ?: return !device.isExternal
+        return player == 0
+    }
+
+    /** No [device]: the console itself. */
     fun vibrate(context: Context, device: InputDevice?, milliseconds: Long, amplitude: Int) {
         if (amplitude <= 0) return cancel(context, device)
         if (device != null && device.hasRumble()) {
             device.tryUseVibrator { oneShot(milliseconds, amplitude) }
-        } else {
+        } else if (device == null || isConsole(device)) {
             context.getDeviceVibrator().oneShot(milliseconds, amplitude)
         }
     }
 
     fun cancel(context: Context, device: InputDevice?) {
         if (device != null && device.hasRumble()) device.tryUseVibrator { cancel() }
-        else context.getDeviceVibrator().cancel()
+        else if (device == null || isConsole(device)) context.getDeviceVibrator().cancel()
     }
 
     /** Half a second at [percent], to feel the setting while moving the slider. */

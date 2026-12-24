@@ -40,10 +40,12 @@ class ControllerCallbacks(private val context: Context) : NativeInput.Controller
     override fun vibrateController(
         descriptor: String, milliseconds: Long, amplitude: Int
     ) {
-        Rumble.later(descriptor) { Rumble.vibrate(context, inputs[descriptor], milliseconds, amplitude) }
+        val device = inputs[descriptor] ?: return
+        Rumble.later(descriptor) { Rumble.vibrate(context, device, milliseconds, amplitude) }
     }
 
     override fun cancelControllerVibration(descriptor: String) {
-        Rumble.later(descriptor) { Rumble.cancel(context, inputs[descriptor]) }
+        val device = inputs[descriptor] ?: return
+        Rumble.later(descriptor) { Rumble.cancel(context, device) }
     }
 }

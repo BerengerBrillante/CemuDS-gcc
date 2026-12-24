@@ -93,20 +93,36 @@ void EmulatedController::start_rumble()
 	m_rumble = true;
 	std::shared_lock lock(m_mutex);
 #if __ANDROID__
-	// CemuDS-gcc: a pad without a motor makes the console vibrate. When the console is already one of
-	// this player's controllers, its own setting counts: the pad's would override it.
-	const bool has_console = std::any_of(m_controllers.cbegin(), m_controllers.cend(), [](const auto& c) {
-		return c->api() == InputAPI::Device;
-	});
-#endif
+	// CemuDS-gcc: each controller has its own motor. The console's is for the player who holds it, when
+	// their controller has none (or has its vibration at 0).
+	bool has_own_motor = false;
+	bool has_console = false;
 	for (const auto& controller : m_controllers)
 	{
-#if __ANDROID__
-		if (has_console && controller->api() == InputAPI::Android && !controller->has_rumble())
-			continue;
-#endif
-		controller->start_rumble();
+		if (controller->api() == InputAPI::Device)
+			has_console = true;
+		else if (controller->api() != InputAPI::Android)
+			controller->start_rumble();
+		else if (is_mapped(controller) && controller->has_rumble() && controller->get_settings().rumble > 0.0f)
+		{
+			has_own_motor = true;
+			controller->start_rumble();
+		}
 	}
+	if (has_own_motor && !DeviceController::is_remote())
+		return;
+	for (const auto& controller : m_controllers)
+	{
+		const bool is_console = controller->api() == InputAPI::Device;
+		const bool is_pad_without_motor = !has_console && controller->api() == InputAPI::Android &&
+			is_mapped(controller) && !controller->has_rumble();
+		if (is_console || is_pad_without_motor)
+			controller->start_rumble();
+	}
+#else
+	for (const auto& controller : m_controllers)
+		controller->start_rumble();
+#endif
 }
 
 void EmulatedController::stop_rumble()
@@ -122,6 +138,11 @@ void EmulatedController::stop_rumble()
 	std::shared_lock lock(m_mutex);
 	for (const auto& controller : m_controllers)
 	{
+#if __ANDROID__
+		// CemuDS-gcc: not the motor of another player's controller
+		if (controller->api() == InputAPI::Android && !is_mapped(controller))
+			continue;
+#endif
 		controller->stop_rumble();
 	}
 }
@@ -152,6 +173,11 @@ MotionSample EmulatedController::get_motion_data() const
 			if (controller->api() == InputAPI::Device && controller->use_motion())
 				return controller->get_motion_sample();
 		}
+	}
+	for (const auto& controller : m_controllers)
+	{
+		if (controller->use_motion() && is_mapped(controller))
+			return controller->get_motion_sample();
 	}
 #endif
 	for (const auto& controller : m_controllers)
@@ -305,6 +331,13 @@ void EmulatedController::remove_controller(const std::shared_ptr<ControllerBase>
 			++m;
 		}
 	}
+}
+
+bool EmulatedController::is_mapped(const std::shared_ptr<ControllerBase>& controller) const
+{
+	return std::any_of(m_mappings.cbegin(), m_mappings.cend(), [&](const auto& m) {
+		return m.second.controller.lock() == controller;
+	});
 }
 
 void EmulatedController::clear_controllers()

@@ -276,20 +276,26 @@ Java_info_cemu_cemu_nativeinterface_NativeInput_getVPADScreenToggle([[maybe_unus
 	return dynamic_cast<VPADController*>(emulatedController.get())->is_screen_active_toggle();
 }
 
+// CemuDS-gcc: 0 = upright with a Nunchuk, 1 = upright alone, 2 = sideways alone
 extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
-Java_info_cemu_cemu_nativeinterface_NativeInput_setWiimoteSideways([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jint index, jboolean sideways)
+Java_info_cemu_cemu_nativeinterface_NativeInput_setWiimoteHold([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jint index, jint hold)
 {
 	const auto controller = EmulatedControllerManager::GetController(index).GetControllerPtr();
 	if (const auto wiimote = std::dynamic_pointer_cast<WiimoteController>(controller))
-		wiimote->set_sideways(sideways);
+	{
+		wiimote->set_sideways(hold == 2);
+		wiimote->set_device_type(hold == 0 ? kWAPDevFreestyle : kWAPDevCore);
+	}
 }
 
-extern "C" [[maybe_unused]] JNIEXPORT jboolean JNICALL
-Java_info_cemu_cemu_nativeinterface_NativeInput_isWiimoteSideways([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jint index)
+extern "C" [[maybe_unused]] JNIEXPORT jint JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_getWiimoteHold([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jint index)
 {
 	const auto controller = EmulatedControllerManager::GetController(index).GetControllerPtr();
 	const auto wiimote = std::dynamic_pointer_cast<WiimoteController>(controller);
-	return wiimote != nullptr && wiimote->is_sideways();
+	if (wiimote == nullptr || wiimote->get_device_type() == kWAPDevFreestyle)
+		return 0;
+	return wiimote->is_sideways() ? 2 : 1;
 }
 
 extern "C" [[maybe_unused]] JNIEXPORT jboolean JNICALL

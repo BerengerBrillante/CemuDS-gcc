@@ -13,8 +13,12 @@ with the help of Claude (Anthropic).
 - A controller that disappears in the middle of a move no longer leaves its direction pressed, and a vibration the
   controller is slow to accept no longer freezes the game's controls.
 - Wii Remote: left and right were swapped in the motion of every controller but a real Wii Remote. Its page now
-  has "Wii Remote held", upright or sideways like a wheel: the motion, D-pad and stick follow. The stick works as
-  the D-pad, since the game cannot see it without a Nunchuk.
+  has "Wii Remote held": upright with the Nunchuk (the default, for its stick), upright alone, or sideways like a
+  wheel. The motion, D-pad and stick follow; without the Nunchuk the stick works as the D-pad.
+- Each controller vibrates with its own motor. The console no longer vibrates for another player's controller, nor
+  on top of the first player's own.
+- Changing a player's type or controller left them without any button until the game was restarted. The controller
+  gets them at once.
 
 ## 0.2.7 (23 December 2026)
 

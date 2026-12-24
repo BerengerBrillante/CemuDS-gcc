@@ -5,6 +5,7 @@ import info.cemu.cemu.common.ui.components.SingleSelection
 import info.cemu.cemu.common.ui.localization.tr
 import info.cemu.cemu.nativeinterface.NativeInput
 import info.cemu.cemu.nativeinterface.NativeInput.WiimoteButton
+import info.cemu.cemu.nativeinterface.NativeInput.WiimoteHold
 
 @Composable
 fun WiimoteControllerInputs(
@@ -30,13 +31,17 @@ fun WiimoteControllerInputs(
     // CemuDS-gcc: which way the game wants the Wii Remote; the motion, D-pad and stick follow.
     SingleSelection(
         label = tr("Wii Remote held"),
-        initialChoice = { NativeInput.isWiimoteSideways(controllerIndex) },
-        choices = listOf(false, true),
+        initialChoice = { NativeInput.getWiimoteHold(controllerIndex) },
+        choices = listOf(WiimoteHold.WITH_NUNCHUK, WiimoteHold.UPRIGHT, WiimoteHold.SIDEWAYS),
         choiceToString = {
-            if (it) tr("Sideways, like a wheel") else tr("Upright, pointing at the TV")
+            when (it) {
+                WiimoteHold.WITH_NUNCHUK -> tr("Upright, with the Nunchuk (stick)")
+                WiimoteHold.UPRIGHT -> tr("Upright, without the Nunchuk")
+                else -> tr("Sideways, like a wheel")
+            }
         },
         onChoiceChanged = {
-            NativeInput.setWiimoteSideways(controllerIndex, it)
+            NativeInput.setWiimoteHold(controllerIndex, it)
             NativeInput.saveInputs()
         },
     )

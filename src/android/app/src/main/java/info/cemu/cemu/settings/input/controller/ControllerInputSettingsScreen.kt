@@ -179,7 +179,7 @@ fun ControllerInputSettingsScreen(
                     choiceToString = {
                         it?.name ?: if (controllers.isEmpty()) tr("No controllers available") else tr("Choose a controller")
                     },
-                    onChoiceChanged = { viewModel.setActiveController(it) },
+                    onChoiceChanged = { chosen -> chosen?.let(viewModel::chooseController) },
                 )
             },
             right = { m ->
@@ -187,7 +187,8 @@ fun ControllerInputSettingsScreen(
                 if (active == null) Spacer(m) else Slider(
                     modifier = m,
                     label = if (active.controller.hasRumble) tr("Rumble")
-                        else tr("Rumble (no motor in this controller: the console vibrates)"),
+                        else if (active.controller.usesConsoleMotor) tr("Rumble (no motor in this controller: the console vibrates)")
+                        else tr("Rumble (no motor in this controller)"),
                     value = (active.settings.rumble * 100f).fastRoundToInt(),
                     valueFrom = 0,
                     steps = 19,
