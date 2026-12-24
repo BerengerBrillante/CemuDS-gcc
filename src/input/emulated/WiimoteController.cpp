@@ -36,7 +36,8 @@ uint32 WiimoteController::adjust_buttons(uint32 buttons) const
 		else if (stick.y >= kThreshold)
 			buttons |= kWPADButton_Up;
 	}
-	if (!m_is_sideways)
+	// a real Wii Remote already sends its own directions
+	if (!m_is_sideways || m_is_real_remote)
 		return buttons;
 
 	// the end that points at the TV is now on the player's left
@@ -54,6 +55,9 @@ uint32 WiimoteController::adjust_buttons(uint32 buttons) const
 
 glm::vec3 WiimoteController::adjust_acceleration(const glm::vec3& acc) const
 {
+	// a real Wii Remote measures along its own axes, however it is held
+	if (m_is_real_remote)
+		return {acc.x, acc.y, -acc.z};
 	if (!m_is_sideways)
 		return acc;
 	return {-acc.z, acc.y, acc.x};

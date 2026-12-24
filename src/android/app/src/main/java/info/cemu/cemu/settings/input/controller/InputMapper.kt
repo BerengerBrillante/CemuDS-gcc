@@ -4,6 +4,7 @@ import info.cemu.cemu.common.input.GccVirtualPads
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import info.cemu.cemu.common.android.inputdevice.listGameControllers
 import info.cemu.cemu.common.android.inputevent.isFromPhysicalController
 import info.cemu.cemu.nativeinterface.NativeInput
 import info.cemu.cemu.nativeinterface.NativeInput.setControllerMapping
@@ -122,6 +123,19 @@ object InputMapper {
             mappingId,
             keyCode
         )
+    }
+
+    /**
+     * CemuDS-gcc: for a controller seen a while ago. Android may have announced it again since, under
+     * another id (all the time on the AYN Thor): it is found by its [descriptor]. While it is away it
+     * gets the standard buttons, never none.
+     */
+    fun mapAllInputs(descriptor: String, name: String, controllerIndex: Int) {
+        val device = listGameControllers().firstOrNull { GccVirtualPads.stableDescriptor(it) == descriptor }
+        if (device != null) mapAllInputs(device.id, controllerIndex)
+        if (NativeInput.getControllerMappings(controllerIndex).isEmpty()) {
+            mapStandardInputs(descriptor, name, controllerIndex)
+        }
     }
 
     fun mapAllInputs(deviceId: Int, controllerIndex: Int) {

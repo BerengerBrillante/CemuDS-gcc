@@ -49,6 +49,8 @@ public:
 	// CemuDS-gcc: held sideways like a wheel (D-pad on the left) instead of pointing at the TV
 	void set_sideways(bool sideways) { m_is_sideways = sideways; }
 	bool is_sideways() const { return m_is_sideways; }
+	// CemuDS-gcc: played with a real Wii Remote (through Gaming Control Center), not with a pad or a phone
+	void set_real_remote(bool real) { m_is_real_remote = real; }
 	uint32 adjust_buttons(uint32 buttons) const override;
 	glm::vec3 adjust_acceleration(const glm::vec3& acc) const override;
 
@@ -81,4 +83,5 @@ public:
 private:
 	WPADDeviceType m_device_type = kWAPDevCore;
 	std::atomic_bool m_is_sideways = false;
+	std::atomic_bool m_is_real_remote = false;
 };

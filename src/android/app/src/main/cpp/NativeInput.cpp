@@ -288,6 +288,15 @@ Java_info_cemu_cemu_nativeinterface_NativeInput_setWiimoteHold([[maybe_unused]] 
 	}
 }
 
+// CemuDS-gcc: a real Wii Remote sends its directions and motion along its own axes
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_setRealWiimote([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jint index, jboolean real)
+{
+	const auto controller = EmulatedControllerManager::GetController(index).GetControllerPtr();
+	if (const auto wiimote = std::dynamic_pointer_cast<WiimoteController>(controller))
+		wiimote->set_real_remote(real);
+}
+
 extern "C" [[maybe_unused]] JNIEXPORT jint JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeInput_getWiimoteHold([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jint index)
 {

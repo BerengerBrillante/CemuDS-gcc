@@ -25,6 +25,7 @@ class ControllerMotionHandler(private val context: Context) {
     ) : SensorEventListener {
         // CemuDS-gcc: only Virtual-P1 can repeat the console's motion, for the player who holds it.
         private val isConsolePlayer = GccVirtualPads.playerOf(inputDevice.name) == 0 && NativeInput.getDeviceControllerIndex() == 0
+        private val realWiimote = RealWiimote(GccVirtualPads.nameOf(inputDevice))
         private var isActive = false
         private var hasAccelData = false
         private var hasGyroData = false
@@ -95,6 +96,7 @@ class ControllerMotionHandler(private val context: Context) {
             if (hasAccelData && hasGyroData) {
                 hasAccelData = false
                 hasGyroData = false
+                realWiimote.onGyro(gyroValues[0], gyroValues[1], gyroValues[2])
                 if (isConsolePlayer) {
                     gccSource.onPad(
                         sqrt(gyroValues[0] * gyroValues[0] + gyroValues[1] * gyroValues[1] + gyroValues[2] * gyroValues[2])

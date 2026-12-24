@@ -12,6 +12,8 @@ with the help of Claude (Anthropic).
 - The Controls pages say, in their top bar, to put the Wii U GamePad first and the types without motion (Pro, Classic)
   last, and why the GamePad is greyed out: only two players can have it.
 - A controller's motor stops when the game asks. On the AYN Thor it could keep running for seconds after each shock.
+- A real Wii Remote through Gaming Control Center: its D-pad and tilt go the right way when it is held sideways.
+- Changing a player's type or controller always sets its buttons, even when Android has just announced it again.
 
 ## 0.2.8 (24 December 2026)
 

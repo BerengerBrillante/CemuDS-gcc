@@ -60,7 +60,7 @@ fun WiimoteControllerInputs(
         )
     )
     InputItemsGroup(
-        groupName = tr("Nunchuck"),
+        groupName = tr("D-pad"),
         inputIds = listOf(
             WiimoteButton.UP,
             WiimoteButton.DOWN,
@@ -69,7 +69,7 @@ fun WiimoteControllerInputs(
         )
     )
     InputItemsGroup(
-        groupName = tr("Right Axis"),
+        groupName = tr("Nunchuck"),
         inputIds = listOf(
             WiimoteButton.NUNCHUCK_UP,
             WiimoteButton.NUNCHUCK_DOWN,

@@ -219,6 +219,10 @@ object NativeInput {
     @JvmStatic
     external fun getWiimoteHold(index: Int): Int
 
+    /** CemuDS-gcc: this player holds a real Wii Remote; no effect on another type. */
+    @JvmStatic
+    external fun setRealWiimote(index: Int, real: Boolean)
+
     @JvmStatic
     external fun setControllerMapping(
         deviceDescriptor: String?,

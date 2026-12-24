@@ -230,7 +230,7 @@ fun ControllerInputSettingsScreen(
                     if (chosen == null) {
                         snackbarHostState.showMessage(coroutineScope, if (controllers.isEmpty()) tr("No controllers available") else tr("Choose a controller"))
                     } else {
-                        viewModel.mapAllInputs(chosen.id)
+                        viewModel.mapAllInputs(chosen)
                         snackbarHostState.showMessage(coroutineScope, tr("{0}: all inputs set", chosen.name))
                     }
                 }) {
@@ -304,7 +304,7 @@ fun ControllerInputSettingsScreen(
         ControllerSelectDialog(
             controllers = controllers,
             onDismissRequest = { showMapAllInputsDialog = false },
-            onSelect = { viewModel.mapAllInputs(it.id) },
+            onSelect = viewModel::mapAllInputs,
         )
     }
 

@@ -56,6 +56,9 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
         _buttonToBind.value = null
     }
 
+    /** CemuDS-gcc: what the user chose on this page stays chosen when the list is read again. */
+    private var chosen: String? = null
+
     private var controllersCount = NativeInput.ControllerCount(0, 0)
 
     private fun getControllerMapping(buttonId: Int) =
@@ -69,6 +72,7 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
         refreshControllerData()
         // CemuDS-gcc: the new type starts without any button: the player's controller gets them at once.
         if (controllerType != NativeInput.EmulatedControllerType.DISABLED) {
+            if (_activeController.value == null) refreshAvailableControllers()
             _activeController.value?.controller?.let(::assign)
         }
         GccVirtualPads.updateMotionPlayer()
@@ -86,7 +90,8 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
     }
 
     private fun assign(controller: InputController) {
-        mapAllInputs(controller.id)
+        chosen = controller.descriptor
+        mapAllInputs(controller)
         setActiveController(controller)
     }
 
@@ -117,7 +122,8 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
         val used = _controls.value.values
         val hasGccPads = inputControllers.any { GccVirtualPads.playerOf(it.name) != null }
         setActiveController(
-            inputControllers.firstOrNull { GccVirtualPads.playerOf(it.name) == controllerIndex }
+            inputControllers.firstOrNull { it.descriptor == chosen }
+                ?: inputControllers.firstOrNull { GccVirtualPads.playerOf(it.name) == controllerIndex }
                 ?: inputControllers.firstOrNull { c -> used.any { it.startsWith("${c.name}: ") } }
                 ?: inputControllers.firstOrNull().takeIf { !hasGccPads }
         )
@@ -128,12 +134,12 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
         return gameControllers.isNotEmpty()
     }
 
-    fun mapAllInputs(deviceId: Int) {
+    fun mapAllInputs(controller: InputController) {
         val oldControls = _controls.value
         _controls.value = emptyMap()
         oldControls.keys.forEach { NativeInput.clearControllerMapping(controllerIndex, it) }
 
-        InputMapper.mapAllInputs(deviceId, controllerIndex)
+        InputMapper.mapAllInputs(controller.descriptor, controller.name, controllerIndex)
 
         val buttons = getNativeButtonsForControllerType(controllerType.value)
         buttons.forEach { _controls.value += getControllerMapping(it.nativeKeyCode) }
