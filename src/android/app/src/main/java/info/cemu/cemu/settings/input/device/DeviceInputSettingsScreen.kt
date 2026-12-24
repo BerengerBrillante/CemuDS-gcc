@@ -3,6 +3,7 @@ package info.cemu.cemu.settings.input.device
 import android.os.VibrationEffect
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
@@ -63,6 +64,20 @@ fun DeviceInputSettingsScreen(navigateBack: () -> Unit) {
                 }
             },
         )
+    }
+}
+
+/** CemuDS-gcc: a message to the player in a frame of its own; red when there is something to change. */
+@Composable
+fun PlayersNotice(text: String, isWarning: Boolean, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth().settingFrame().padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val color = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+        Icon(painter = painterResource(R.drawable.ic_warning), contentDescription = null, tint = color)
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = color)
     }
 }
 

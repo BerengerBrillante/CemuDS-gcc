@@ -165,6 +165,17 @@ fun ControllerInputSettingsScreen(
                 else Spacer(m)
             },
         )
+        // CemuDS-gcc: the GamePad goes first, and there are only two of them.
+        if (controllerIndex == 0 && controllerType != EmulatedControllerType.VPAD) {
+            info.cemu.cemu.settings.input.device.PlayersNotice(
+                tr("Player 1 should be the Wii U GamePad: choose it here first, before the other players."), isWarning = true,
+            )
+        }
+        if (isRefreshed && !viewModel.isControllerTypeAllowed(EmulatedControllerType.VPAD)) {
+            info.cemu.cemu.settings.input.device.PlayersNotice(
+                tr("Wii U GamePad is greyed out: only two players can have it, and they are already chosen. Change one of them to free it."), isWarning = false,
+            )
+        }
         if (!isEnabled) {
             return@ScreenContent
         }
