@@ -85,6 +85,16 @@ fun MotionInfoFrame(controllerType: Int, modifier: Modifier = Modifier) {
             else tr("This type has no motion, as on the Wii U. Vibration is on."),
             style = MaterialTheme.typography.bodyMedium,
         )
+        if (controllerType == NativeInput.EmulatedControllerType.PRO ||
+            controllerType == NativeInput.EmulatedControllerType.CLASSIC
+        ) {
+            Text(
+                modifier = Modifier.padding(vertical = 8.dp),
+                text = tr("Players without motion (Pro, Classic) go last: keep the first players for the Wii U GamePad and the Wii Remote. The player who holds the console in particular: as this type, its gyroscope is not used."),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
     }
 }
 
