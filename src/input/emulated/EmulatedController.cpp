@@ -81,6 +81,12 @@ void EmulatedController::controllers_update_states()
 void EmulatedController::start_rumble()
 {
 #if __ANDROID__
+	// CemuDS-gcc: games ask again on every frame. Android restarts the motor each time, which never
+	// lets it reach its strength: one start is enough, renewed before its 5 seconds run out.
+	const auto now = std::chrono::steady_clock::now();
+	if (m_rumble && now - m_last_rumble_start < std::chrono::seconds(4))
+		return;
+	m_last_rumble_start = now;
 	if (!m_rumble)
 		DeviceController::player_rumble(m_player_index, true);
 #endif

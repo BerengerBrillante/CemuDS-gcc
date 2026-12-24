@@ -113,6 +113,7 @@ protected:
 
 	float get_axis_value(uint64 mapping) const;
 	bool m_rumble = false;
+	std::chrono::steady_clock::time_point m_last_rumble_start{};
 
 	struct Mapping
 	{
