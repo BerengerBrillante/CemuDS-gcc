@@ -11,6 +11,7 @@ with the help of Claude (Anthropic).
   only to the player who holds the console: player 1 as a Wii Remote had none when another player was a GamePad.
 - The Controls pages say, in their top bar, to put the Wii U GamePad first and the types without motion (Pro, Classic)
   last, and why the GamePad is greyed out: only two players can have it.
+- A controller's motor stops when the game asks. On the AYN Thor it could keep running for seconds after each shock.
 
 ## 0.2.8 (24 December 2026)
 

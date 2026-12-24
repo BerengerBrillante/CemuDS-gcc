@@ -9,6 +9,7 @@ import info.cemu.cemu.common.android.inputdevice.tryUseVibrator
 import info.cemu.cemu.common.input.GccVirtualPads
 import info.cemu.cemu.common.input.InputDeviceListener
 import info.cemu.cemu.nativeinterface.NativeInput
+import java.util.concurrent.ConcurrentHashMap
 
 class ControllerCallbacks(private val context: Context) : NativeInput.ControllerCallbacks {
     private val inputManager
@@ -16,6 +17,13 @@ class ControllerCallbacks(private val context: Context) : NativeInput.Controller
 
     @Volatile
     private var inputs = mapOf<String, InputDevice>()
+
+    /**
+     * CemuDS-gcc: the device each vibration was started with. Android only stops a vibration for the
+     * very InputDevice that started it, and hands out a new one each time a pad is announced again
+     * (all the time on the AYN Thor): stopped with the new one, the motor kept running.
+     */
+    private val vibrating = ConcurrentHashMap<String, InputDevice>()
 
     private fun refreshControllers() {
         inputs = listGameControllers().associateBy { GccVirtualPads.stableDescriptor(it) }
@@ -41,11 +49,17 @@ class ControllerCallbacks(private val context: Context) : NativeInput.Controller
         descriptor: String, milliseconds: Long, amplitude: Int
     ) {
         val device = inputs[descriptor] ?: return
-        Rumble.later(descriptor) { Rumble.vibrate(context, device, milliseconds, amplitude) }
+        Rumble.later(descriptor) {
+            val previous = vibrating.put(descriptor, device)
+            if (previous != null && previous !== device) Rumble.cancel(context, previous)
+            Rumble.vibrate(context, device, milliseconds, amplitude)
+        }
     }
 
     override fun cancelControllerVibration(descriptor: String) {
-        val device = inputs[descriptor] ?: return
-        Rumble.later(descriptor) { Rumble.cancel(context, device) }
+        Rumble.later(descriptor) {
+            val device = vibrating.remove(descriptor) ?: inputs[descriptor] ?: return@later
+            Rumble.cancel(context, device)
+        }
     }
 }
