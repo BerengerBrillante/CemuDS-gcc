@@ -59,6 +59,7 @@ public:
 
 	bool has_motion() const;
 	MotionSample get_motion_data() const;
+	bool is_motion_from_wiimote() const; // CemuDS-gcc: a real Wii Remote already has the KPAD axes
 
 	// some controllers (nunchuck) provide extra motion data
 	bool has_second_motion() const;

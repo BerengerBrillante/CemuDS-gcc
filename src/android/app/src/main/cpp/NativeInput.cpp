@@ -1,3 +1,4 @@
+#include "input/emulated/WiimoteController.h"
 #include "AndroidInputHelpers.h"
 #include "input/emulated/VPADController.h"
 #include "input/api/Device/DeviceController.h"
@@ -273,6 +274,22 @@ Java_info_cemu_cemu_nativeinterface_NativeInput_getVPADScreenToggle([[maybe_unus
 	if (emulatedController == nullptr || emulatedController->type() != EmulatedController::Type::VPAD)
 		throw std::runtime_error(fmt::format("Invalid controller type for controller {}, expected VPAD", index));
 	return dynamic_cast<VPADController*>(emulatedController.get())->is_screen_active_toggle();
+}
+
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_setWiimoteSideways([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jint index, jboolean sideways)
+{
+	const auto controller = EmulatedControllerManager::GetController(index).GetControllerPtr();
+	if (const auto wiimote = std::dynamic_pointer_cast<WiimoteController>(controller))
+		wiimote->set_sideways(sideways);
+}
+
+extern "C" [[maybe_unused]] JNIEXPORT jboolean JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_isWiimoteSideways([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jint index)
+{
+	const auto controller = EmulatedControllerManager::GetController(index).GetControllerPtr();
+	const auto wiimote = std::dynamic_pointer_cast<WiimoteController>(controller);
+	return wiimote != nullptr && wiimote->is_sideways();
 }
 
 extern "C" [[maybe_unused]] JNIEXPORT jboolean JNICALL

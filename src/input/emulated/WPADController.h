@@ -122,6 +122,10 @@ public:
 	void KPADRead(KPADStatus_t& status, const BtnRepeat& repeat);
 	virtual bool is_mpls_attached() { return false; }
 
+	// CemuDS-gcc: last changes to the buttons and to the acceleration, for the way a Wii Remote is held
+	virtual uint32 adjust_buttons(uint32 buttons) const { return buttons; }
+	virtual glm::vec3 adjust_acceleration(const glm::vec3& acc) const { return acc; }
+
 	enum class ConnectCallbackStatus
 	{
 		None, // do nothing

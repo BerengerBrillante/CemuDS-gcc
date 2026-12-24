@@ -163,6 +163,17 @@ MotionSample EmulatedController::get_motion_data() const
 	return {};
 }
 
+bool EmulatedController::is_motion_from_wiimote() const
+{
+	std::shared_lock lock(m_mutex);
+	for (const auto& controller : m_controllers)
+	{
+		if (controller->use_motion())
+			return controller->api() == InputAPI::Wiimote;
+	}
+	return false;
+}
+
 bool EmulatedController::has_second_motion() const
 {
 	int motion = 0;

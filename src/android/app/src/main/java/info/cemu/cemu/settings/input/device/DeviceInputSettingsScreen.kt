@@ -116,9 +116,10 @@ fun MotionInfoFrame(controllerType: Int, modifier: Modifier = Modifier) {
         )
         Text(
             modifier = Modifier.padding(vertical = 8.dp),
-            text = if (controllerType == NativeInput.EmulatedControllerType.VPAD)
+            text = if (controllerType == NativeInput.EmulatedControllerType.VPAD ||
+                controllerType == NativeInput.EmulatedControllerType.WIIMOTE)
                 tr("On by default for every controller of this player that has them.")
-            else tr("Motion needs the Wii U GamePad type; vibration is on."),
+            else tr("This type has no motion, as on the Wii U. Vibration is on."),
             style = MaterialTheme.typography.bodyMedium,
         )
     }

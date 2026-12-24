@@ -330,7 +330,6 @@ Minutes: {0}	Minutes : {0}	Minutos: {0}	Minuti: {0}	Minuten: {0}	{0} 分钟	Ми
 Missing certificate and key files:					缺少证书和密钥文件:		Puuttuvat varmenne- ja avaintiedostot:
 Mono							Mono
 Motion and vibration	Mouvement et vibration	Movimiento y vibración	Movimento e vibrazione	Bewegung und Vibration	体感与震动	Движение и вибрация	Liike ja värinä
-Motion needs the Wii U GamePad type; vibration is on.	Le mouvement demande le type Wii U GamePad ; la vibration est active.	El movimiento necesita el tipo Wii U GamePad; la vibración está activa.	Il movimento richiede il tipo Wii U GamePad; la vibrazione è attiva.	Bewegung benötigt den Typ Wii U GamePad; Vibration ist aktiv.	体感需要 Wii U GamePad 类型;震动已开启。	Для движения нужен тип Wii U GamePad; вибрация включена.	Liike vaatii tyypin Wii U GamePad; värinä on päällä.
 Move	Déplacer	Mover	Sposta		移动		Siirrä
 Move here	Déplacer ici	Mover aquí	Sposta qui	Hierher bewegen	移到这里	Переместить сюда	Siirrä tähän
 Multi-core recompiler							Moniytiminen uudelleenkääntäjä
@@ -631,3 +630,7 @@ Motion centre saved for this game.	Centre du gyro enregistré pour ce jeu.	Centr
 Hold the console upright, facing you, then try again.	Tiens la console droite face à toi, puis réessaie.	Sostén la consola en vertical frente a ti y vuelve a intentarlo.	Tieni la console dritta davanti a te, poi riprova.	Halte die Konsole aufrecht vor dich und versuche es erneut.	请将主机竖直面向自己,然后重试。	Держите консоль вертикально перед собой и повторите попытку.	Pidä konsolia pystyssä edessäsi ja yritä uudelleen.
 Motion sensitivity: {0}%	Sensibilité du gyro : {0} %	Sensibilidad del movimiento: {0} %	Sensibilità del movimento: {0}%	Bewegungsempfindlichkeit: {0} %	体感灵敏度:{0}%	Чувствительность движения: {0} %	Liikkeen herkkyys: {0} %
 This console's motion sensitivity	Sensibilité du gyro de cette console	Sensibilidad del movimiento de esta consola	Sensibilità del movimento di questa console	Bewegungsempfindlichkeit dieser Konsole	本机体感灵敏度	Чувствительность движения этой консоли	Tämän konsolin liikkeen herkkyys
+This type has no motion, as on the Wii U. Vibration is on.	Ce type n'a pas de mouvement, comme sur la Wii U. La vibration est active.	Este tipo no tiene movimiento, como en la Wii U. La vibración está activa.	Questo tipo non ha il movimento, come sulla Wii U. La vibrazione è attiva.	Dieser Typ hat keine Bewegung, wie auf der Wii U. Vibration ist aktiv.	此类型没有体感,与 Wii U 相同。震动已开启。	У этого типа нет датчика движения, как на Wii U. Вибрация включена.	Tässä tyypissä ei ole liikettä, kuten Wii U:ssa. Värinä on päällä.
+Wii Remote held	Tenue de la Wiimote	Cómo se sujeta el mando de Wii	Come si tiene il telecomando Wii	Haltung der Wii-Fernbedienung	Wii 遥控器握法	Как держать пульт Wii	Wii-ohjaimen ote
+Sideways, like a wheel	Horizontale, comme un volant	Horizontal, como un volante	Orizzontale, come un volante	Quer, wie ein Lenkrad	横握,像方向盘	Горизонтально, как руль	Vaakatasossa, kuin ratti
+Upright, pointing at the TV	Verticale, pointée vers la télé	Vertical, apuntando a la TV	Verticale, puntato verso la TV	Aufrecht, auf den Fernseher gerichtet	竖握,指向电视	Вертикально, в сторону телевизора	Pystyssä, kohti televisiota

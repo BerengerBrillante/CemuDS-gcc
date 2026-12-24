@@ -19,6 +19,45 @@ bool WiimoteController::is_mpls_attached()
 	return m_device_type == kWAPDevMPLS || m_device_type == kWAPDevMPLSClassic || m_device_type == kWAPDevMPLSFreeStyle;
 }
 
+uint32 WiimoteController::adjust_buttons(uint32 buttons) const
+{
+	// without a Nunchuk the game cannot see the stick: it works as the D-pad
+	if (m_device_type == kWAPDevCore || m_device_type == kWAPDevMPLS)
+	{
+		constexpr float kThreshold = 0.5f;
+		const auto stick = get_axis();
+		if (stick.x <= -kThreshold)
+			buttons |= kWPADButton_Left;
+		else if (stick.x >= kThreshold)
+			buttons |= kWPADButton_Right;
+		if (stick.y <= -kThreshold)
+			buttons |= kWPADButton_Down;
+		else if (stick.y >= kThreshold)
+			buttons |= kWPADButton_Up;
+	}
+	if (!m_is_sideways)
+		return buttons;
+
+	// the end that points at the TV is now on the player's left
+	uint32 result = buttons & ~(kWPADButton_Up | kWPADButton_Down | kWPADButton_Left | kWPADButton_Right);
+	if (buttons & kWPADButton_Up)
+		result |= kWPADButton_Right;
+	if (buttons & kWPADButton_Down)
+		result |= kWPADButton_Left;
+	if (buttons & kWPADButton_Left)
+		result |= kWPADButton_Up;
+	if (buttons & kWPADButton_Right)
+		result |= kWPADButton_Down;
+	return result;
+}
+
+glm::vec3 WiimoteController::adjust_acceleration(const glm::vec3& acc) const
+{
+	if (!m_is_sideways)
+		return acc;
+	return {-acc.z, acc.y, acc.x};
+}
+
 uint32 WiimoteController::get_emulated_button_flag(uint32 id) const
 {
 	return s_get_emulated_button_flag(id);
@@ -102,6 +141,8 @@ void WiimoteController::load(const pugi::xml_node& node)
 
 	if (const auto value = node.child("device_type"))
 		m_device_type = ConvertString<WPADDeviceType>(value.child_value());
+	if (const auto value = node.child("sideways"))
+		m_is_sideways = ConvertString<bool>(value.child_value());
 }
 
 void WiimoteController::save(pugi::xml_node& node)
@@ -109,6 +150,7 @@ void WiimoteController::save(pugi::xml_node& node)
 	base_type::save(node);
 
 	node.append_child("device_type").append_child(pugi::node_pcdata).set_value(fmt::format("{}", (int)m_device_type).c_str());
+	node.append_child("sideways").append_child(pugi::node_pcdata).set_value(fmt::format("{}", (bool)m_is_sideways).c_str());
 }
 
 uint32 WiimoteController::s_get_emulated_button_flag(uint32 id)

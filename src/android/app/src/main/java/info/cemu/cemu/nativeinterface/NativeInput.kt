@@ -206,6 +206,13 @@ object NativeInput {
     @JvmStatic
     external fun getVPADScreenToggle(index: Int): Boolean
 
+    /** CemuDS-gcc: Wii Remote held sideways like a wheel; no effect on another type. */
+    @JvmStatic
+    external fun setWiimoteSideways(index: Int, sideways: Boolean)
+
+    @JvmStatic
+    external fun isWiimoteSideways(index: Int): Boolean
+
     @JvmStatic
     external fun setControllerMapping(
         deviceDescriptor: String?,

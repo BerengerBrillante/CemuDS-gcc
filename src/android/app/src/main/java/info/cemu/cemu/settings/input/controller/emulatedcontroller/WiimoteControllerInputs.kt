@@ -1,11 +1,14 @@
 package info.cemu.cemu.settings.input.controller.emulatedcontroller
 
 import androidx.compose.runtime.Composable
+import info.cemu.cemu.common.ui.components.SingleSelection
 import info.cemu.cemu.common.ui.localization.tr
+import info.cemu.cemu.nativeinterface.NativeInput
 import info.cemu.cemu.nativeinterface.NativeInput.WiimoteButton
 
 @Composable
 fun WiimoteControllerInputs(
+    controllerIndex: Int,
     onInputClick: (String, Int) -> Unit,
     onInputLongClick: (Int) -> Unit,
     controlsMapping: Map<Int, String>,
@@ -24,6 +27,19 @@ fun WiimoteControllerInputs(
             controlsMapping = controlsMapping,
         )
     }
+    // CemuDS-gcc: which way the game wants the Wii Remote; the motion, D-pad and stick follow.
+    SingleSelection(
+        label = tr("Wii Remote held"),
+        initialChoice = { NativeInput.isWiimoteSideways(controllerIndex) },
+        choices = listOf(false, true),
+        choiceToString = {
+            if (it) tr("Sideways, like a wheel") else tr("Upright, pointing at the TV")
+        },
+        onChoiceChanged = {
+            NativeInput.setWiimoteSideways(controllerIndex, it)
+            NativeInput.saveInputs()
+        },
+    )
     InputItemsGroup(
         groupName = tr("Buttons"),
         inputIds = listOf(

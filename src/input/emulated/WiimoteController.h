@@ -46,6 +46,12 @@ public:
 
 	bool is_mpls_attached() override;
 
+	// CemuDS-gcc: held sideways like a wheel (D-pad on the left) instead of pointing at the TV
+	void set_sideways(bool sideways) { m_is_sideways = sideways; }
+	bool is_sideways() const { return m_is_sideways; }
+	uint32 adjust_buttons(uint32 buttons) const override;
+	glm::vec3 adjust_acceleration(const glm::vec3& acc) const override;
+
 	uint32 get_emulated_button_flag(uint32 id) const override;
 	size_t get_highest_mapping_id() const override { return kButtonId_Max; }
 	bool is_axis_mapping(uint64 mapping) const override { return mapping >= kButtonId_Nunchuck_Up && mapping <= kButtonId_Nunchuck_Right; }
@@ -74,4 +80,5 @@ public:
 
 private:
 	WPADDeviceType m_device_type = kWAPDevCore;
+	std::atomic_bool m_is_sideways = false;
 };

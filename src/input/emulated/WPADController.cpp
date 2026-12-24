@@ -77,6 +77,7 @@ void WPADController::WPADRead(WPADStatus_t* status)
 			button |= value;
 		}
 	}
+	button = adjust_buttons(button);
 
 	m_homebutton_down |= is_home_down();
 
@@ -201,14 +202,13 @@ void WPADController::KPADRead(KPADStatus_t& status, const BtnRepeat& repeat)
 	}
 
 	controllers_update_states();
+	uint32 buttons = 0;
 	for (uint32 i = 1; i < get_highest_mapping_id(); ++i)
 	{
 		if (is_mapping_down(i))
-		{
-			const uint32 value = get_emulated_button_flag(m_data_format, i);
-			*hold |= value;
-		}
+			buttons |= get_emulated_button_flag(m_data_format, i);
 	}
+	*hold |= adjust_buttons(buttons);
 
 	m_homebutton_down |= is_home_down();
 	
@@ -261,7 +261,15 @@ void WPADController::KPADRead(KPADStatus_t& status, const BtnRepeat& repeat)
 		auto motion_sample = get_motion_data();
 
 		glm::vec3 acc;
-		motion_sample.getAccelerometer(&acc[0]);
+		// CemuDS-gcc: KPAD has the same axes as VPAD. Without this, left and right were swapped for every
+		// controller but a real Wii Remote.
+		if (is_motion_from_wiimote())
+			motion_sample.getAccelerometer(&acc[0]);
+		else
+		{
+			motion_sample.getVPADAccelerometer(&acc[0]);
+			acc = adjust_acceleration(acc);
+		}
 		status.acc.x = acc.x;
 		status.acc.y = acc.y;
 		status.acc.z = acc.z;

@@ -12,6 +12,9 @@ with the help of Claude (Anthropic).
   always vibrated at 50 %.
 - A controller that disappears in the middle of a move no longer leaves its direction pressed, and a vibration the
   controller is slow to accept no longer freezes the game's controls.
+- Wii Remote: left and right were swapped in the motion of every controller but a real Wii Remote. Its page now
+  has "Wii Remote held", upright or sideways like a wheel: the motion, D-pad and stick follow. The stick works as
+  the D-pad, since the game cannot see it without a Nunchuk.
 
 ## 0.2.7 (23 December 2026)
 
