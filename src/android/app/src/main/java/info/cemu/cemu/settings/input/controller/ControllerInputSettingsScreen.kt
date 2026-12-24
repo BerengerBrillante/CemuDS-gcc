@@ -205,7 +205,7 @@ fun ControllerInputSettingsScreen(
             PairRow(
                 left = { m -> info.cemu.cemu.settings.input.device.ConsoleRumbleSlider(m) },
                 right = { m ->
-                    if (controllerType == EmulatedControllerType.VPAD)
+                    if (controllerType == EmulatedControllerType.VPAD || controllerType == EmulatedControllerType.WIIMOTE)
                         info.cemu.cemu.settings.input.device.ConsoleMotionSensitivitySlider(m)
                     else Spacer(m)
                 },

@@ -5,6 +5,11 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
+## 0.2.9 (in progress)
+
+- Each controller keeps its motion for its own player, as it already does for vibration. The console's sensor goes
+  only to the player who holds the console: player 1 as a Wii Remote had none when another player was a GamePad.
+
 ## 0.2.8 (24 December 2026)
 
 - Vibration was weak, above all on the Odin 2: the motor was restarted on every frame and never reached its strength. It now starts once and keeps running until the game stops it.

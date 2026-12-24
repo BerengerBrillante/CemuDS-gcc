@@ -29,8 +29,6 @@ import info.cemu.cemu.common.ui.localization.tr
 import info.cemu.cemu.gccstream.GyroCentre
 import info.cemu.cemu.nativeinterface.NativeInput
 
-private val ControllerIndexChoices = (0..<NativeInput.MAX_CONTROLLERS).toList()
-
 @Composable
 fun DeviceInputSettingsScreen(navigateBack: () -> Unit) {
     DisposableEffect(Unit) {
@@ -41,46 +39,11 @@ fun DeviceInputSettingsScreen(navigateBack: () -> Unit) {
 
     val context = LocalContext.current
     val vibrator = remember { context.getDeviceVibrator() }
-    var deviceControllerIndex by remember { mutableIntStateOf(NativeInput.getDeviceControllerIndex()) }
-    val deviceControllerType = remember(deviceControllerIndex) {
-        NativeInput.getControllerType(deviceControllerIndex)
-    }
 
     ScreenContent(
         appBarText = tr("Device settings"),
         navigateBack = navigateBack,
     ) {
-        SingleSelection(
-            label = tr("Device controller"),
-            initialChoice = { NativeInput.getDeviceControllerIndex() },
-            choices = ControllerIndexChoices,
-            isChoiceEnabled = { !NativeInput.isControllerDisabled(it) },
-            choiceToString = { tr("Controller {0}", it + 1) },
-            onChoiceChanged = {
-                deviceControllerIndex = it
-                NativeInput.setDeviceControllerIndex(it)
-            }
-        )
-
-        if (deviceControllerType != NativeInput.EmulatedControllerType.VPAD) {
-            Row(
-                modifier = Modifier.padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_warning),
-                    contentDescription = null,
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Text(
-                    text = tr("To use motion input, the controller type must be set to Wii U GamePad"),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-
         Slider(
             label = tr("Rumble"),
             initialValue = { (NativeInput.getDeviceRumble() * 100f).toInt() },

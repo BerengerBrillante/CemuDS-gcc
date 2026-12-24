@@ -179,12 +179,20 @@ MotionSample EmulatedController::get_motion_data() const
 		if (controller->use_motion() && is_mapped(controller))
 			return controller->get_motion_sample();
 	}
-#endif
+	// The console's own sensor, for the player who holds it. A controller only looked at in the
+	// settings may be another player's: never its motion.
+	for (const auto& controller : m_controllers)
+	{
+		if (controller->api() == InputAPI::Device && controller->use_motion())
+			return controller->get_motion_sample();
+	}
+#else
 	for (const auto& controller : m_controllers)
 	{
 		if (controller->use_motion())
 			return controller->get_motion_sample();
 	}
+#endif
 
 	return {};
 }
@@ -218,6 +226,9 @@ bool EmulatedController::has_second_motion() const
 				}
 			}
             #endif
+#if __ANDROID__
+			continue; // CemuDS-gcc: the Nunchuk never gets the motion of a second controller
+#endif
 			motion++;
 		}
 	}
@@ -244,6 +255,9 @@ MotionSample EmulatedController::get_second_motion_data() const
 			}
 			#endif
 
+#if __ANDROID__
+			continue; // CemuDS-gcc: the Nunchuk never gets the motion of a second controller
+#endif
 			motion++;
 			if(motion == 2)
 			{

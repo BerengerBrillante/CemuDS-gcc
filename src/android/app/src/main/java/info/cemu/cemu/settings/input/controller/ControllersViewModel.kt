@@ -66,21 +66,12 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
             return
         _controllerType.value = controllerType
         NativeInput.setControllerType(controllerIndex, controllerType)
-        // A Wii U GamePad has a gyroscope and an accelerometer: by default it gets the device's,
-        // unless they already go to another Wii U GamePad.
-        if (controllerType == NativeInput.EmulatedControllerType.VPAD) {
-            val motionPlayer = NativeInput.getDeviceControllerIndex()
-            if (motionPlayer != controllerIndex &&
-                NativeInput.getControllerType(motionPlayer) != NativeInput.EmulatedControllerType.VPAD
-            ) {
-                NativeInput.setDeviceControllerIndex(controllerIndex)
-            }
-        }
         refreshControllerData()
         // CemuDS-gcc: the new type starts without any button: the player's controller gets them at once.
         if (controllerType != NativeInput.EmulatedControllerType.DISABLED) {
             _activeController.value?.controller?.let(::assign)
         }
+        GccVirtualPads.updateMotionPlayer()
         save()
         info.cemu.cemu.emulation.input.ControllerMotionHandler.onAssignmentsChanged()
     }
@@ -89,6 +80,7 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
     fun chooseController(controller: InputController) {
         if (controller == _activeController.value?.controller && _controls.value.isNotEmpty()) return
         assign(controller)
+        GccVirtualPads.updateMotionPlayer()
         save()
         info.cemu.cemu.emulation.input.ControllerMotionHandler.onAssignmentsChanged()
     }

@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import android.view.InputDevice
+import info.cemu.cemu.common.android.inputdevice.listGameControllers
+import info.cemu.cemu.emulation.input.Rumble
 import info.cemu.cemu.nativeinterface.NativeInput
 import info.cemu.cemu.settings.input.controller.InputMapper
 
@@ -166,23 +168,41 @@ object GccVirtualPads {
     }
 
     /**
-     * The console's motion and motor belong to the Wii U GamePad. They could stay on a player who had
-     * become a Pro controller, while another player was the GamePad: no game got any motion.
+     * Who gets the console's motion and motor: only [holder], the player whose buttons are the
+     * console's own, even as a type without motion. When nobody uses these buttons: player 1 if
+     * they can have motion, else the Wii U GamePad, which is played on the console's screen.
+     * Null: no player.
      */
-    private fun giveMotionToGamePad() {
+    internal fun motionPlayer(types: List<Int>, holder: Int?): Int? {
+        if (holder != null) return holder
+        val first = types.firstOrNull()
+        if (first == NativeInput.EmulatedControllerType.WIIMOTE || first == NativeInput.EmulatedControllerType.VPAD) return 0
+        return types.indexOf(NativeInput.EmulatedControllerType.VPAD).takeIf { it >= 0 }
+            ?: types.indexOfFirst { it != NativeInput.EmulatedControllerType.DISABLED }.takeIf { it >= 0 }
+    }
+
+    /** Puts the console's motion and motor back on the right player, see [motionPlayer]. */
+    fun updateMotionPlayer(controllers: List<InputDevice> = listGameControllers()) {
         if (info.cemu.cemu.gccstream.StreamPads.isDeviceRemote) return
-        fun isGamePad(player: Int) =
-            NativeInput.getControllerType(player) == NativeInput.EmulatedControllerType.VPAD
-        if (isGamePad(NativeInput.getDeviceControllerIndex())) return
-        val gamePad = (0 until NativeInput.MAX_CONTROLLERS).firstOrNull(::isGamePad) ?: return
-        NativeInput.setDeviceControllerIndex(gamePad)
+        val players = 0 until NativeInput.MAX_CONTROLLERS
+        val consolePads = controllers.filter(Rumble::isConsole).map { "${nameOf(it)}: " }
+        val holder = players.firstOrNull { player ->
+            !NativeInput.isControllerDisabled(player) &&
+                NativeInput.getControllerMappings(player).values.any { m -> consolePads.any(m::startsWith) }
+        }
+        val player = motionPlayer(players.map { NativeInput.getControllerType(it) }, holder) ?: return
+        if (player == NativeInput.getDeviceControllerIndex()) return
+        NativeInput.setDeviceControllerIndex(player)
         NativeInput.saveInputs()
-        Log.i(TAG, "console motion -> player ${gamePad + 1}")
+        Log.i(TAG, "console motion -> player ${player + 1}")
     }
 
     fun bindPlayers(controllers: List<InputDevice>) {
-        giveMotionToGamePad()
-        if (!isEnabled()) return
+        if (isEnabled()) bindPads(controllers)
+        updateMotionPlayer(controllers)
+    }
+
+    private fun bindPads(controllers: List<InputDevice>) {
         controllers.forEach { device ->
             val player = playerOf(device.name) ?: return@forEach
             if (player < NativeInput.MAX_CONTROLLERS && !NativeInput.isControllerDisabled(player)) {

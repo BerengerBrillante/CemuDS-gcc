@@ -23,8 +23,8 @@ class ControllerMotionHandler(private val context: Context) {
         private val deviceDescriptor: String,
         inputDevice: InputDevice,
     ) : SensorEventListener {
-        // CemuDS-gcc: the GCC pad of the player who has the console's motion.
-        private val isConsolePlayer = GccVirtualPads.playerOf(inputDevice.name) == NativeInput.getDeviceControllerIndex()
+        // CemuDS-gcc: only Virtual-P1 can repeat the console's motion, for the player who holds it.
+        private val isConsolePlayer = GccVirtualPads.playerOf(inputDevice.name) == 0 && NativeInput.getDeviceControllerIndex() == 0
         private var isActive = false
         private var hasAccelData = false
         private var hasGyroData = false
