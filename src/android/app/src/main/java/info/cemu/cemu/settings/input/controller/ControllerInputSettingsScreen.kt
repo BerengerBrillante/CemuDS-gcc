@@ -200,6 +200,13 @@ fun ControllerInputSettingsScreen(
         if (!isEnabled) {
             return@ScreenContent
         }
+        // Right under the type: further down, it was forgotten.
+        if (controllerType == EmulatedControllerType.WIIMOTE) {
+            info.cemu.cemu.settings.input.controller.emulatedcontroller.WiimoteHoldSelection(
+                controllerIndex = controllerIndex,
+                onHoldChosen = { viewModel.stopAuto() },
+            )
+        }
         val active = activeController
         val hasMotionType =
             controllerType == EmulatedControllerType.VPAD || controllerType == EmulatedControllerType.WIIMOTE
@@ -324,8 +331,6 @@ fun ControllerInputSettingsScreen(
             )
 
             EmulatedControllerType.WIIMOTE -> WiimoteControllerInputs(
-                controllerIndex = controllerIndex,
-                onHoldChosen = { viewModel.stopAuto() },
                 onInputClick = ::onInputClick,
                 onInputLongClick = ::onInputLongClick,
                 controlsMapping = controls,

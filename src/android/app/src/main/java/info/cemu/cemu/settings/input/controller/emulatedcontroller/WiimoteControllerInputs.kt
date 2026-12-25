@@ -7,10 +7,30 @@ import info.cemu.cemu.nativeinterface.NativeInput
 import info.cemu.cemu.nativeinterface.NativeInput.WiimoteButton
 import info.cemu.cemu.nativeinterface.NativeInput.WiimoteHold
 
+/** CemuDS-gcc: which way the game wants the Wii Remote; the motion, D-pad and stick follow. */
+@Composable
+fun WiimoteHoldSelection(controllerIndex: Int, onHoldChosen: () -> Unit) {
+    SingleSelection(
+        label = tr("Wii Remote held"),
+        initialChoice = { NativeInput.getWiimoteHold(controllerIndex) },
+        choices = listOf(WiimoteHold.WITH_NUNCHUK, WiimoteHold.UPRIGHT, WiimoteHold.SIDEWAYS),
+        choiceToString = {
+            when (it) {
+                WiimoteHold.WITH_NUNCHUK -> tr("Upright, with the Nunchuk (stick)")
+                WiimoteHold.UPRIGHT -> tr("Upright, without the Nunchuk")
+                else -> tr("Sideways, like a wheel")
+            }
+        },
+        onChoiceChanged = {
+            onHoldChosen()
+            NativeInput.setWiimoteHold(controllerIndex, it)
+            NativeInput.saveInputs()
+        },
+    )
+}
+
 @Composable
 fun WiimoteControllerInputs(
-    controllerIndex: Int,
-    onHoldChosen: () -> Unit,
     onInputClick: (String, Int) -> Unit,
     onInputLongClick: (Int) -> Unit,
     controlsMapping: Map<Int, String>,
@@ -29,24 +49,6 @@ fun WiimoteControllerInputs(
             controlsMapping = controlsMapping,
         )
     }
-    // CemuDS-gcc: which way the game wants the Wii Remote; the motion, D-pad and stick follow.
-    SingleSelection(
-        label = tr("Wii Remote held"),
-        initialChoice = { NativeInput.getWiimoteHold(controllerIndex) },
-        choices = listOf(WiimoteHold.WITH_NUNCHUK, WiimoteHold.UPRIGHT, WiimoteHold.SIDEWAYS),
-        choiceToString = {
-            when (it) {
-                WiimoteHold.WITH_NUNCHUK -> tr("Upright, with the Nunchuk (stick)")
-                WiimoteHold.UPRIGHT -> tr("Upright, without the Nunchuk")
-                else -> tr("Sideways, like a wheel")
-            }
-        },
-        onChoiceChanged = {
-            onHoldChosen()
-            NativeInput.setWiimoteHold(controllerIndex, it)
-            NativeInput.saveInputs()
-        },
-    )
     InputItemsGroup(
         groupName = tr("Buttons"),
         inputIds = listOf(
