@@ -9,6 +9,7 @@ with the help of Claude (Anthropic).
 
 - A real Wii Remote without its Nunchuk is recognised even when Gaming Control Center hides it from Android: its D-pad and tilt keep the right directions.
 - Player 1 can be a Wiimote or a Pro Controller again: a player without any controller gives up their place.
+- A real Wii Remote that shares player 1 with the console: its tilt is used, not the console's motion.
 - The motion of a controller no longer stops when the console announces it again.
 
 ## 0.3.0 (25 December 2026)

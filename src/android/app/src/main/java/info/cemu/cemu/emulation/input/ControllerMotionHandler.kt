@@ -101,6 +101,7 @@ class ControllerMotionHandler(private val context: Context) {
                 accelValues = values
                 hasAccelData = true
                 realWiimote.onAccel(values[0], values[1], values[2])
+                if (isConsolePlayer && realWiimote.isTiltedWithoutGyro) gccSource.onTiltWithoutGyro()
                 // A controller without a gyro (a real Wii Remote) may never say so: its tilt still counts.
                 if (++accelsWithoutGyro > MAX_ACCELS_WITHOUT_GYRO) hasGyroData = true
             }

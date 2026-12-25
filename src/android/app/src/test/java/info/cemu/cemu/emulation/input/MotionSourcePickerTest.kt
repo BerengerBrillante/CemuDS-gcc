@@ -47,6 +47,19 @@ class MotionSourcePickerTest {
     }
 
     @Test
+    fun aRemoteWithoutGyroWinsUntilTheConsoleIsRepeatedAgain() {
+        picker.start()
+        play(2, { 0.02 }) { 0.0 }
+        picker.onTiltWithoutGyro()
+        picker.onTiltWithoutGyro()
+        assertEquals(listOf(true, false), changes)
+        play(3, ::gesture) { 0.0 }
+        assertEquals(listOf(true, false), changes)
+        play(3, ::gesture, ::gesture)
+        assertEquals(listOf(true, false, true), changes)
+    }
+
+    @Test
     fun aRealControllerLyingStillLeavesTheChoiceToWhatMoves() {
         picker.start()
         // The console is carried around while the player's own controller rests: the console moves alone.

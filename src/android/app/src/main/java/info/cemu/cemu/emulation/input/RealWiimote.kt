@@ -17,6 +17,8 @@ internal class RealWiimote(private val padDescriptor: String, private val padNam
     private val tilt = TiltWithoutGyro()
     private var samples = 0
     private var last: Boolean? = null
+
+    val isTiltedWithoutGyro get() = tilt.isSeen
     private var lastKnown: Boolean? = null
 
     fun onGyro(x: Float, y: Float, z: Float) {

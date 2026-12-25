@@ -68,6 +68,16 @@ internal class MotionSourcePicker(private val onChanged: (isConsole: Boolean) ->
         }
     }
 
+    /** The pad tilts without any gyro (a real Wii Remote): no speed to compare, but not the console's motion. */
+    @Synchronized
+    fun onTiltWithoutGyro() {
+        if (!isConsole) return
+        score = -DECISION
+        isConsole = false
+        isRepeatingConsole = false
+        onChanged(false)
+    }
+
     private companion object {
         const val HISTORY = 8
         const val DECISION = 15
