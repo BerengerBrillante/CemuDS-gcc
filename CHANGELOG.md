@@ -5,6 +5,11 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
+## 0.3.1 (in progress)
+
+- A real Wii Remote without its Nunchuk is recognised even when Gaming Control Center hides it from Android: its D-pad and tilt keep the right directions.
+- The motion of a controller no longer stops when the console announces it again.
+
 ## 0.3.0 (25 December 2026)
 
 - External GamePad: touch controls on a device without a controller (a phone). Buttons, sticks and D-pad over the image,

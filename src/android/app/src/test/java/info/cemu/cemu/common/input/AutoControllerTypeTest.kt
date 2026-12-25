@@ -23,10 +23,13 @@ class AutoControllerTypeTest {
 
     @Test
     fun onlyAMovingControllerWithoutGyroIsARemote() {
-        assertEquals(false, AutoControllerType.isRealRemote(false, hasGyroMoved = false, hasAccelMoved = true))
-        assertEquals(false, AutoControllerType.isRealRemote(true, hasGyroMoved = true, hasAccelMoved = true))
-        assertEquals(true, AutoControllerType.isRealRemote(true, hasGyroMoved = false, hasAccelMoved = true))
-        assertNull(AutoControllerType.isRealRemote(true, hasGyroMoved = false, hasAccelMoved = false))
+        assertEquals(false, AutoControllerType.isRealRemote(false, hasGyroMoved = true, hasAccelMoved = true, hasTiltedWithoutGyro = false))
+        assertEquals(false, AutoControllerType.isRealRemote(true, hasGyroMoved = true, hasAccelMoved = true, hasTiltedWithoutGyro = false))
+        assertEquals(true, AutoControllerType.isRealRemote(true, hasGyroMoved = false, hasAccelMoved = true, hasTiltedWithoutGyro = false))
+        // hidden from Android by Gaming Control Center
+        assertEquals(true, AutoControllerType.isRealRemote(false, hasGyroMoved = false, hasAccelMoved = true, hasTiltedWithoutGyro = true))
+        assertNull(AutoControllerType.isRealRemote(false, hasGyroMoved = false, hasAccelMoved = true, hasTiltedWithoutGyro = false))
+        assertNull(AutoControllerType.isRealRemote(true, hasGyroMoved = false, hasAccelMoved = false, hasTiltedWithoutGyro = false))
     }
 
     @Test

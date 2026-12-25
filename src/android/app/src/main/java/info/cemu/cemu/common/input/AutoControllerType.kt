@@ -78,9 +78,10 @@ object AutoControllerType {
      * Is this controller a real Wii Remote? Through Gaming Control Center it looks like any other pad,
      * but it moves without ever turning: it has no gyro. Null: nothing sure yet.
      */
-    fun isRealRemote(isRemoteConnected: Boolean, hasGyroMoved: Boolean, hasAccelMoved: Boolean): Boolean? = when {
-        !isRemoteConnected || hasGyroMoved -> false
-        hasAccelMoved -> true
+    fun isRealRemote(isRemoteConnected: Boolean, hasGyroMoved: Boolean, hasAccelMoved: Boolean, hasTiltedWithoutGyro: Boolean): Boolean? = when {
+        hasTiltedWithoutGyro -> true
+        hasGyroMoved -> false
+        isRemoteConnected && hasAccelMoved -> true
         else -> null
     }
 

@@ -25,6 +25,8 @@ class ControllerMotionHandler(private val context: Context) {
         private val deviceDescriptor: String,
         inputDevice: InputDevice,
     ) : SensorEventListener {
+        val deviceId = inputDevice.id
+
         // CemuDS-gcc: only Virtual-P1 can repeat the console's motion, for the player who holds it.
         private val isConsolePlayer = GccVirtualPads.playerOf(inputDevice.name) == 0 && NativeInput.getDeviceControllerIndex() == 0
         private val realWiimote = RealWiimote(deviceDescriptor, GccVirtualPads.nameOf(inputDevice))
@@ -170,7 +172,10 @@ class ControllerMotionHandler(private val context: Context) {
             .filter { motionEnabledInputDevices.contains(GccVirtualPads.stableDescriptor(it)) }
             .associateBy { GccVirtualPads.stableDescriptor(it) }
 
-        val toRemove = listeners.keys - currentDevices.keys
+        // A controller announced again has a new id: its old sensors say nothing any more.
+        val toRemove = listeners.filter { (descriptor, listener) ->
+            currentDevices[descriptor]?.id != listener.deviceId
+        }.keys
         for (descriptor in toRemove) {
             listeners[descriptor]?.unregister()
             listeners.remove(descriptor)
