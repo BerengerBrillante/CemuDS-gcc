@@ -136,14 +136,14 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
                 usesConsoleMotor = !it.hasRumble() && info.cemu.cemu.emulation.input.Rumble.isConsole(it),
             )
         }
-        // CemuDS-gcc: this player's GCC pad (Virtual-Pn) first, then the one they already use. Else
+        // CemuDS-gcc: the controller this player already uses, else their GCC pad (Virtual-Pn). Else
         // the first controller, but not while Gaming Control Center runs: it holds the real ones.
         val used = _controls.value.values
         val hasGccPads = inputControllers.any { GccVirtualPads.playerOf(it.name) != null }
         setActiveController(
             inputControllers.firstOrNull { it.descriptor == chosen }
-                ?: inputControllers.firstOrNull { GccVirtualPads.playerOf(it.name) == controllerIndex }
                 ?: inputControllers.firstOrNull { c -> used.any { it.startsWith("${c.name}: ") } }
+                ?: inputControllers.firstOrNull { GccVirtualPads.playerOf(it.name) == controllerIndex }
                 ?: inputControllers.firstOrNull().takeIf { !hasGccPads }
         )
         _controllers.value = inputControllers

@@ -145,18 +145,18 @@ fun ControllerInputSettingsScreen(
         },
         navigateBack = navigateBack,
     ) {
-        // CemuDS-gcc: two rows of two frames, the same height side by side.
+        // CemuDS-gcc: the type, the real controller and its motor on one line, the motion and the console below.
         val context = androidx.compose.ui.platform.LocalContext.current
         @Composable
-        fun PairRow(left: @Composable (Modifier) -> Unit, right: @Composable (Modifier) -> Unit) {
+        fun FrameRow(vararg frames: @Composable (Modifier) -> Unit) {
+            // The same height side by side.
             Row(modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
-                left(Modifier.weight(1f).fillMaxHeight())
-                right(Modifier.weight(1f).fillMaxHeight())
+                frames.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
             }
         }
         val isEnabled = controllerType != EmulatedControllerType.DISABLED
-        PairRow(
-            left = { m ->
+        FrameRow(
+            { m ->
                 SingleSelection(
                     modifier = m,
                     isChoiceEnabled = { it == ControllersViewModel.AUTO_TYPE || viewModel.isControllerTypeAllowed(it) },
@@ -180,18 +180,9 @@ fun ControllerInputSettingsScreen(
                     onChoiceChanged = viewModel::chooseType
                 )
             },
-            right = { m ->
-                if (isEnabled) info.cemu.cemu.settings.input.device.MotionInfoFrame(controllerType, m)
-                else Spacer(m)
-            },
-        )
-        if (!isEnabled) {
-            return@ScreenContent
-        }
-        PairRow(
-            left = { m ->
+            { m ->
                 // The real controller this player uses; "Setup all inputs" maps it.
-                SingleSelection(
+                if (!isEnabled) Spacer(m) else SingleSelection(
                     modifier = m,
                     label = tr("Controller"),
                     choice = activeController?.controller,
@@ -202,9 +193,9 @@ fun ControllerInputSettingsScreen(
                     onChoiceChanged = { chosen -> chosen?.let(viewModel::chooseController) },
                 )
             },
-            right = { m ->
+            { m ->
                 val active = activeController
-                if (active == null) Spacer(m) else Slider(
+                if (!isEnabled || active == null) Spacer(m) else Slider(
                     modifier = m,
                     label = if (active.controller.hasRumble) tr("Rumble")
                         else if (active.controller.usesConsoleMotor) tr("Rumble (no motor in this controller: the console vibrates)")
@@ -221,15 +212,29 @@ fun ControllerInputSettingsScreen(
                 )
             },
         )
+        if (!isEnabled) {
+            return@ScreenContent
+        }
+        val motionInfo: @Composable (Modifier) -> Unit =
+            { m -> info.cemu.cemu.settings.input.device.MotionInfoFrame(controllerType, m) }
         if (consolePlayer == controllerIndex) {
-            PairRow(
-                left = { m -> info.cemu.cemu.settings.input.device.ConsoleRumbleSlider(m) },
-                right = { m ->
-                    if (controllerType == EmulatedControllerType.VPAD || controllerType == EmulatedControllerType.WIIMOTE)
-                        info.cemu.cemu.settings.input.device.ConsoleMotionSensitivitySlider(m)
-                    else Spacer(m)
-                },
-            )
+            // The player who holds the console: its motion on the left, its motor under the other one.
+            val consoleRumble: @Composable (Modifier) -> Unit =
+                { m -> info.cemu.cemu.settings.input.device.ConsoleRumbleSlider(m) }
+            if (controllerType == EmulatedControllerType.VPAD || controllerType == EmulatedControllerType.WIIMOTE) {
+                FrameRow(
+                    { m -> info.cemu.cemu.settings.input.device.ConsoleMotionSensitivitySlider(m) },
+                    motionInfo,
+                    consoleRumble,
+                )
+            } else {
+                Row(modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+                    motionInfo(Modifier.weight(2f).fillMaxHeight())
+                    consoleRumble(Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        } else {
+            motionInfo(Modifier.fillMaxWidth())
         }
 
         // "Setup all inputs" on the line of the first title ("Buttons").
