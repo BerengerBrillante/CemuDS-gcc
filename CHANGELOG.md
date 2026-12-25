@@ -5,7 +5,7 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
-## 0.3.0 (in progress)
+## 0.3.0 (25 December 2026)
 
 - External GamePad: touch controls on a device without a controller (a phone). Buttons, sticks and D-pad over the image,
   hidden as soon as a controller is connected; the rest of the screen still is the GamePad's touch screen.
