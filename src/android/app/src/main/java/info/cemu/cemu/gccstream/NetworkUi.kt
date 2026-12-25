@@ -129,10 +129,11 @@ fun WifiDirectConsoles(savedCode: (consoleName: String) -> Int?) {
             },
         )
     }
+    // A console with a code does not say its name on the network: it is saved as "Cemu".
     // The code is only asked when the known ones, and none at all, were refused.
     fun join(device: WifiP2pDevice) {
         message = tr("Joining {0}…", WifiDirect.networkName(device.deviceName))
-        val codes = WifiDirect.codesToTry(savedCode(device.deviceName), WifiDirect.lastCode)
+        val codes = WifiDirect.codesToTry(savedCode(device.deviceName) ?: savedCode("Cemu"), WifiDirect.lastCode)
         WifiDirect.join(context, device, codes) { result ->
             if (result == WifiDirect.Join.JOINED) {
                 message = tr("Joined. The console appears above in a few seconds.")

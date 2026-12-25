@@ -78,15 +78,17 @@ object WifiDirect {
     private fun create(m: WifiP2pManager, c: WifiP2pManager.Channel) {
         m.requestDeviceInfo(c) { me ->
             val name = networkName(me?.deviceName ?: Build.MODEL)
-            val code = if (GamePadStreamSettings.isWithoutCode()) null else GamePadStreamSettings.code()
             val config = WifiP2pConfig.Builder()
                 .setNetworkName(name)
-                .setPassphrase(passphrase(code))
+                .setPassphrase(passphrase(currentCode()))
                 .enablePersistentMode(false)
                 .build()
             createGroup(m, c, config)
         }
     }
+
+    private fun currentCode(): Int? =
+        if (GamePadStreamSettings.isWithoutCode()) null else GamePadStreamSettings.code()
 
     /** Wi-Fi Direct network name of a console, from its Wi-Fi Direct device name. */
     fun networkName(deviceName: String): String =
@@ -135,6 +137,9 @@ object WifiDirect {
         m.requestGroupInfo(c) { group ->
             val isOurs = group != null && group.isGroupOwner && group.networkName?.startsWith(NAME_PREFIX) == true
             _network.value = if (isOurs) Network(group!!.networkName, group.passphrase ?: "") else null
+            // Made before the code was changed or turned off: nobody could join it any more.
+            val password = group?.passphrase
+            if (isOurs && !password.isNullOrEmpty() && password != passphrase(currentCode())) createNetwork(context)
         }
     }
 
@@ -174,7 +179,8 @@ object WifiDirect {
             if (!isJoining && round++ % 10 == 0) m.discoverPeers(c, null)
             m.requestPeers(c) { list ->
                 // The consoles that already made their network first.
-                _peers.value = list?.deviceList.orEmpty().sortedByDescending { it.isGroupOwner }
+                _peers.value = list?.deviceList.orEmpty().filter { canBeConsole(it.primaryDeviceType) }
+                    .sortedByDescending { it.isGroupOwner }
             }
             handler.postDelayed({ poll() }, 2000)
         }
@@ -186,6 +192,10 @@ object WifiDirect {
         looking = false
         m.stopPeerDiscovery(c, null)
     }
+
+    /** Wi-Fi Direct also shows printers and televisions: only computers (1) and phones (10) are kept. */
+    fun canBeConsole(primaryType: String?): Boolean =
+        primaryType.isNullOrEmpty() || primaryType.substringBefore('-') in listOf("1", "10")
 
     enum class Join { JOINED, REFUSED }
 

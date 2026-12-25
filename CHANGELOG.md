@@ -10,7 +10,7 @@ with the help of Claude (Anthropic).
 - External GamePad: touch controls on a device without a controller (a phone). Buttons, sticks and D-pad over the image,
   hidden as soon as a controller is connected; the rest of the screen still is the GamePad's touch screen.
 - Wi-Fi Direct: the same network name on both devices, and the code is only asked when the console has one. A network
-  already made follows a change of code.
+  already made follows a change of code. Printers and televisions are no longer listed.
 - The search page shows this device's address, to see at once when the two devices are not on the same network.
 - "Automatic" controller type, from what the controller can do and not its brand: the Wii U GamePad for player 1, Wiimote
   for a real Wii Remote (with the Nunchuk when it is plugged in), Pro Controller for the others. A type chosen by hand

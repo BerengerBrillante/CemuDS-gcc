@@ -33,4 +33,12 @@ class ReceiverTouchControlsTest {
         assertEquals(listOf(123456, null), WifiDirect.codesToTry(123456, 123456))
         assertEquals(listOf(123456, 654321, null), WifiDirect.codesToTry(123456, 654321))
     }
+
+    @Test
+    fun `printers and televisions are not shown as consoles`() {
+        assertTrue(WifiDirect.canBeConsole("10-0050F204-5"))
+        assertTrue(WifiDirect.canBeConsole(null))
+        assertFalse(WifiDirect.canBeConsole("3-0050F204-1"))
+        assertFalse(WifiDirect.canBeConsole("7-0050F204-1"))
+    }
 }

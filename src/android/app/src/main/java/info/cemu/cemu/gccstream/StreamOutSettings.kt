@@ -105,6 +105,8 @@ fun StreamOutSettings() {
 @Composable
 fun StreamOutWaitingBanner(modifier: Modifier) {
     val network by WifiDirect.network.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { WifiDirect.refreshNetwork(context) }
     val text = buildString {
         append(tr("GamePad: waiting for the other device"))
         if (GamePadStreamSettings.isWithoutCode()) append(" · " + tr("without code"))
