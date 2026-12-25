@@ -27,10 +27,11 @@ fun Toggle(
     onCheckedChanged: (Boolean) -> Unit,
     description: String? = null,
     enabled: Boolean = true,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .settingFrame()
             .clickable(enabled = enabled) { onCheckedChanged(!checked) }

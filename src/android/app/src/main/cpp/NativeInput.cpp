@@ -387,6 +387,13 @@ Java_info_cemu_cemu_nativeinterface_NativeInput_setDeviceMotionPreferred([[maybe
 	DeviceController::set_motion_preferred(preferred);
 }
 
+// CemuDS-gcc: 0 automatic, 1 always, 2 never.
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_setConsoleUse([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jint use)
+{
+	DeviceController::set_console_use(static_cast<DeviceController::ConsoleUse>(use));
+}
+
 // CemuDS-gcc: recentres the GamePad's motion.
 extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeInput_resetDeviceMotion([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)

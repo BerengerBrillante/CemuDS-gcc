@@ -12,6 +12,8 @@ import android.view.InputDevice
 import info.cemu.cemu.common.android.inputdevice.listGameControllers
 import info.cemu.cemu.common.input.GccVirtualPads
 import info.cemu.cemu.common.input.InputDeviceListener
+import info.cemu.cemu.common.input.MotorsAndMotion
+import info.cemu.cemu.gccstream.GyroCentre
 import info.cemu.cemu.nativeinterface.NativeInput
 import kotlin.math.sqrt
 
@@ -26,6 +28,8 @@ class ControllerMotionHandler(private val context: Context) {
         // CemuDS-gcc: only Virtual-P1 can repeat the console's motion, for the player who holds it.
         private val isConsolePlayer = GccVirtualPads.playerOf(inputDevice.name) == 0 && NativeInput.getDeviceControllerIndex() == 0
         private val realWiimote = RealWiimote(deviceDescriptor, GccVirtualPads.nameOf(inputDevice))
+        private val wheel = GyroCentre.Wheel()
+        private val isConsoleOff = MotorsAndMotion.consoleChoice() == false
         private var isActive = false
         private var hasAccelData = false
         private var hasGyroData = false
@@ -107,9 +111,9 @@ class ControllerMotionHandler(private val context: Context) {
                         sqrt(gyroValues[0] * gyroValues[0] + gyroValues[1] * gyroValues[1] + gyroValues[2] * gyroValues[2])
                     )
                 }
-                NativeInput.onControllerMotion(
-                    deviceDescriptor,
-                    event.timestamp,
+                // The console's motion is switched off: not through the pad that repeats it either.
+                if (isConsolePlayer && isConsoleOff && gccSource.isRepeatingConsole) return
+                val m = floatArrayOf(
                     gyroValues[0],
                     gyroValues[1],
                     gyroValues[2],
@@ -117,6 +121,10 @@ class ControllerMotionHandler(private val context: Context) {
                     accelValues[1] / SensorManager.GRAVITY_EARTH,
                     accelValues[2] / SensorManager.GRAVITY_EARTH,
                 )
+                GyroCentre.applyToController(
+                    MotorsAndMotion.sensitivity(deviceDescriptor), wheel, m, NativeInput::usesWheelMotion,
+                )
+                NativeInput.onControllerMotion(deviceDescriptor, event.timestamp, m[0], m[1], m[2], m[3], m[4], m[5])
             }
         }
     }

@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -25,7 +23,6 @@ import info.cemu.cemu.common.android.context.getDeviceVibrator
 import info.cemu.cemu.common.ui.components.ScreenContent
 import info.cemu.cemu.common.ui.components.SingleSelection
 import info.cemu.cemu.common.ui.components.Slider
-import info.cemu.cemu.common.ui.components.settingFrame
 import info.cemu.cemu.common.ui.localization.tr
 import info.cemu.cemu.gccstream.GyroCentre
 import info.cemu.cemu.nativeinterface.NativeInput
@@ -67,37 +64,16 @@ fun DeviceInputSettingsScreen(navigateBack: () -> Unit) {
     }
 }
 
-/** CemuDS-gcc, in each player's page: motion and vibration are on by default. */
-@Composable
-fun MotionInfoFrame(controllerType: Int, modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Column(
-        modifier = modifier.settingFrame().padding(8.dp),
-    ) {
-        Text(
-            modifier = Modifier.padding(vertical = 8.dp),
-            text = tr("Motion and vibration"),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            modifier = Modifier.padding(vertical = 8.dp),
-            text = if (controllerType == NativeInput.EmulatedControllerType.VPAD ||
-                controllerType == NativeInput.EmulatedControllerType.WIIMOTE)
-                tr("On by default for every controller of this player that has them.")
-            else tr("This type has no motion, as on the Wii U. Vibration is on."),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
 /** The vibration of this console itself, for the player who has its gyroscope and motor. */
 @Composable
-fun ConsoleRumbleSlider(modifier: Modifier = Modifier) {
+fun ConsoleRumbleSlider(modifier: Modifier = Modifier, enabled: Boolean = true) {
     DisposableEffect(Unit) {
         onDispose { NativeInput.saveInputs() }
     }
     val context = LocalContext.current
     Slider(
         modifier = modifier,
+        enabled = enabled,
         label = tr("This console's rumble"),
         initialValue = { (NativeInput.getDeviceRumble() * 100f).toInt() },
         steps = 19,
@@ -113,9 +89,10 @@ fun ConsoleRumbleSlider(modifier: Modifier = Modifier) {
 
 /** CemuDS-gcc: how far a gesture with this console moves the GamePad. A streamed GamePad has its own. */
 @Composable
-fun ConsoleMotionSensitivitySlider(modifier: Modifier = Modifier) {
+fun ConsoleMotionSensitivitySlider(modifier: Modifier = Modifier, enabled: Boolean = true) {
     Slider(
         modifier = modifier,
+        enabled = enabled,
         label = tr("This console's motion sensitivity"),
         initialValue = { GyroCentre.sensitivity(GyroCentre.Source.CONSOLE) },
         steps = GyroCentre.SENSITIVITY_SLIDER_STEPS,

@@ -269,6 +269,10 @@ object NativeInput {
     @JvmStatic
     external fun setDeviceMotionPreferred(preferred: Boolean)
 
+    /** CemuDS-gcc: the console's motor and motion: 0 automatic, 1 always, 2 never. */
+    @JvmStatic
+    external fun setConsoleUse(use: Int)
+
     /** CemuDS-gcc: the GamePad's position now becomes the centre of its motion. */
     @JvmStatic
     external fun resetDeviceMotion()

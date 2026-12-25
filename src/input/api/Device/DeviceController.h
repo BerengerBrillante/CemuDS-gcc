@@ -63,9 +63,17 @@ class DeviceController : public Controller<DeviceControllerProvider>
 	static void set_motion_preferred(bool preferred) { s_is_motion_preferred = preferred; }
 	static bool is_motion_preferred() { return s_is_motion_preferred; }
 
+	// CemuDS-gcc: the console's own motor and motion: when the controller has none (automatic), always, or
+	// never. A device the GamePad is streamed to is not the console.
+	enum class ConsoleUse { Automatic, Always, Never };
+	static void set_console_use(ConsoleUse use) { s_console_use = use; }
+	static bool is_console_always_used() { return !s_is_remote && s_console_use == ConsoleUse::Always; }
+	static bool is_console_never_used() { return !s_is_remote && s_console_use == ConsoleUse::Never; }
+
   private:
 	inline static std::atomic_bool s_is_remote{};
 	inline static std::atomic_bool s_is_motion_preferred{};
+	inline static std::atomic<ConsoleUse> s_console_use{ConsoleUse::Automatic};
 	inline static bool s_has_motion{};
 	inline static std::mutex s_mutex{};
 	inline static WiiUMotionHandler s_motion_handler{};

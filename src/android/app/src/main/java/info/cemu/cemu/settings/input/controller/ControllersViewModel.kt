@@ -2,6 +2,7 @@ package info.cemu.cemu.settings.input.controller
 
 import info.cemu.cemu.common.input.AutoControllerType
 import info.cemu.cemu.common.input.GccVirtualPads
+import info.cemu.cemu.common.input.MotorsAndMotion
 import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.lifecycle.ViewModel
@@ -110,6 +111,7 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
     private fun assign(controller: InputController) {
         chosen = controller.descriptor
         mapAllInputs(controller)
+        MotorsAndMotion.reapply(controllerIndex, controller.descriptor, controller.name)
         setActiveController(controller)
     }
 
@@ -227,6 +229,19 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
             settings
         )
         _activeController.value = _activeController.value?.copy(settings = settings)
+    }
+
+    /** CemuDS-gcc: the motor and the motion of the player's controller. */
+    fun setControllerOn(controller: InputController, isOn: Boolean) {
+        MotorsAndMotion.setController(controllerIndex, controller.descriptor, controller.name, isOn)
+        setActiveController(controller)
+        save()
+        info.cemu.cemu.emulation.input.ControllerMotionHandler.onAssignmentsChanged()
+    }
+
+    fun setConsoleOn(isOn: Boolean, automatic: Boolean) {
+        MotorsAndMotion.setConsole(isOn, automatic)
+        info.cemu.cemu.emulation.input.ControllerMotionHandler.onAssignmentsChanged()
     }
 
     fun save() {

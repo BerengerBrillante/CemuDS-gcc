@@ -109,14 +109,14 @@ void EmulatedController::start_rumble()
 			controller->start_rumble();
 		}
 	}
-	if (has_own_motor && !DeviceController::is_remote())
+	if (has_own_motor && !DeviceController::is_remote() && !DeviceController::is_console_always_used())
 		return;
 	for (const auto& controller : m_controllers)
 	{
 		const bool is_console = controller->api() == InputAPI::Device;
 		const bool is_pad_without_motor = !has_console && controller->api() == InputAPI::Android &&
 			is_mapped(controller) && !controller->has_rumble();
-		if (is_console || is_pad_without_motor)
+		if ((is_console && !DeviceController::is_console_never_used()) || is_pad_without_motor)
 			controller->start_rumble();
 	}
 #else
@@ -156,7 +156,13 @@ bool EmulatedController::is_battery_low() const
 bool EmulatedController::has_motion() const
 {
 	std::shared_lock lock(m_mutex);
-	return std::any_of(m_controllers.cbegin(), m_controllers.cend(), [](const auto& c) {return c->use_motion(); });
+	return std::any_of(m_controllers.cbegin(), m_controllers.cend(), [](const auto& c) {
+#if __ANDROID__
+		if (c->api() == InputAPI::Device && DeviceController::is_console_never_used())
+			return false;
+#endif
+		return c->use_motion();
+	});
 }
 
 MotionSample EmulatedController::get_motion_data() const
@@ -166,7 +172,9 @@ MotionSample EmulatedController::get_motion_data() const
 	// CemuDS-gcc: while the GamePad is streamed to another device, that device's motion
 	// wins over any other controller of the same player (e.g. a GCC virtual pad).
 	// So does the console's own sensor over a GCC virtual pad that repeats it.
-	if (DeviceController::is_remote() || DeviceController::is_motion_preferred())
+	const bool is_console_allowed = !DeviceController::is_console_never_used();
+	if (DeviceController::is_remote() || DeviceController::is_console_always_used() ||
+		(is_console_allowed && DeviceController::is_motion_preferred()))
 	{
 		for (const auto& controller : m_controllers)
 		{
@@ -183,7 +191,7 @@ MotionSample EmulatedController::get_motion_data() const
 	// settings may be another player's: never its motion.
 	for (const auto& controller : m_controllers)
 	{
-		if (controller->api() == InputAPI::Device && controller->use_motion())
+		if (is_console_allowed && controller->api() == InputAPI::Device && controller->use_motion())
 			return controller->get_motion_sample();
 	}
 #else

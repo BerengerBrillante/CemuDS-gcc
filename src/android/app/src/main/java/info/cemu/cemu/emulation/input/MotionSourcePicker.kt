@@ -23,17 +23,26 @@ internal class MotionSourcePicker(private val onChanged: (isConsole: Boolean) ->
     private var score = 0
     private var isConsole = true
 
+    /** A pad is compared with the console, and its motion is the console's. */
+    @Volatile
+    var isRepeatingConsole = false
+        private set
+
     /** A Gaming Control Center pad with motion is there: until it moves by itself, the console is used. */
     @Synchronized
     fun start() {
         consoleCount = 0
         score = 0
         isConsole = true
+        isRepeatingConsole = true
         onChanged(true)
     }
 
     @Synchronized
-    fun stop() = onChanged(false)
+    fun stop() {
+        isRepeatingConsole = false
+        onChanged(false)
+    }
 
     /** Rotation speed of the console (rad/s). */
     @Synchronized
@@ -54,6 +63,7 @@ internal class MotionSourcePicker(private val onChanged: (isConsole: Boolean) ->
         val now = if (score == DECISION) true else if (score == -DECISION) false else isConsole
         if (now != isConsole) {
             isConsole = now
+            isRepeatingConsole = now
             onChanged(now)
         }
     }

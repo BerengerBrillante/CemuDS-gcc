@@ -59,6 +59,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import info.cemu.cemu.R
 import info.cemu.cemu.common.android.inputdevice.tryUseVibrator
 import info.cemu.cemu.common.input.GamepadInputSource
+import info.cemu.cemu.common.input.MotorsAndMotion
 import info.cemu.cemu.common.ui.components.Header
 import info.cemu.cemu.common.ui.components.ScreenContent
 import info.cemu.cemu.common.ui.components.SingleSelection
@@ -67,6 +68,7 @@ import info.cemu.cemu.common.ui.components.Toggle
 import info.cemu.cemu.common.ui.extensions.showMessage
 import info.cemu.cemu.common.ui.localization.controllerTypeToString
 import info.cemu.cemu.common.ui.localization.tr
+import info.cemu.cemu.gccstream.GyroCentre
 import info.cemu.cemu.nativeinterface.NativeInput
 import info.cemu.cemu.nativeinterface.NativeInput.EmulatedControllerType
 import info.cemu.cemu.settings.input.controller.emulatedcontroller.ClassicControllerInputs
@@ -141,11 +143,12 @@ fun ControllerInputSettingsScreen(
                 tr("No motion with this type. To play with motion, choose Wiimote.")
             controllerType == EmulatedControllerType.PRO || controllerType == EmulatedControllerType.CLASSIC ->
                 tr("No motion with this type: keep it for the last players.")
-            else -> null
+            controllerType == EmulatedControllerType.DISABLED -> null
+            else -> tr("Automatic motion and vibration")
         },
         navigateBack = navigateBack,
     ) {
-        // CemuDS-gcc: the type, the real controller and its motor on one line, the motion and the console below.
+        // CemuDS-gcc: the type and the real controller, then a line for the console and one for the controller.
         val context = androidx.compose.ui.platform.LocalContext.current
         @Composable
         fun FrameRow(vararg frames: @Composable (Modifier) -> Unit) {
@@ -193,48 +196,95 @@ fun ControllerInputSettingsScreen(
                     onChoiceChanged = { chosen -> chosen?.let(viewModel::chooseController) },
                 )
             },
-            { m ->
-                val active = activeController
-                if (!isEnabled || active == null) Spacer(m) else Slider(
-                    modifier = m,
-                    label = if (active.controller.hasRumble) tr("Rumble")
-                        else if (active.controller.usesConsoleMotor) tr("Rumble (no motor in this controller: the console vibrates)")
-                        else tr("Rumble (no motor in this controller)"),
-                    value = (active.settings.rumble * 100f).fastRoundToInt(),
-                    valueFrom = 0,
-                    steps = 19,
-                    valueTo = 100,
-                    labelFormatter = { "$it%" },
-                    onValueChange = {
-                        viewModel.setControllerSettings(active.controller, active.settings.copy(rumble = it / 100f))
-                        info.cemu.cemu.emulation.input.Rumble.test(context, active.controller.id, it)
-                    },
-                )
-            },
         )
         if (!isEnabled) {
             return@ScreenContent
         }
-        val motionInfo: @Composable (Modifier) -> Unit =
-            { m -> info.cemu.cemu.settings.input.device.MotionInfoFrame(controllerType, m) }
+        val active = activeController
+        val hasMotionType =
+            controllerType == EmulatedControllerType.VPAD || controllerType == EmulatedControllerType.WIIMOTE
+        val hasOwn = active != null && (active.controller.hasMotion || active.controller.hasRumble)
+        val isControllerOn = remember(active) {
+            hasOwn && !MotorsAndMotion.isControllerOff(controllerIndex, active!!.controller.descriptor)
+        }
+        // The console, for the player who holds it.
         if (consolePlayer == controllerIndex) {
-            // The player who holds the console: its motion on the left, its motor under the other one.
-            val consoleRumble: @Composable (Modifier) -> Unit =
-                { m -> info.cemu.cemu.settings.input.device.ConsoleRumbleSlider(m) }
-            if (controllerType == EmulatedControllerType.VPAD || controllerType == EmulatedControllerType.WIIMOTE) {
-                FrameRow(
-                    { m -> info.cemu.cemu.settings.input.device.ConsoleMotionSensitivitySlider(m) },
-                    motionInfo,
-                    consoleRumble,
-                )
-            } else {
-                Row(modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
-                    motionInfo(Modifier.weight(2f).fillMaxHeight())
-                    consoleRumble(Modifier.weight(1f).fillMaxHeight())
-                }
-            }
-        } else {
-            motionInfo(Modifier.fillMaxWidth())
+            var choice by remember { mutableStateOf(MotorsAndMotion.consoleChoice()) }
+            val automatic = MotorsAndMotion.isConsoleAutomatic(
+                isControllerOn, active?.controller?.hasMotion == true, active?.controller?.hasRumble == true,
+            ) || info.cemu.cemu.emulation.input.ControllerMotionHandler.gccSource.isRepeatingConsole
+            val isOn = choice ?: automatic
+            FrameRow(
+                { m -> info.cemu.cemu.settings.input.device.ConsoleRumbleSlider(m, enabled = isOn) },
+                { m ->
+                    info.cemu.cemu.settings.input.device.ConsoleMotionSensitivitySlider(m, enabled = isOn && hasMotionType)
+                },
+                { m ->
+                    Toggle(
+                        modifier = m,
+                        label = tr("This console's motors and motion"),
+                        description = if (choice == null) tr("Automatic") else tr("Chosen by you"),
+                        checked = isOn,
+                        onCheckedChanged = {
+                            viewModel.setConsoleOn(it, automatic)
+                            choice = MotorsAndMotion.consoleChoice()
+                        },
+                    )
+                },
+            )
+        }
+        if (active != null) {
+            val controller = active.controller
+            FrameRow(
+                { m ->
+                    val rumble = MotorsAndMotion.keptRumble(controllerIndex, controller.descriptor) ?: active.settings.rumble
+                    Slider(
+                        modifier = m,
+                        label = tr("Controller's rumble"),
+                        enabled = isControllerOn && controller.hasRumble,
+                        value = (rumble * 100f).fastRoundToInt(),
+                        valueFrom = 0,
+                        steps = 19,
+                        valueTo = 100,
+                        labelFormatter = { if (controller.hasRumble) "$it%" else tr("No motor") },
+                        onValueChange = {
+                            viewModel.setControllerSettings(controller, active.settings.copy(rumble = it / 100f))
+                            info.cemu.cemu.emulation.input.Rumble.test(context, controller.id, it)
+                        },
+                    )
+                },
+                { m ->
+                    var sensitivity by remember(controller) { mutableStateOf(MotorsAndMotion.sensitivity(controller.descriptor)) }
+                    Slider(
+                        modifier = m,
+                        label = tr("Controller's motion sensitivity"),
+                        enabled = isControllerOn && controller.hasMotion && hasMotionType,
+                        value = sensitivity,
+                        valueFrom = GyroCentre.MIN_SENSITIVITY,
+                        steps = GyroCentre.SENSITIVITY_SLIDER_STEPS,
+                        valueTo = GyroCentre.MAX_SENSITIVITY,
+                        labelFormatter = { if (controller.hasMotion) "$it%" else tr("No motion sensor") },
+                        onValueChange = {
+                            sensitivity = it
+                            MotorsAndMotion.setSensitivity(controller.descriptor, it)
+                        },
+                    )
+                },
+                { m ->
+                    Toggle(
+                        modifier = m,
+                        label = tr("Controller's motors and motion"),
+                        description = when {
+                            !hasOwn -> tr("This controller has none")
+                            isControllerOn -> tr("Automatic")
+                            else -> tr("Chosen by you")
+                        },
+                        checked = isControllerOn,
+                        enabled = hasOwn,
+                        onCheckedChanged = { viewModel.setControllerOn(controller, it) },
+                    )
+                },
+            )
         }
 
         // "Setup all inputs" on the line of the first title ("Buttons").

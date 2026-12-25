@@ -40,6 +40,7 @@ class CemuApplication : Application() {
         AppSettingsStore.init(this)
 
         info.cemu.cemu.common.input.GccVirtualPads.init(this)
+        info.cemu.cemu.common.input.MotorsAndMotion.init(this)
         info.cemu.cemu.common.input.AutoControllerType.init(this)
         info.cemu.cemu.gccstream.GamePadStreamSettings.init(this)
         info.cemu.cemu.gccstream.GyroCentre.init(this)

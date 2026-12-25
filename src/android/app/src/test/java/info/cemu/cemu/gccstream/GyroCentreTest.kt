@@ -126,4 +126,17 @@ class GyroCentreTest {
         val wheel = GyroCentre.parse("0.8,-0.6,0.0,0.6,0.8,0.0,0.0,0.0,1.0")!!
         assertEquals(listOf(0.8f, -0.6f, 0f, 0.6f, 0.8f, 0f, 0f, 0f, 1f, 0f), wheel.toList())
     }
+
+    @Test
+    fun `a controller's tilt is amplified in its own axes`() {
+        // Lying flat, gravity is along y; leaning 20 degrees sideways moves it to x.
+        val lean = Math.toRadians(20.0)
+        val v = floatArrayOf(0.1f, 0.2f, 0.3f, Math.sin(lean).toFloat(), Math.cos(lean).toFloat(), 0f)
+        GyroCentre.applyToController(100, GyroCentre.Wheel(), v) { false }
+        assertEquals(Math.sin(lean).toFloat(), v[3], 1e-4f)
+        GyroCentre.applyToController(200, GyroCentre.Wheel(), v) { false }
+        val twice = Math.toRadians(40.0)
+        val expected = floatArrayOf(0.2f, 0.4f, 0.6f, Math.sin(twice).toFloat(), Math.cos(twice).toFloat(), 0f)
+        for (i in expected.indices) assertEquals("value $i", expected[i], v[i], 1e-4f)
+    }
 }

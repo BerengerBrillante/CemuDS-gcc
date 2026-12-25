@@ -179,6 +179,7 @@ object GccVirtualPads {
 
     /** Puts the console's motion and motor back on the right player, see [motionPlayer]. */
     fun updateMotionPlayer(controllers: List<InputDevice> = listGameControllers()) {
+        MotorsAndMotion.applyConsole()
         if (info.cemu.cemu.gccstream.StreamPads.isDeviceRemote) return
         val players = 0 until NativeInput.MAX_CONTROLLERS
         val consolePads = controllers.filter(Rumble::isConsole).map { "${nameOf(it)}: " }
@@ -219,6 +220,7 @@ object GccVirtualPads {
             }
             InputMapper.mapAllInputs(device.id, player)
             ensureRumble(player, device)
+            MotorsAndMotion.reapply(player, stableDescriptor(device), nameOf(device))
             Log.i(TAG, "player ${player + 1} -> ${nameOf(device)}")
             changed = true
         }

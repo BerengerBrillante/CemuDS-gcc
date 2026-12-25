@@ -50,8 +50,12 @@ object GyroCentre {
         @Volatile
         internal var sensitivity = DEFAULT_SENSITIVITY
 
-        /** The wheel's angle, followed past half a turn. */
-        internal var wheelAngle = 0f
+        internal val wheel = Wheel()
+    }
+
+    /** The wheel's angle, followed past half a turn. */
+    class Wheel {
+        internal var angle = 0f
     }
 
     const val DEFAULT_SENSITIVITY = 100
@@ -65,7 +69,7 @@ object GyroCentre {
     fun setSensitivity(source: Source, percent: Int) {
         val value = percent.coerceIn(MIN_SENSITIVITY, MAX_SENSITIVITY)
         source.sensitivity = value
-        source.wheelAngle = 0f
+        source.wheel.angle = 0f
         if (source == Source.CONSOLE) prefs.edit().putInt(PREF_SENSITIVITY, value).apply()
     }
 
@@ -85,7 +89,7 @@ object GyroCentre {
         gameKey = key
         for (source in Source.entries) {
             source.rotation = key?.let { k -> prefs.getString(prefKey(source, k), null)?.let(::parse) }
-            source.wheelAngle = 0f
+            source.wheel.angle = 0f
         }
     }
 
@@ -128,22 +132,45 @@ object GyroCentre {
             turn(r, v, 0)
             turn(r, v, 3)
         }
-        if (source.sensitivity == DEFAULT_SENSITIVITY) return
-        val s = source.sensitivity / 100f
-        if (isWheel()) amplifyWheel(source, v, s) else amplifyTilt(v, s, hasCentre = r != null)
+        amplify(source.sensitivity, source.wheel, v, hasCentre = r != null, isWheel)
+    }
+
+    private fun amplify(percent: Int, wheel: Wheel, v: FloatArray, hasCentre: Boolean, isWheel: () -> Boolean) {
+        if (percent == DEFAULT_SENSITIVITY) return
+        val s = percent / 100f
+        if (isWheel()) amplifyWheel(wheel, v, s) else amplifyTilt(v, s, hasCentre)
+    }
+
+    /**
+     * The sensitivity of a controller, which has no centre. [v] is like that of [apply], but in a
+     * controller's axes: y out of its face and z towards the player.
+     */
+    fun applyToController(percent: Int, wheel: Wheel, v: FloatArray, isWheel: () -> Boolean) {
+        if (percent == DEFAULT_SENSITIVITY) return
+        for (o in 0..3 step 3) {
+            val y = v[o + 1]
+            v[o + 1] = -v[o + 2]
+            v[o + 2] = y
+        }
+        amplify(percent, wheel, v, hasCentre = false, isWheel)
+        for (o in 0..3 step 3) {
+            val y = v[o + 1]
+            v[o + 1] = v[o + 2]
+            v[o + 2] = -y
+        }
     }
 
     /** Only the angle around the screen's normal. */
-    private fun amplifyWheel(source: Source, v: FloatArray, s: Float) {
+    private fun amplifyWheel(wheel: Wheel, v: FloatArray, s: Float) {
         v[2] *= s
         val n = hypot(v[3], v[4])
         // Lying flat, gravity does not tell the wheel's angle.
         if (n < 0.1f) return
         val turn = 2 * PI.toFloat()
         val angle = atan2(v[3], v[4])
-        source.wheelAngle = angle + turn * ((source.wheelAngle - angle) / turn).roundToInt()
-        v[3] = n * sin(source.wheelAngle * s)
-        v[4] = n * cos(source.wheelAngle * s)
+        wheel.angle = angle + turn * ((wheel.angle - angle) / turn).roundToInt()
+        v[3] = n * sin(wheel.angle * s)
+        v[4] = n * cos(wheel.angle * s)
     }
 
     /**
