@@ -19,6 +19,8 @@ with the help of Claude (Anthropic).
 - A player's page: a line for the console and one for the controller, each with its vibration, its motion sensitivity
   (new for controllers) and a switch for its motors and motion. The switches are automatic: the controller's own, and
   the console's for what the controller lacks. The controller shown is the one the player really uses.
+- GamePad vibration is much stronger on recent controllers and consoles: games pulse the motor, and the short pauses
+  between the pulses no longer stop it.
 
 ## 0.2.9 (24 December 2026)
 

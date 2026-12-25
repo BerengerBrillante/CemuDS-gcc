@@ -105,6 +105,8 @@ private:
 	std::mutex m_rumble_mutex;
 	std::chrono::high_resolution_clock::time_point m_last_rumble_check{};
 	std::queue<std::vector<bool>> m_rumble_queue;
+	// CemuDS-gcc: when the pattern last asked for the motor
+	std::chrono::high_resolution_clock::time_point m_last_rumble_on{};
 	uint8 m_parser = 0;
 
 	void update_touch(VPADStatus_t& status);

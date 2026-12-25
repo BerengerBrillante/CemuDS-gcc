@@ -154,9 +154,18 @@ void VPADController::update()
 		return;
 
 	std::unique_lock lock(m_rumble_mutex);
+#if __ANDROID__
+	// CemuDS-gcc: games drive the GamePad's motor with short pulses, and it keeps spinning between them. Today's
+	// motors stop dead: they only gave weak ticks at full strength. So the short pauses are not passed on.
+	const auto is_still_spinning = [this] { return now_cached() - m_last_rumble_on < std::chrono::milliseconds(70); };
+#else
+	const auto is_still_spinning = [] { return false; };
+#endif
 	if (m_rumble_queue.empty())
 	{
 		m_parser = 0;
+		if (is_still_spinning())
+			return;
 		lock.unlock();
 
 		stop_rumble();
@@ -172,8 +181,11 @@ void VPADController::update()
 
 	const auto& it = m_rumble_queue.front();
 	if (it[m_parser])
+	{
+		m_last_rumble_on = tick;
 		start_rumble();
-	else
+	}
+	else if (!is_still_spinning())
 		stop_rumble();
 
 	++m_parser;
@@ -416,6 +428,7 @@ void VPADController::clear_rumble()
 		m_rumble_queue.pop();
 
 	m_parser = 0;
+	m_last_rumble_on = {};
 }
 
 bool VPADController::push_rumble(uint8* pattern, uint8 length)
