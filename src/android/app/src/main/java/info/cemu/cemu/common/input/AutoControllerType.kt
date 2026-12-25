@@ -85,6 +85,16 @@ object AutoControllerType {
         else -> null
     }
 
+    /**
+     * Cemu has room for only 7 controllers other than the GamePad, and players 2 to 8 fill it even without
+     * any controller. The player who can give up their place to [player]: the last one with nothing connected.
+     */
+    fun placeToFree(player: Int, types: List<Int>, hasController: (Int) -> Boolean): Int? =
+        types.indices.lastOrNull {
+            it != player && types[it] != EmulatedControllerType.VPAD &&
+                types[it] != EmulatedControllerType.DISABLED && !hasController(it)
+        }
+
     /** Null: only some of the Wii Remotes have a Nunchuk, and nothing says which. */
     fun holdFor(remotes: Int, nunchuks: Int): Int? = when {
         nunchuks == 0 -> WiimoteHold.SIDEWAYS

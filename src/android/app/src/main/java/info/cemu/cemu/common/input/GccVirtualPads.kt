@@ -211,6 +211,8 @@ object GccVirtualPads {
             val player = playerOf(device.name) ?: return@forEach
             if (player >= NativeInput.MAX_CONTROLLERS) return@forEach
             if (NativeInput.isControllerDisabled(player)) {
+                // No place left for this player: Cemu takes 7 controllers besides the GamePad.
+                if (NativeInput.getControllersCount().wpadCount >= NativeInput.MAX_WPAD_CONTROLLERS) return@forEach
                 NativeInput.setControllerType(player, AutoControllerType.startType(player, nameOf(device)))
                 AutoControllerType.setAuto(player, true)
             } else if (NativeInput.getControllerMappings(player).isNotEmpty() &&

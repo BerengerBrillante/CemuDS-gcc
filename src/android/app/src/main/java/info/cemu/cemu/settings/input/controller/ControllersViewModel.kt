@@ -86,6 +86,9 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
     fun setControllerType(controllerType: Int) {
         if (!isControllerTypeAllowed(controllerType) || _controllerType.value == controllerType)
             return
+        if (needsPlace(controllerType)) {
+            NativeInput.setControllerType(playerToFree() ?: return, NativeInput.EmulatedControllerType.DISABLED)
+        }
         _controllerType.value = controllerType
         NativeInput.setControllerType(controllerIndex, controllerType)
         refreshControllerData()
@@ -195,10 +198,25 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
             return currentControllerType == NativeInput.EmulatedControllerType.VPAD || controllersCount.vpadCount < NativeInput.MAX_VPAD_CONTROLLERS
         }
 
-        val isWPAD = currentControllerType != NativeInput.EmulatedControllerType.VPAD
-                && currentControllerType != NativeInput.EmulatedControllerType.DISABLED
+        return !needsPlace(controllerType) || playerToFree() != null
+    }
 
-        return isWPAD || controllersCount.wpadCount < NativeInput.MAX_WPAD_CONTROLLERS
+    /** CemuDS-gcc: every place is taken, often by players who have no controller at all. */
+    private fun needsPlace(controllerType: Int): Boolean {
+        fun isWPAD(type: Int) = type != NativeInput.EmulatedControllerType.VPAD &&
+            type != NativeInput.EmulatedControllerType.DISABLED
+        return isWPAD(controllerType) && !isWPAD(this.controllerType.value) &&
+            controllersCount.wpadCount >= NativeInput.MAX_WPAD_CONTROLLERS
+    }
+
+    private fun playerToFree(): Int? {
+        val connected = _controllers.value.map { "${it.name}: " }
+        return AutoControllerType.placeToFree(
+            controllerIndex,
+            (0 until NativeInput.MAX_CONTROLLERS).map(NativeInput::getControllerType),
+        ) { player ->
+            NativeInput.getControllerMappings(player).values.any { used -> connected.any(used::startsWith) }
+        }
     }
 
     private val _activeController = MutableStateFlow<ActiveController?>(null)

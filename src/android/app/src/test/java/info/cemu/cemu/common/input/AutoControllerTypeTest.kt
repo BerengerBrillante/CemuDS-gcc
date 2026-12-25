@@ -38,4 +38,15 @@ class AutoControllerTypeTest {
         assertEquals(WiimoteHold.WITH_NUNCHUK, AutoControllerType.holdFor(remotes = 1, nunchuks = 1))
         assertNull(AutoControllerType.holdFor(remotes = 2, nunchuks = 1))
     }
+
+    @Test
+    fun theLastPlayerWithoutAControllerGivesUpTheirPlace() {
+        val vpad = info.cemu.cemu.nativeinterface.NativeInput.EmulatedControllerType.VPAD
+        val pro = info.cemu.cemu.nativeinterface.NativeInput.EmulatedControllerType.PRO
+        val types = listOf(vpad) + List(7) { pro }
+        assertEquals(7, AutoControllerType.placeToFree(0, types) { false })
+        assertEquals(5, AutoControllerType.placeToFree(0, types) { it >= 6 })
+        assertEquals(null, AutoControllerType.placeToFree(0, types) { true })
+        assertEquals(6, AutoControllerType.placeToFree(7, types) { false })
+    }
 }
