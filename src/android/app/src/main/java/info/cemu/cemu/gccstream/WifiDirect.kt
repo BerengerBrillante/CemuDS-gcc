@@ -28,6 +28,9 @@ object WifiDirect {
     private const val TAG = "WifiDirect"
     private const val NAME_PREFIX = "DIRECT-CE-"
 
+    /** Every half second: 12 s for a console to accept a password. */
+    private const val JOIN_CHECKS = 24
+
     /** The runtime permission Wi-Fi Direct needs on this Android version. */
     val permission: String =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.NEARBY_WIFI_DEVICES
@@ -167,7 +170,8 @@ object WifiDirect {
         var round = 0
         fun poll() {
             if (!looking) return
-            if (round++ % 10 == 0) m.discoverPeers(c, null)
+            // Looking around would disturb a network being joined.
+            if (!isJoining && round++ % 10 == 0) m.discoverPeers(c, null)
             m.requestPeers(c) { list ->
                 // The consoles that already made their network first.
                 _peers.value = list?.deviceList.orEmpty().sortedByDescending { it.isGroupOwner }
@@ -183,43 +187,93 @@ object WifiDirect {
         m.stopPeerDiscovery(c, null)
     }
 
-    /** Joins the network of [device] with the console's code ([code] null: console without code). */
+    enum class Join { JOINED, REFUSED }
+
+    /** The passwords worth trying before asking anything: the known codes, then none. */
+    fun codesToTry(saved: Int?, last: Int?): List<Int?> = (listOfNotNull(saved, last) + null).distinct()
+
+    /** Grows with each [join], so that an older one stops. */
+    private var joinNumber = 0
+    private var isJoining = false
+
+    /**
+     * Joins the network of [device], trying the password of each of [codes] (null: console without
+     * code). This device cannot know beforehand if the console asks for a code: Wi-Fi Direct only
+     * shows its name.
+     */
     @SuppressLint("MissingPermission")
-    fun join(context: Context, device: WifiP2pDevice, code: Int?, onResult: (String?) -> Unit) {
-        val (m, c) = init(context) ?: run { onResult("Wi-Fi Direct is not available"); return }
-        lastCode = code
-        val config = WifiP2pConfig.Builder()
-            .setNetworkName(networkName(device.deviceName))
-            .setPassphrase(passphrase(code))
-            .enablePersistentMode(false)
-            .build()
-        fun connect() {
-            Log.i(TAG, "joining ${networkName(device.deviceName)}")
+    fun join(context: Context, device: WifiP2pDevice, codes: List<Int?>, onResult: (Join) -> Unit) {
+        val (m, c) = init(context) ?: run { onResult(Join.REFUSED); return }
+        val number = ++joinNumber
+        val name = networkName(device.deviceName)
+        isJoining = true
+
+        fun finish(result: Join) {
+            isJoining = false
+            onResult(result)
+        }
+
+        // A device still in a network (an old one of its own, or a refused try) cannot join another.
+        fun whenAlone(attempts: Int, then: () -> Unit) {
+            m.requestGroupInfo(c) { group ->
+                if (group == null || attempts == 0) then()
+                else handler.postDelayed({ whenAlone(attempts - 1, then) }, 300)
+            }
+        }
+
+        fun leave(then: () -> Unit) {
+            _network.value = null
+            m.cancelConnect(c, null)
+            m.removeGroup(c, null)
+            handler.postDelayed({ whenAlone(10, then) }, 300)
+        }
+
+        fun attempt(index: Int) {
+            if (number != joinNumber) return
+            if (index >= codes.size) {
+                Log.i(TAG, "$name: every password refused")
+                finish(Join.REFUSED)
+                return
+            }
+            val code = codes[index]
+            Log.i(TAG, "joining $name, ${if (code == null) "without" else "with a"} code")
+            val config = WifiP2pConfig.Builder()
+                .setNetworkName(name)
+                .setPassphrase(passphrase(code))
+                .enablePersistentMode(false)
+                .build()
+
+            fun next() = leave { attempt(index + 1) }
+
+            fun waitForNetwork(checks: Int) {
+                if (number != joinNumber) return
+                m.requestConnectionInfo(c) { info ->
+                    when {
+                        number != joinNumber -> {}
+                        info != null && info.groupFormed && !info.isGroupOwner -> {
+                            Log.i(TAG, "joined $name")
+                            lastCode = code
+                            finish(Join.JOINED)
+                        }
+                        checks == 0 -> next()
+                        else -> handler.postDelayed({ waitForNetwork(checks - 1) }, 500)
+                    }
+                }
+            }
             m.connect(c, config, object : WifiP2pManager.ActionListener {
-                override fun onSuccess() = onResult(null)
-                override fun onFailure(reason: Int) = onResult("Wi-Fi Direct refused (${reasonText(reason)})")
+                override fun onSuccess() = waitForNetwork(JOIN_CHECKS)
+                override fun onFailure(reason: Int) {
+                    Log.i(TAG, "join refused: ${reasonText(reason)}")
+                    next()
+                }
             })
         }
-        // A device that still has its own network (an old one, forgotten) cannot join another, and
-        // would look for the console at its own address, 192.168.49.1.
-        fun connectOnceAlone(attempts: Int) {
-            m.requestGroupInfo(c) { group ->
-                if (group == null || attempts == 0) connect()
-                else handler.postDelayed({ connectOnceAlone(attempts - 1) }, 300)
-            }
-        }
-        m.requestGroupInfo(c) { group ->
-            if (group == null) {
-                connect()
-            } else {
-                Log.i(TAG, "leaving ${group.networkName} first")
-                _network.value = null
-                m.removeGroup(c, object : WifiP2pManager.ActionListener {
-                    override fun onSuccess() = connectOnceAlone(10)
-                    override fun onFailure(reason: Int) = connect()
-                })
-            }
-        }
+        leave { attempt(0) }
+    }
+
+    /** The password comes from the code: a network already made is made again with the new one. */
+    fun renewNetwork(context: Context) {
+        if (_network.value != null) createNetwork(context)
     }
 
     private fun reasonText(reason: Int) = when (reason) {

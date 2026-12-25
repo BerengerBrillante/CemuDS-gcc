@@ -109,7 +109,7 @@ fun PlayWithoutWifiSection() {
 
 /** On the device that plays: the consoles nearby over Wi-Fi Direct, a tap to join one. */
 @Composable
-fun WifiDirectConsoles() {
+fun WifiDirectConsoles(savedCode: (consoleName: String) -> Int?) {
     val context = LocalContext.current
     val peers by WifiDirect.peers.collectAsState()
     var looking by remember { mutableStateOf(false) }
@@ -117,16 +117,30 @@ fun WifiDirectConsoles() {
     var joining by remember { mutableStateOf<WifiP2pDevice?>(null) }
     joining?.let { device ->
         JoinCodeDialog(
-            consoleName = device.deviceName,
+            consoleName = WifiDirect.networkName(device.deviceName),
             onDismiss = { joining = null },
             onJoin = { code ->
                 joining = null
-                message = tr("Joining {0}…", device.deviceName)
-                WifiDirect.join(context, device, code) { error ->
-                    message = error ?: tr("Joined. The console appears above in a few seconds.")
+                message = tr("Joining {0}…", WifiDirect.networkName(device.deviceName))
+                WifiDirect.join(context, device, listOf(code)) { result ->
+                    message = if (result == WifiDirect.Join.JOINED) tr("Joined. The console appears above in a few seconds.")
+                    else tr("Could not join this network. Check the code, or disconnect this device from its current Wi-Fi and try again.")
                 }
             },
         )
+    }
+    // The code is only asked when the known ones, and none at all, were refused.
+    fun join(device: WifiP2pDevice) {
+        message = tr("Joining {0}…", WifiDirect.networkName(device.deviceName))
+        val codes = WifiDirect.codesToTry(savedCode(device.deviceName), WifiDirect.lastCode)
+        WifiDirect.join(context, device, codes) { result ->
+            if (result == WifiDirect.Join.JOINED) {
+                message = tr("Joined. The console appears above in a few seconds.")
+            } else {
+                message = null
+                joining = device
+            }
+        }
     }
     val look = rememberWithWifiDirectPermission(onRefused = { message = tr("Permission refused.") }) {
         looking = true
@@ -146,10 +160,15 @@ fun WifiDirectConsoles() {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { joining = device }
+                        .clickable { join(device) }
                         .padding(12.dp),
                 ) {
-                    Text(device.deviceName, style = MaterialTheme.typography.titleLarge)
+                    // The network's name, as the console shows it.
+                    if (device.isGroupOwner) {
+                        Text(WifiDirect.networkName(device.deviceName), style = MaterialTheme.typography.titleLarge)
+                    } else {
+                        Text(device.deviceName + "  (" + tr("no network made yet") + ")")
+                    }
                 }
             }
         }
@@ -179,9 +198,9 @@ private fun qrBitmap(text: String): ImageBitmap {
     return bitmap.asImageBitmap()
 }
 
-/** The console's code opens its network (and then pairs). Empty: a console without code. */
+/** The console's code opens its network (and then pairs). */
 @Composable
-private fun JoinCodeDialog(consoleName: String, onDismiss: () -> Unit, onJoin: (Int?) -> Unit) {
+private fun JoinCodeDialog(consoleName: String, onDismiss: () -> Unit, onJoin: (Int) -> Unit) {
     var code by remember { mutableStateOf("") }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
@@ -206,8 +225,8 @@ private fun JoinCodeDialog(consoleName: String, onDismiss: () -> Unit, onJoin: (
             ) { Text(tr("Join")) }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = { onJoin(null) }) {
-                Text(tr("Console without code"))
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                Text(tr("Cancel"))
             }
         },
     )

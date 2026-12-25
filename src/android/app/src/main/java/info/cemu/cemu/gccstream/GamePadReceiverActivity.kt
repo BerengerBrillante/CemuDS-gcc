@@ -87,6 +87,9 @@ class GamePadReceiverActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         player = prefs().getInt(PREF_PLAYER, 0).coerceIn(0, 7)
         sensors.strength = prefs().getFloat(PREF_VIBRATION, 1f)
+        touchMode = TouchControlsMode.of(prefs().getInt(PREF_TOUCH_CONTROLS, 0))
+        hasController = ReceiverTouchControls.hasController()
+        getSystemService(android.hardware.input.InputManager::class.java)?.registerInputDeviceListener(controllerWatcher, null)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.getInsetsController(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
@@ -116,6 +119,7 @@ class GamePadReceiverActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        getSystemService(android.hardware.input.InputManager::class.java)?.unregisterInputDeviceListener(controllerWatcher)
         GamePadStreamSettings.wifiLock?.release()
         sensors.stop()
         receiver?.stop()
@@ -202,7 +206,7 @@ class GamePadReceiverActivity : ComponentActivity() {
                         Text(tr("Anybody on this network can then watch the screen and touch it."))
                         FoundConsoles(consoles.filter { !it.needsCode })
                     }
-                    ConnectionFrame(tr("No Wi-Fi around?")) { WifiDirectConsoles() }
+                    ConnectionFrame(tr("No Wi-Fi around?")) { WifiDirectConsoles(::savedCode) }
                 },
                 right = {
                     ConnectionFrame(tr("With a pairing code")) {
@@ -211,6 +215,10 @@ class GamePadReceiverActivity : ComponentActivity() {
                     }
                     ConnectionFrame(tr("Console's address")) {
                         Text(tr("Shown on the console, under Wii U GamePad."))
+                        val own = LocalNetworks.all().filter { !it.isWifiDirect }.map { it.address.hostAddress }
+                        if (consoles.isEmpty() && own.isNotEmpty()) {
+                            Text(tr("This device's address: {0}. Both devices must be on the same network: their addresses start the same way.", own.joinToString(", ")))
+                        }
                         typedAddress?.hostAddress?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
                         typedProblem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         Button(onClick = { showAddressDialog = true }) { Text(tr("Enter the console's address")) }
@@ -337,6 +345,53 @@ class GamePadReceiverActivity : ComponentActivity() {
                     }
                 },
             )
+            if (touchMode.isShown(hasController)) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { context -> ReceiverTouchControls(context, touchListener).also { touchControls = it } },
+                    update = { it.setImageSize(s.width, s.height) },
+                    onRelease = { if (touchControls === it) touchControls = null },
+                )
+            }
+        }
+    }
+
+    // ---- Touch controls, for a device without a controller ----
+
+    private var touchControls: ReceiverTouchControls? = null
+    private var hasController by mutableStateOf(true)
+    private var touchMode by mutableStateOf(TouchControlsMode.AUTOMATIC)
+
+    private val controllerWatcher = object : android.hardware.input.InputManager.InputDeviceListener {
+        override fun onInputDeviceAdded(id: Int) { hasController = ReceiverTouchControls.hasController() }
+        override fun onInputDeviceRemoved(id: Int) { hasController = ReceiverTouchControls.hasController() }
+        override fun onInputDeviceChanged(id: Int) { hasController = ReceiverTouchControls.hasController() }
+    }
+
+    private val touchListener = object : ReceiverTouchControls.Listener {
+        override fun onButton(keyCode: Int, down: Boolean) {
+            setButton(keyCode, down)
+        }
+
+        override fun onStick(axis: Int, x: Float, y: Float) {
+            axes[axis] = x
+            axes[axis + 1] = y
+            receiver?.sendInput(buttons, axes)
+        }
+
+        override fun onReleaseAll() {
+            buttons = 0
+            axes.fill(0f)
+            receiver?.sendInput(buttons, axes)
+        }
+
+        override fun onScreen(action: Int, x: Float, y: Float) {
+            if (!touchLocked) receiver?.sendTouch(action, x, y)
+        }
+
+        override fun onMenu() {
+            menuPage = MenuPage.MAIN
+            menuOpen = true
         }
     }
 
@@ -448,8 +503,10 @@ class GamePadReceiverActivity : ComponentActivity() {
     private fun prefs() = getSharedPreferences("gcc_gamepad_receiver", Context.MODE_PRIVATE)
 
     // Remembered per console name: Android may change the address, the name stays.
-    private fun savedCode(console: StreamingConsole): Int? =
-        prefs().getInt("code_" + console.name, 0).takeIf { it in 100000..999999 }
+    private fun savedCode(console: StreamingConsole): Int? = savedCode(console.name)
+
+    private fun savedCode(consoleName: String): Int? =
+        prefs().getInt("code_" + consoleName, 0).takeIf { it in 100000..999999 }
 
     private fun saveCode(console: StreamingConsole, code: Int) =
         prefs().edit().putInt("code_" + console.name, code).apply()
@@ -469,7 +526,10 @@ class GamePadReceiverActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) heldButtons.releaseAll()
+        if (!hasFocus) {
+            heldButtons.releaseAll()
+            touchControls?.releaseAll()
+        }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -548,9 +608,19 @@ class GamePadReceiverActivity : ComponentActivity() {
 
     /** Two quick taps with two fingers, as on the console. */
     private val doubleTap = TwoFingerDoubleTap { swapScreens() }
+    private var fingerOnControls = false
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        if (state is State.Playing && !menuOpen) doubleTap.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) fingerOnControls = false
+        if (event.actionMasked == MotionEvent.ACTION_DOWN || event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
+            touchControls?.let { controls ->
+                val place = IntArray(2).also(controls::getLocationInWindow)
+                val i = event.actionIndex
+                if (controls.isOnControl(event.getX(i) - place[0], event.getY(i) - place[1])) fingerOnControls = true
+            }
+        }
+        // Two thumbs on the buttons are not the gesture.
+        if (state is State.Playing && !menuOpen && !fingerOnControls) doubleTap.onTouchEvent(event)
         return super.dispatchTouchEvent(event)
     }
 
@@ -846,6 +916,20 @@ class GamePadReceiverActivity : ComponentActivity() {
                             MenuItem(tr("Player {0}", player + 1), onClick = { askPlayer = true }) {
                                 Text(tr("Change the player this GamePad plays as"), style = MaterialTheme.typography.bodySmall)
                             }
+                            MenuItem(tr("Touch controls")) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf(tr("Automatic"), tr("Always"), tr("Never")).forEachIndexed { i, label ->
+                                        Choice(label, i == touchMode.ordinal) {
+                                            touchMode = TouchControlsMode.of(i)
+                                            prefs().edit().putInt(PREF_TOUCH_CONTROLS, i).apply()
+                                        }
+                                    }
+                                }
+                                Text(
+                                    tr("Automatic: shown when no controller is connected"),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
                             MenuItem(tr("Recenter the motion"), onClick = {
                                 receiver?.sendCommand(GamePadStreamServer.CMD_RECENTER, 0)
                                 menuOpen = false
@@ -936,6 +1020,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         private const val PREF_PLAYER = "player"
         private const val PREF_VIBRATION = "menu_vibration"
         private const val PREF_SENSITIVITY = "menu_motion_sensitivity"
+        private const val PREF_TOUCH_CONTROLS = "menu_touch_controls"
         private const val PREF_VOLUME = "menu_pad_volume"
         private const val DEFAULT_VOLUME = 50
         private const val PREF_QUALITY = "menu_quality"

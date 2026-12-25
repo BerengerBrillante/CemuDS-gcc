@@ -29,6 +29,7 @@ import info.cemu.cemu.common.ui.localization.tr
  */
 @Composable
 fun StreamOutSettings() {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var isWithoutCode by rememberSaveable { mutableStateOf(GamePadStreamSettings.isWithoutCode()) }
     var code by rememberSaveable { mutableStateOf(GamePadStreamSettings.code()) }
 
@@ -57,6 +58,7 @@ fun StreamOutSettings() {
                     onCheckedChanged = {
                         isWithoutCode = it
                         GamePadStreamSettings.setWithoutCode(it)
+                        WifiDirect.renewNetwork(context)
                     },
                 )
             }
@@ -68,7 +70,10 @@ fun StreamOutSettings() {
                     Text(tr("Turn off \"Without pairing code\" to ask for a code."))
                 } else {
                     Text(tr("Pairing code: {0}", code.toString()), style = MaterialTheme.typography.titleLarge)
-                    Button(onClick = { code = GamePadStreamSettings.newCode() }) { Text(tr("New code")) }
+                    Button(onClick = {
+                        code = GamePadStreamSettings.newCode()
+                        WifiDirect.renewNetwork(context)
+                    }) { Text(tr("New code")) }
                 }
             }
             ConnectionFrame(tr("Console's address")) {
