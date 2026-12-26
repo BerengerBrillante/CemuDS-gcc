@@ -362,7 +362,7 @@ private fun TitleInsideCard(game: Game, display: GameListDisplay) {
     }
 }
 
-/** See [CarouselShape]. Only the game in the middle has its name written. */
+/** See [CarouselShape]. Only the game in the middle has its name written, whatever the titles option. */
 @Composable
 private fun GameCarousel(games: List<Game>, display: GameListDisplay, entry: GameEntry) {
     val state = rememberLazyListState()
@@ -375,7 +375,7 @@ private fun GameCarousel(games: List<Game>, display: GameListDisplay, entry: Gam
         }
     }
     BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val nameHeight = if (display.showTitles) 72.dp else 0.dp
+        val nameHeight = 64.dp
         val height = ((maxHeight - nameHeight) * 0.88f).coerceIn(140.dp, 380.dp)
         val width = if (display.picture == GamePicture.ICON) height else height / BOX_RATIO
         val small = (width.value * CarouselShape.SMALL).toInt()
@@ -410,21 +410,19 @@ private fun GameCarousel(games: List<Game>, display: GameListDisplay, entry: Gam
                     entry(game, shape) { GameIconWithFavorite(game, small, display.picture) }
                 }
             }
-            if (display.showTitles) {
-                Crossfade(
-                    targetState = games.getOrNull(middle)?.name ?: "",
-                    animationSpec = tween(150),
-                    label = "name",
-                ) { name ->
-                    Text(
-                        modifier = Modifier.fillMaxWidth().height(nameHeight).padding(top = 16.dp, start = 24.dp, end = 24.dp),
-                        text = name,
-                        style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+            Crossfade(
+                targetState = games.getOrNull(middle)?.name ?: "",
+                animationSpec = tween(150),
+                label = "name",
+            ) { name ->
+                Text(
+                    modifier = Modifier.fillMaxWidth().height(nameHeight).padding(top = 16.dp, start = 24.dp, end = 24.dp),
+                    text = name,
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
