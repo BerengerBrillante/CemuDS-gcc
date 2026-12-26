@@ -1,47 +1,82 @@
-# **Cemu - Wii U emulator**
+# CemuDS: Wii U on Android, made for two screens
 
-[![Build Process](https://github.com/cemu-project/Cemu/actions/workflows/build.yml/badge.svg)](https://github.com/cemu-project/Cemu/actions/workflows/build.yml)
-[![Discord](https://img.shields.io/discord/286429969104764928?label=Cemu&logo=discord&logoColor=FFFFFF)](https://discord.gg/5psYsup)
+CemuDS is a Wii U emulator for Android, based on [Cemu](https://github.com/cemu-project/Cemu). It is made for
+consoles with two screens (AYN Thor, Odin 2 with its second screen) and for playing with several devices: another
+console or a phone can become the Wii U GamePad, with its picture, sound, touch, motion and vibration.
 
-This is the code repository of Cemu, a Wii U emulator that is able to run most Wii U games and homebrew in a playable state.
-It's written in C/C++ and is being actively developed with new features and fixes.
+It installs next to Cemu and does not replace it.
 
-Cemu is currently only available for 64-bit Windows, Linux & macOS devices.
+**[Download the latest version](https://github.com/BerengerBrillante/CemuDS-gcc/releases/latest)** ·
+[Changelog](/CHANGELOG.md)
 
-### Links:
- - [Open Source Announcement](https://www.reddit.com/r/cemu/comments/wwa22c/cemu_20_announcement_linux_builds_opensource_and/)
- - [Official Website](https://cemu.info)
- - [Compatibility List/Wiki](https://wiki.cemu.info/wiki/Main_Page)
- - [Official Subreddit](https://reddit.com/r/Cemu)
- - [Official Discord](https://discord.gg/5psYsup)
- - [Setup Guide](https://cemu.cfw.guide)
+You need a 64-bit ARM device with Android 11 or later, and your own games.
 
-#### Other relevant repositories:
- - [Cemu-Language](https://github.com/cemu-project/Cemu-Language)
- - [Cemu's Community Graphic Packs](https://github.com/cemu-project/cemu_graphic_packs)
+| Settings | The eight players | A player's page |
+|:---:|:---:|:---:|
+| ![CemuDS settings, in two columns](docs/cemuds/settings.png) | ![The eight players and their controllers](docs/cemuds/controls.png) | ![Vibration and motion of a player](docs/cemuds/player.png) |
 
-## Download
+## What CemuDS adds
 
-You can download the latest Cemu releases for Windows, Linux and Mac from the [GitHub Releases](https://github.com/cemu-project/Cemu/releases/). For Linux you can also find Cemu on [Flathub](https://flathub.org/apps/info.cemu.Cemu).
+Compared with the Android version by SapphireRhodonite, **0.5.2** (July 2026), which CemuDS includes.
 
-On Windows, Cemu is available both as an installer and in a portable format, where no installation is required besides extracting it in a safe place.
+| | SapphireRhodonite 0.5.2 | CemuDS |
+|---|:---:|:---:|
+| **Screens** | | |
+| GamePad on a second screen, screens swapped | ✓ | ✓ |
+| The second screen is found and used by itself | | ✓ |
+| Two-finger double tap to swap the screens | | ✓ |
+| **The GamePad on another device** | | |
+| Picture, touch, buttons, motion, vibration and sound over Wi-Fi | | ✓ |
+| Wi-Fi Direct and phone hotspot, without a router | | ✓ |
+| Several devices, one per player, each with its part of a split screen | | ✓ |
+| 480p, 720p or 1080p | | ✓ |
+| Touch controls on a phone without a controller | | ✓ |
+| **Controllers** | | |
+| Motion and vibration | ✓ | ✓ |
+| Each controller keeps its own motion and vibration for its player | | ✓ |
+| Motion centre, kept for each game, and motion sensitivity | | ✓ |
+| Wii Remote: choose how it is held (Nunchuk, upright, sideways) | | ✓ |
+| Controller type chosen from what the controller can do | | ✓ |
+| Gaming Control Center controllers go to players 1 to 8 by themselves | | ✓ |
+| Blow into the microphone | | ✓ |
+| **Saves** | | |
+| Choose where the saves are, with automatic sync | ✓ | ✓ |
+| Export to and import from Gaming Control Center, most recent file kept | | ✓ |
+| **Games** | | |
+| Official Cemu changes up to 22 December 2026 | | ✓ |
+| The Amazing Spider-Man 2: the GamePad screen is no longer black | | ✓ |
+| Rayman Legends: no freeze in the videos, tilting works | | ✓ |
+| The processor rests when the game has nothing to do: less heat | | ✓ |
+| **Interface** | | |
+| Boxes from ScreenScraper.fr in the games list | | ✓ |
+| Settings redone, in two columns | | ✓ |
 
-The native macOS build is currently purely experimental and should not be considered stable or ready for issue-free gameplay. There are also known issues with degraded performance due to the use of MoltenVK and Rosetta for ARM Macs. We appreciate your patience while we improve Cemu for macOS.
+Some things work differently: the menu entries "External PAD screen" and "Replace TV with PAD" are gone, because the
+second screen is found by itself, and motion is always on during a game.
 
-Pre-2.0 releases can be found on Cemu's [changelog page](https://cemu.info/changelog.html).
+This table was checked in the code of both versions on 26 December 2026.
 
-## Build Instructions
+## Thanks
 
-To compile Cemu yourself on Windows, Linux or macOS, view [BUILD.md](/BUILD.md).
+CemuDS would not exist without:
 
-## Issues
+- [Cemu](https://github.com/cemu-project/Cemu), the emulator itself, by Exzap, Petergov and its contributors;
+- [SSimco](https://github.com/SSimco/Cemu), who brought Cemu to Android;
+- [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu), for the second screen, the swapped screens, and the
+  choice of the saves folder with its sync.
 
-Issues with the emulator should be filed using [GitHub Issues](https://github.com/cemu-project/Cemu/issues).  
-The old bug tracker can be found at [bugs.cemu.info](https://bugs.cemu.info) and still contains relevant issues and feature suggestions.
+The code that CemuDS adds is written with the help of Claude (Anthropic).
 
-## Contributing
+## Problems
 
-If you want to contribute you can take a look at our [contribution guidelines](/CONTRIBUTING.md).
+CemuDS is not an official version of Cemu: please do not report its problems to the Cemu team.
+
+## Build
+
+The Android project is in `src/android`. For the desktop versions, see [BUILD.md](/BUILD.md).
 
 ## License
-Cemu is licensed under [Mozilla Public License 2.0](/LICENSE.txt). Exempt from this are all files in the dependencies directory for which the licenses of the original code apply as well as some individual files in the src folder, as specified in those file headers respectively.
+
+Cemu is licensed under [Mozilla Public License 2.0](/LICENSE.txt). Exempt from this are all files in the dependencies
+directory for which the licenses of the original code apply as well as some individual files in the src folder, as
+specified in those file headers respectively.
