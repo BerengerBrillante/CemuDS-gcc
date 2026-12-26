@@ -5,7 +5,7 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
-## 0.3.2 (in progress)
+## 0.3.2 (26 December 2026)
 
 - Less heat for the same speed: the main emulated core now rests briefly when it has nothing to do, instead of checking non-stop. On an AYN Thor its load went from 100 % to about 30 % in Donkey Kong Country: Tropical Freeze and 73 % in FAST Racing NEO, still at 60 frames per second.
 - Your own controller settings come back when Gaming Control Center is stopped, even in the middle of a game. What you change while it runs is kept apart, for the next time. A player 1 who never had settings of their own plays with the console's buttons.
