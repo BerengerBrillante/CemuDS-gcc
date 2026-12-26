@@ -116,6 +116,12 @@ namespace coreinit
 			return currentTick >= g_soonestAlarm;
 		}
 
+		// zero when no alarm was ever created
+		static uint64 getSoonestAlarmTick()
+		{
+			return g_soonestAlarm;
+		}
+
         static void Reset()
         {
             g_activeAlarmList.clear();
@@ -171,6 +177,20 @@ namespace coreinit
 		__OSLockScheduler();
 		OSHostAlarm::updateAlarms(currentTick);
 		__OSUnlockScheduler();
+	}
+
+	uint32 alarm_getMicrosecondsUntilNext(uint32 maxMicroseconds)
+	{
+		const uint64 soonestTick = OSHostAlarm::getSoonestAlarmTick();
+		if (soonestTick == 0)
+			return maxMicroseconds;
+		const uint64 currentTick = coreinit::OSGetTime();
+		if (currentTick >= soonestTick)
+			return 0;
+		const uint64 remainingTicks = soonestTick - currentTick;
+		if (remainingTicks >= (uint64)maxMicroseconds * ESPRESSO_TIMER_CLOCK / 1000000ull)
+			return maxMicroseconds;
+		return (uint32)(remainingTicks * 1000000ull / ESPRESSO_TIMER_CLOCK);
 	}
 
 	/* alarm API */

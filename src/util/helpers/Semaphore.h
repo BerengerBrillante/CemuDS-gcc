@@ -112,6 +112,14 @@ public:
 			m_condition.wait(lock);
 	}
 
+	// returns early when the count becomes non-zero, may also wake up spuriously
+	void waitUntilNonZeroFor(std::chrono::microseconds timeout)
+	{
+		std::unique_lock lock(m_mutex);
+		if (m_count == 0)
+			m_condition.wait_for(lock, timeout);
+	}
+
 	bool isZero() const
 	{
 		return m_count == 0;

@@ -1,3 +1,6 @@
+#ifdef __ANDROID__
+#include <sys/system_properties.h>
+#endif
 #include "Cafe/OS/common/OSCommon.h"
 #include "Cafe/HW/Espresso/PPCCallback.h"
 #include "Cafe/OS/RPL/rpl.h"
@@ -1233,6 +1236,27 @@ namespace coreinit
 
 	Fiber* g_idleLoopFiber[3]{};
 
+#ifdef __ANDROID__
+	// The main core also polls the audio (every 3ms) and the alarms, so it can't sleep until a thread is runnable like the
+	// other cores. But polling without a pause keeps a CPU core at 100%, which heats the console and drains its battery.
+	// Sleep a little between two checks. A thread that becomes runnable still wakes the core up at once
+	static void __OSMainCoreIdleWait(sint32 coreIndex)
+	{
+		constexpr uint32 kMaxWait = 250; // in microseconds
+		constexpr uint32 kWakeUpMargin = 80; // the host may wake us up this much too late
+		static const bool s_isDisabled = []() {
+			char value[PROP_VALUE_MAX]{};
+			return __system_property_get("debug.cemuds.idlespin", value) > 0 && value[0] == '1';
+		}();
+		if (s_isDisabled)
+			return;
+		const uint32 untilAlarm = alarm_getMicrosecondsUntilNext(kMaxWait + kWakeUpMargin);
+		if (untilAlarm <= kWakeUpMargin * 2)
+			return; // too close, keep polling to be on time
+		g_coreRunQueueThreadCount[coreIndex].waitUntilNonZeroFor(std::chrono::microseconds(untilAlarm - kWakeUpMargin));
+	}
+#endif
+
 	// idle fiber per core if no thread is runnable
 	// this is necessary since we can't block in __OSThreadSwitchToNext() (__OSStoreThread + thread switch must happen inside same scheduler lock)
 	void __OSThreadCoreIdle(void* unusedParam)
@@ -1258,6 +1282,10 @@ namespace coreinit
 				__OSCheckSystemEvents();
 				if(g_isMulticoreMode == false)
 					coreIndex = (coreIndex + 1) % 3;
+#ifdef __ANDROID__
+				else
+					__OSMainCoreIdleWait(coreIndex);
+#endif
 			}
 			else
 			{

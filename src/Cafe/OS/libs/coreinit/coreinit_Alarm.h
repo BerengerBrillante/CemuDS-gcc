@@ -62,6 +62,8 @@ namespace coreinit
 	void OSAlarm_Shutdown();
 
 	void alarm_update();
+	// time until the next alarm, at most maxMicroseconds. Zero if one is due
+	uint32 alarm_getMicrosecondsUntilNext(uint32 maxMicroseconds);
 
 	void MapAlarmExports();
 	void InitializeAlarm();
