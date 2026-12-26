@@ -34,6 +34,11 @@ class EmulatedControllerManager
 	// CemuDS-gcc: see InputManager::lend_player.
 	void SetLent(bool isLent);
 
+	// CemuDS-gcc: a second profile for the same player, kept under another name next to its own.
+	bool StashProfile(std::string_view name);
+	// Uses the profile kept under this name, or reads the player's own file again without a name.
+	bool RestoreProfile(std::string_view name);
+
 	EmulatedControllerPtr GetControllerPtr() const;
 
 	void ClearMapping(uint64 mapping);

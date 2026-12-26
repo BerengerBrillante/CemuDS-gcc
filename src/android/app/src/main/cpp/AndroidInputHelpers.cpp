@@ -147,6 +147,57 @@ void EmulatedControllerManager::SetLent(bool isLent)
 	m_emulatedController = inputManager.get_controller(m_index);
 }
 
+static ControllerPtr FindDeviceController(const EmulatedControllerPtr& emulatedController)
+{
+	if (!emulatedController)
+		return {};
+	for (const auto& controller : emulatedController->get_controllers())
+	{
+		if (controller->api() == InputAPI::Device)
+			return controller;
+	}
+	return {};
+}
+
+bool EmulatedControllerManager::StashProfile(std::string_view name)
+{
+	auto& inputManager = InputManager::instance();
+	if (!m_emulatedController || inputManager.is_player_lent(m_index) || inputManager.is_gameprofile_set(m_index))
+		return false;
+	const bool isSaved = inputManager.save(m_index, name);
+	inputManager.clear_profile_name(m_index);
+	return isSaved;
+}
+
+bool EmulatedControllerManager::RestoreProfile(std::string_view name)
+{
+	auto& inputManager = InputManager::instance();
+	if (inputManager.is_player_lent(m_index) || inputManager.is_gameprofile_set(m_index))
+		return false;
+	const auto previous = inputManager.get_controller(m_index);
+	if (!inputManager.load(m_index, name))
+		return false;
+	auto restored = inputManager.get_controller(m_index);
+	if (!restored)
+	{
+		// no place left for this type
+		if (previous)
+			inputManager.set_controller(previous);
+		return false;
+	}
+	if (!name.empty())
+	{
+		inputManager.clear_profile_name(m_index);
+		// only one player has the console's motion and touch screen: this does not change here
+		while (const auto device = FindDeviceController(restored))
+			restored->remove_controller(device);
+		if (const auto device = FindDeviceController(previous))
+			restored->add_controller(device);
+	}
+	m_emulatedController = restored;
+	return true;
+}
+
 EmulatedControllerPtr EmulatedControllerManager::GetControllerPtr() const
 {
 	return m_emulatedController;

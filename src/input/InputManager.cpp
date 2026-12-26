@@ -581,6 +581,18 @@ void InputManager::return_player(size_t player_index)
 	sort_wpads();
 }
 
+bool InputManager::is_player_lent(size_t player_index) const
+{
+	std::shared_lock lock(m_mutex);
+	return m_lent[player_index].guest != nullptr;
+}
+
+void InputManager::clear_profile_name(size_t player_index)
+{
+	if (const auto controller = get_controller(player_index))
+		controller->m_profile_name = "default";
+}
+
 std::shared_ptr<VPADController> InputManager::get_vpad_controller(size_t index) const
 {
 	if (index >= m_vpad.size())

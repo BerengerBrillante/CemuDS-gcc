@@ -5,14 +5,18 @@ import android.hardware.input.InputManager
 import info.cemu.cemu.common.android.inputdevice.listGameControllers
 import info.cemu.cemu.common.input.GccVirtualPads
 import info.cemu.cemu.common.input.InputDeviceListener
+import info.cemu.cemu.common.input.PlayerProfiles
 import info.cemu.cemu.nativeinterface.NativeInput
 
 class NativeInputDeviceListener(private val context: Context) {
     private val inputManager
         get() = context.getSystemService(Context.INPUT_SERVICE) as InputManager?
 
+    private val onGccGone = Runnable { refreshControllers() }
+
     private fun refreshControllers() {
         val gameControllers = listGameControllers()
+        val hasChanged = PlayerProfiles.update(gameControllers, onGccGone)
         GccVirtualPads.updateStandIn(gameControllers)
         InputHandler.onControllersChanged(gameControllers.map { GccVirtualPads.stableDescriptor(it) })
 
@@ -21,6 +25,7 @@ class NativeInputDeviceListener(private val context: Context) {
         GccVirtualPads.applyDefaults()
         GccVirtualPads.bindPlayers(gameControllers)
         info.cemu.cemu.common.input.AutoControllerType.onControllersChanged()
+        if (hasChanged) ControllerMotionHandler.onAssignmentsChanged()
     }
 
     private val listener = object : InputDeviceListener {
@@ -34,5 +39,6 @@ class NativeInputDeviceListener(private val context: Context) {
 
     fun unregister() {
         inputManager?.unregisterInputDeviceListener(listener)
+        PlayerProfiles.cancel(onGccGone)
     }
 }

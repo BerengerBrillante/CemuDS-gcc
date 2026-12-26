@@ -126,6 +126,7 @@ class ControllersViewModel(val controllerIndex: Int) : ViewModel() {
     fun refreshAvailableControllers(): Boolean {
         val gameControllers = listGameControllers()
         // CemuDS-gcc: the GCC pads get their default mapping here too, not only in a game.
+        info.cemu.cemu.common.input.PlayerProfiles.update(gameControllers)
         GccVirtualPads.bindPlayers(gameControllers)
         _controllerType.value = NativeInput.getControllerType(controllerIndex)
         _isAutoType.value = AutoControllerType.isAuto(controllerIndex)

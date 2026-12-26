@@ -353,4 +353,12 @@ object NativeInput {
 
     @JvmStatic
     external fun saveInputs()
+
+    /** CemuDS-gcc: keeps a copy of this player's controller, type and buttons under [name]. */
+    @JvmStatic
+    external fun stashProfile(index: Int, name: String): Boolean
+
+    /** CemuDS-gcc: uses the copy kept under [name]. Empty: reads the player's own file again. */
+    @JvmStatic
+    external fun restoreProfile(index: Int, name: String): Boolean
 }

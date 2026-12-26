@@ -147,7 +147,10 @@ fun ControlsScreen(
     goToInputSettings: (() -> Unit)?,
     navigateBack: () -> Unit,
 ) {
-    remember { GccVirtualPads.applyDefaults() }
+    remember {
+        info.cemu.cemu.common.input.PlayerProfiles.update(info.cemu.cemu.common.android.inputdevice.listGameControllers())
+        GccVirtualPads.applyDefaults()
+    }
     var gcc by remember { mutableStateOf(GccVirtualPads.isEnabled()) }
     val players: Array<@Composable (Modifier) -> Unit> = Array(NativeInput.MAX_CONTROLLERS) { index ->
         { m: Modifier ->

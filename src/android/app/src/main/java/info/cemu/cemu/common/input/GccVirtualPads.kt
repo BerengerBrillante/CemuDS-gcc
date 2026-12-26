@@ -116,7 +116,7 @@ object GccVirtualPads {
     /** During a game only, at each change of controllers. The saved mappings never change. */
     fun updateStandIn(controllers: List<InputDevice>) {
         val id = if (!isEnabled()) null else standIn(
-            controllers.map { Pad(it.id, it.name ?: "", !it.isExternal && isGamepad(it)) },
+            controllers.map { Pad(it.id, it.name ?: "", isBuiltIn(it)) },
             (0 until NativeInput.MAX_CONTROLLERS).map { NativeInput.getControllerMappings(it).values },
         )
         if (id == standInId) return
@@ -161,6 +161,9 @@ object GccVirtualPads {
         InputDevice.getDeviceIds()
             .filter { it != device?.id }
             .mapNotNull { InputDevice.getDevice(it) }
+
+    /** The console's own buttons, as its firmware gives them. */
+    fun isBuiltIn(device: InputDevice) = !device.isExternal && playerOf(device.name) == null && isGamepad(device)
 
     private fun isGamepad(device: InputDevice) =
         device.sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD

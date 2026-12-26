@@ -46,6 +46,9 @@ public:
 	// device), then its own controller again. Nothing is saved nor deleted.
 	void lend_player(size_t player_index);
 	void return_player(size_t player_index);
+	bool is_player_lent(size_t player_index) const;
+	// The copies of a profile (see EmulatedControllerManager) are not profiles that the user named.
+	void clear_profile_name(size_t player_index);
 
 	EmulatedControllerPtr get_controller(size_t player_index) const;
 	std::shared_ptr<VPADController> get_vpad_controller(size_t index) const;

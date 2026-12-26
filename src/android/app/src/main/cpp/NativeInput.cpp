@@ -601,6 +601,19 @@ Java_info_cemu_cemu_nativeinterface_NativeInput_saveInputs([[maybe_unused]] JNIE
 	InputManager::instance().save();
 }
 
+// CemuDS-gcc: see EmulatedControllerManager
+extern "C" [[maybe_unused]] JNIEXPORT jboolean JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_stashProfile(JNIEnv* env, [[maybe_unused]] jclass clazz, jint index, jstring name)
+{
+	return EmulatedControllerManager::GetController(index).StashProfile(JNIUtils::FromJString(env, name));
+}
+
+extern "C" [[maybe_unused]] JNIEXPORT jboolean JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeInput_restoreProfile(JNIEnv* env, [[maybe_unused]] jclass clazz, jint index, jstring name)
+{
+	return EmulatedControllerManager::GetController(index).RestoreProfile(JNIUtils::FromJString(env, name));
+}
+
 // CemuDS-gcc: the running game reads the GamePad as a steering wheel
 extern "C" [[maybe_unused]] JNIEXPORT jboolean JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeInput_usesWheelMotion([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)
