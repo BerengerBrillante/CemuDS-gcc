@@ -12,6 +12,11 @@ It installs next to Cemu and does not replace it.
 You need a 64-bit ARM device with Android 11 or later, and your own games.
 
 <p align="center">
+  <img src="docs/cemuds/gamepad-on-another-device.webp" width="420" alt="Rayman Legends on an AYN Thor, with the GamePad on another console"><br>
+  <em>Rayman Legends on an AYN Thor, with the GamePad and its touch screen on another console, over Wi-Fi</em>
+</p>
+
+<p align="center">
   <img src="docs/cemuds/two-screens.jpg" width="560" alt="FAST Racing NEO on the two screens of an AYN Thor"><br>
   <em>FAST Racing NEO on the two screens of an AYN Thor</em>
 </p>
