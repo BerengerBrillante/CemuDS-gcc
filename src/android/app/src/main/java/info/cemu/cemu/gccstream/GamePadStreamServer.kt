@@ -350,6 +350,7 @@ class GamePadStreamServer(
             private set
         private var zoom = true
         private var resolution = StreamResolution.P480
+        private var saturation = GamePadStreamSettings.DEFAULT_SATURATION
         private val rate = StreamRate(GamePadStreamSettings.BIT_RATE)
         private var splitter: GamePadSplitter? = null
 
@@ -368,6 +369,7 @@ class GamePadStreamServer(
 
         private fun openOutput(from: GamePadSplitter, size: StreamResolution) =
             from.open(size.width, size.height, rate.current, view, zoom, ::sendVideo)
+                .also { it.setSaturation(saturation) }
 
         fun begin(from: GamePadSplitter, proof: ByteArray) {
             splitter = from
@@ -635,6 +637,10 @@ class GamePadStreamServer(
                                 rate.setMax(value.coerceIn(500_000, GamePadStreamSettings.MAX_BIT_RATE)),
                             )
                             CMD_VIEW -> changeView(value)
+                            CMD_SATURATION -> {
+                                saturation = value.coerceIn(GamePadStreamSettings.SATURATIONS)
+                                image?.setSaturation(saturation)
+                            }
                             else -> listener.onCommand(player, command, value)
                         }
                     }
@@ -744,6 +750,8 @@ class GamePadStreamServer(
         const val CMD_SENSITIVITY = 11
         /** How the device fills its screen: NativeSettings.FullscreenScaling. */
         const val CMD_SCALING = 12
+        /** Saturation of the device's image, in percent. */
+        const val CMD_SATURATION = 13
 
         /** The commands about the GamePad's motion. */
         val MOTION_COMMANDS = setOf(CMD_RECENTER, CMD_SET_CENTRE, CMD_CLEAR_CENTRE, CMD_SENSITIVITY)

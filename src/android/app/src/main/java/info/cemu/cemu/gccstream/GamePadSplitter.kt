@@ -41,6 +41,7 @@ class GamePadSplitter(
         internal var zoom: Boolean,
     ) {
         internal var window: EGLSurface? = null
+        internal var saturation = 1f
         private val released = AtomicBoolean(false)
 
         fun setView(newView: StreamView, newZoom: Boolean) {
@@ -48,6 +49,14 @@ class GamePadSplitter(
                 view = newView
                 zoom = newZoom
                 updateInput()
+                draw()
+            }
+        }
+
+        /** In percent, 100 for the game's own colours. */
+        fun setSaturation(percent: Int) {
+            post {
+                saturation = percent / 100f
                 draw()
             }
         }
@@ -247,6 +256,7 @@ class GamePadSplitter(
             GLES20.glUseProgram(program)
             GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, source.texture)
             GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(program, "matrix"), 1, false, source.matrix, 0)
+            GLES20.glUniform1f(GLES20.glGetUniformLocation(program, "saturation"), output.saturation)
             val from = output.view.source(output.zoom)
             val to = output.view.target(output.zoom)
             // OpenGL's y goes up.
@@ -333,9 +343,12 @@ class GamePadSplitter(
             #extension GL_OES_EGL_image_external : require
             precision mediump float;
             uniform samplerExternalOES image;
+            uniform float saturation;
             varying vec2 spot;
             void main() {
-                gl_FragColor = vec4(texture2D(image, spot).rgb, 1.0);
+                vec3 color = texture2D(image, spot).rgb;
+                float grey = dot(color, vec3(0.2126, 0.7152, 0.0722));
+                gl_FragColor = vec4(clamp(mix(vec3(grey), color, saturation), 0.0, 1.0), 1.0);
             }
         """
     }

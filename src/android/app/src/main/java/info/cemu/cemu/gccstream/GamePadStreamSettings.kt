@@ -55,6 +55,11 @@ object GamePadStreamSettings {
 
     /** At 480p; more for a bigger image ([StreamResolution.bitRate]). */
     const val BIT_RATE = 8_000_000
+
+    /** Saturation of the streamed image, in percent: each device chooses its own. */
+    const val DEFAULT_SATURATION = 100
+    val SATURATIONS = 50..150
+
     const val MAX_BIT_RATE = 40_000_000
     const val FRAME_RATE = 60
 }

@@ -420,12 +420,16 @@ class GamePadReceiverActivity : ComponentActivity() {
     private fun resolution() =
         StreamResolution.ofHeight(prefs().getInt(PREF_RESOLUTION, StreamResolution.P480.height))
 
+    private fun saturation() =
+        prefs().getInt(PREF_SATURATION, GamePadStreamSettings.DEFAULT_SATURATION)
+
     /** Size and quality of the image, as chosen in the menu. */
     private fun sendImageChoices(to: GamePadReceiver) {
         val resolution = resolution()
         val quality = prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)
         to.sendCommand(GamePadStreamServer.CMD_RESOLUTION, resolution.height)
         to.sendCommand(GamePadStreamServer.CMD_VIEW, view.toCommand(viewZoom))
+        to.sendCommand(GamePadStreamServer.CMD_SATURATION, saturation())
         to.sendCommand(GamePadStreamServer.CMD_BIT_RATE, resolution.bitRate(QUALITY_BIT_RATES[quality]))
     }
 
@@ -892,6 +896,26 @@ class GamePadReceiverActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                            var saturation by remember { mutableStateOf(saturation()) }
+                            MenuItem(tr("Colour strength: {0}%", saturation)) {
+                                val limits = GamePadStreamSettings.SATURATIONS
+                                androidx.compose.material3.Slider(
+                                    value = saturation.toFloat(),
+                                    valueRange = limits.first.toFloat()..limits.last.toFloat(),
+                                    // Every 5%, so that 100% is easy to find again.
+                                    steps = (limits.last - limits.first) / 5 - 1,
+                                    onValueChange = {
+                                        val chosen = Math.round(it)
+                                        if (chosen != saturation) {
+                                            saturation = chosen
+                                            receiver?.sendCommand(GamePadStreamServer.CMD_SATURATION, chosen)
+                                        }
+                                    },
+                                    onValueChangeFinished = {
+                                        prefs().edit().putInt(PREF_SATURATION, saturation).apply()
+                                    },
+                                )
+                            }
                             MenuItem(tr("Resolution")) {
                                 androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     StreamResolution.entries.forEach { choice ->
@@ -1073,6 +1097,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         private const val DEFAULT_VOLUME = 50
         private const val PREF_QUALITY = "menu_quality"
         private const val PREF_RESOLUTION = "menu_resolution"
+        private const val PREF_SATURATION = "menu_saturation"
         private const val PREF_WHOLE_SOUND = "menu_whole_sound"
         /** Followed by the game's number. */
         private const val PREF_VIEW = "view_"

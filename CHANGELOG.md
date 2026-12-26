@@ -5,6 +5,12 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
+## 0.4.1 (in progress)
+
+- Colours of the streamed GamePad: they are now sent as those of an HD image. Red and pink no longer
+  turn towards orange on the other device.
+- "Colour strength" in the Display menu of the device that receives the GamePad, from 50 to 150%.
+
 ## 0.4.0 (27 December 2026)
 
 - The engine work of [WatermelonU 0.0.1](https://github.com/SapphireRhodonite/Cemu/releases) by

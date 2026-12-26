@@ -40,6 +40,11 @@ class GamePadEncoder(
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
             setInteger(MediaFormat.KEY_BIT_RATE, bitRate)
             setInteger(MediaFormat.KEY_FRAME_RATE, frameRate)
+            // The colours of an HD image. Without them, small images are marked as BT.601: the
+            // other device then shows red and pink closer to orange, and paler colours.
+            setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
+            setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
+            setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
             // Key frames are asked for when needed (requestKeyFrame): a regular one is several times
             // bigger than the others, and each made the Wi-Fi late.
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 10)
