@@ -4,6 +4,8 @@
 package info.cemu.cemu.games.list
 
 import android.content.Context
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -26,7 +28,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
@@ -41,20 +43,25 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,6 +78,8 @@ import info.cemu.cemu.games.pictures.GamePicture
 import info.cemu.cemu.games.pictures.GamePictures
 import info.cemu.cemu.nativeinterface.NativeGameTitles.Game
 import java.io.File
+import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 // ---- Choices, kept between launches ----
 
@@ -353,36 +362,68 @@ private fun TitleInsideCard(game: Game, display: GameListDisplay) {
     }
 }
 
+/** See [CarouselShape]. Only the game in the middle has its name written. */
 @Composable
 private fun GameCarousel(games: List<Game>, display: GameListDisplay, entry: GameEntry) {
     val state = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val middle by remember(state) {
+        derivedStateOf {
+            val info = state.layoutInfo
+            val centre = (info.viewportStartOffset + info.viewportEndOffset) / 2f
+            info.visibleItemsInfo.minByOrNull { abs(it.offset + it.size / 2f - centre) }?.index ?: 0
+        }
+    }
     BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val height = (maxHeight * 0.6f).coerceIn(140.dp, 320.dp)
-        // A box is taller than wide: a bit more height, and less width, than an icon.
-        val size = if (display.picture == GamePicture.ICON) height else height * (1.15f / BOX_RATIO)
-        val side = ((maxWidth - size) / 2).coerceAtLeast(0.dp)
-        LazyRow(
-            state = state,
-            flingBehavior = rememberSnapFlingBehavior(state),
-            contentPadding = PaddingValues(horizontal = side),
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items(items = games, key = { it.path }) { game ->
-                entry(game, Modifier) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        GameIconWithFavorite(game, size.value.toInt(), display.picture)
-                        if (display.showTitles) {
-                            Text(
-                                modifier = Modifier.width(size).padding(top = 12.dp),
-                                text = game.name ?: "",
-                                style = MaterialTheme.typography.titleMedium,
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+        val nameHeight = if (display.showTitles) 72.dp else 0.dp
+        val height = ((maxHeight - nameHeight) * 0.88f).coerceIn(140.dp, 380.dp)
+        val width = if (display.picture == GamePicture.ICON) height else height / BOX_RATIO
+        val small = (width.value * CarouselShape.SMALL).toInt()
+        val side = ((maxWidth - small.dp) / 2).coerceAtLeast(0.dp)
+        val gap = 20.dp
+        val density = LocalDensity.current
+        val step = with(density) { (small.dp + gap).toPx() }
+        val bigWidth = with(density) { width.toPx() }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth().height(height),
+                state = state,
+                flingBehavior = rememberSnapFlingBehavior(state),
+                contentPadding = PaddingValues(horizontal = side),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                itemsIndexed(items = games, key = { _, game -> game.path }) { index, game ->
+                    val shape = Modifier
+                        // With a controller: the chosen game comes to the middle.
+                        .onFocusChanged { if (it.isFocused) scope.launch { state.animateScrollToItem(index) } }
+                        .graphicsLayer {
+                            val info = state.layoutInfo
+                            val item = info.visibleItemsInfo.firstOrNull { it.index == index } ?: return@graphicsLayer
+                            val centre = (info.viewportStartOffset + info.viewportEndOffset) / 2f
+                            val distance = (item.offset + item.size / 2f - centre) / step
+                            val scale = CarouselShape.size(distance) / CarouselShape.SMALL
+                            scaleX = scale
+                            scaleY = scale
+                            translationX = CarouselShape.push(distance) * bigWidth
                         }
-                    }
+                    entry(game, shape) { GameIconWithFavorite(game, small, display.picture) }
+                }
+            }
+            if (display.showTitles) {
+                Crossfade(
+                    targetState = games.getOrNull(middle)?.name ?: "",
+                    animationSpec = tween(150),
+                    label = "name",
+                ) { name ->
+                    Text(
+                        modifier = Modifier.fillMaxWidth().height(nameHeight).padding(top = 16.dp, start = 24.dp, end = 24.dp),
+                        text = name,
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
