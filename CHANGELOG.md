@@ -5,6 +5,15 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
+## 0.4.0 (in progress)
+
+- The engine work of [WatermelonU 0.0.1](https://github.com/SapphireRhodonite/Cemu/releases) by
+  SapphireRhodonite is merged: per-game fixes, Adreno and Turnip fixes, recompiler and Vulkan fixes.
+  It includes work by dfdx047 and LuismaSP89.
+- Scan an amiibo from the in-game menu, from a file or with the NFC reader of the device.
+- The GamePad screen has its own scaling setting, in Graphics settings.
+- Controllers that send their triggers as BRAKE and GAS now work.
+
 ## 0.3.3 (26 December 2026)
 
 - Carousel: the game in the middle is bigger, its neighbours a little less, and only its name is written. Its picture, blurred, fills the background (can be turned off in the Display menu). L1 and R1 go from one game to the next.

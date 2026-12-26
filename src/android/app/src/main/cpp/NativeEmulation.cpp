@@ -250,6 +250,9 @@ namespace NativeEmulation
 		{
 			cemuLog_log(LogType::Force, "The title exited (status {})", CafeSystem::GetForegroundTitleReturnStatus().value_or(0));
 		}
+
+		// The USB mouse and keyboard only exist on desktop.
+		void CafeUSBInputChanged() override {}
 	};
 } // namespace NativeEmulation
 
