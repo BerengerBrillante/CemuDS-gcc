@@ -11,6 +11,11 @@ It installs next to Cemu and does not replace it.
 
 You need a 64-bit ARM device with Android 11 or later, and your own games.
 
+<p align="center">
+  <img src="docs/cemuds/two-screens.jpg" width="560" alt="FAST Racing NEO on the two screens of an AYN Thor"><br>
+  <em>FAST Racing NEO on the two screens of an AYN Thor</em>
+</p>
+
 | Settings | The eight players | A player's page |
 |:---:|:---:|:---:|
 | ![CemuDS settings, in two columns](docs/cemuds/settings.png) | ![The eight players and their controllers](docs/cemuds/controls.png) | ![Vibration and motion of a player](docs/cemuds/player.png) |
