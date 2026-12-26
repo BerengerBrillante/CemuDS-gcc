@@ -75,6 +75,7 @@ CemuDS would not exist without:
 - [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu), for the second screen, the swapped screens, and the
   choice of the saves folder with its sync.
 
+CemuDS features will hopefully be merged with SapphireRhodonite version.
 The code that CemuDS adds is written with the help of Claude (Anthropic).
 
 ## Problems
