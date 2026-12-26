@@ -8,6 +8,7 @@ with the help of Claude (Anthropic).
 ## 0.3.2 (in progress)
 
 - Less heat for the same speed: the main emulated core now rests briefly when it has nothing to do, instead of checking non-stop. On an AYN Thor its load went from 100 % to about 30 % in Donkey Kong Country: Tropical Freeze and 73 % in FAST Racing NEO, still at 60 frames per second.
+- The console's own buttons work for player 1 when Gaming Control Center is stopped, even in the middle of a game. The saved settings do not change.
 
 ## 0.3.1 (25 December 2026)
 

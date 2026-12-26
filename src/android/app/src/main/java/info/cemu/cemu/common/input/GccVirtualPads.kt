@@ -80,13 +80,48 @@ object GccVirtualPads {
 
     /** The name to show and save: "Virtual-Pn" for GCC pads, without what Android may add to it. */
     fun nameOf(device: InputDevice): String =
-        playerOf(device.name)?.let { "Virtual-P${it + 1}" } ?: device.name
+        padNumber(device)?.let { "Virtual-P${it + 1}" } ?: device.name
 
     /** The id Cemu knows this controller by: fixed for GCC pads, the descriptor otherwise. */
     fun stableDescriptor(device: InputDevice): String {
         if (!isEnabled()) return device.descriptor
-        val player = playerOf(device.name) ?: return device.descriptor
+        val player = padNumber(device) ?: return device.descriptor
         return "$STABLE_PREFIX${player + 1}"
+    }
+
+    private fun padNumber(device: InputDevice): Int? =
+        playerOf(device.name) ?: if (device.id == standInId) 0 else null
+
+    /** The device that plays as "Virtual-P1" while Gaming Control Center is stopped, see [updateStandIn]. */
+    @Volatile
+    private var standInId: Int? = null
+
+    /** What [standIn] needs to know about a controller. */
+    internal data class Pad(val id: Int, val name: String, val isBuiltIn: Boolean)
+
+    /**
+     * Gaming Control Center turns the console's own buttons into "Virtual-P1", and player 1's mapping is
+     * made for that pad: with Gaming Control Center stopped, player 1 had no button left. The console's
+     * own controller then takes the place of "Virtual-P1", unless a player has a mapping made for it.
+     * [mappings]: the mapped buttons of each player, as "controller: button".
+     */
+    internal fun standIn(pads: List<Pad>, mappings: List<Collection<String>>): Int? {
+        if (pads.any { playerOf(it.name) != null }) return null
+        if (mappings.firstOrNull()?.any { it.startsWith("Virtual-P1: ") } != true) return null
+        val builtIn = pads.firstOrNull { it.isBuiltIn } ?: return null
+        if (mappings.any { player -> player.any { it.startsWith("${builtIn.name}: ") } }) return null
+        return builtIn.id
+    }
+
+    /** During a game only, at each change of controllers. The saved mappings never change. */
+    fun updateStandIn(controllers: List<InputDevice>) {
+        val id = if (!isEnabled()) null else standIn(
+            controllers.map { Pad(it.id, it.name ?: "", !it.isExternal && isGamepad(it)) },
+            (0 until NativeInput.MAX_CONTROLLERS).map { NativeInput.getControllerMappings(it).values },
+        )
+        if (id == standInId) return
+        standInId = id
+        Log.i(TAG, if (id != null) "no Gaming Control Center pad: the console's controller plays as Virtual-P1" else "Virtual-P1 is back")
     }
 
     /**

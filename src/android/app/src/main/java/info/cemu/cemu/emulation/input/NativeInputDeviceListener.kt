@@ -13,6 +13,7 @@ class NativeInputDeviceListener(private val context: Context) {
 
     private fun refreshControllers() {
         val gameControllers = listGameControllers()
+        GccVirtualPads.updateStandIn(gameControllers)
         InputHandler.onControllersChanged(gameControllers.map { GccVirtualPads.stableDescriptor(it) })
 
         // The devices playing through the GamePad stream stay in the list.
