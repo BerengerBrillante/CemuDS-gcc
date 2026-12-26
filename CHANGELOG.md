@@ -5,7 +5,7 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
-## 0.3.3 (in progress)
+## 0.3.3 (26 December 2026)
 
 - Carousel: the game in the middle is bigger, its neighbours a little less, and only its name is written. Its picture, blurred, fills the background (can be turned off in the Display menu). L1 and R1 go from one game to the next.
 
