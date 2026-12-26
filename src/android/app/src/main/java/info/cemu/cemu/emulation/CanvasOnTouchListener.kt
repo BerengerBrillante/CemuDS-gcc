@@ -9,7 +9,6 @@ import kotlin.math.roundToInt
 class CanvasOnTouchListener : View.OnTouchListener {
     private var currentPointerId: Int = -1
     private var isTV: Boolean = false
-    private var rotateLeft: Boolean = false
     private var surfaceWidth: Int = 1
     private var surfaceHeight: Int = 1
 
@@ -17,11 +16,9 @@ class CanvasOnTouchListener : View.OnTouchListener {
         isTv: Boolean,
         surfaceWidth: Int,
         surfaceHeight: Int,
-        rotateLeft: Boolean,
     ) {
         currentPointerId = -1
         isTV = isTv
-        this.rotateLeft = rotateLeft
         this.surfaceWidth = surfaceWidth.coerceAtLeast(1)
         this.surfaceHeight = surfaceHeight.coerceAtLeast(1)
     }
@@ -54,14 +51,8 @@ class CanvasOnTouchListener : View.OnTouchListener {
         val normalizedX = (event.getX(pointerIndex) / viewWidth).coerceIn(0f, 1f)
         val normalizedY = (event.getY(pointerIndex) / viewHeight).coerceIn(0f, 1f)
 
-        var targetX = normalizedX * surfaceWidth
-        var targetY = normalizedY * surfaceHeight
-        if (rotateLeft) {
-            val rotatedX = normalizedY * surfaceWidth
-            val rotatedY = (1f - normalizedX) * surfaceHeight
-            targetX = rotatedX
-            targetY = rotatedY
-        }
+        val targetX = normalizedX * surfaceWidth
+        val targetY = normalizedY * surfaceHeight
 
         val x = targetX.roundToInt().coerceIn(0, surfaceWidth - 1)
         val y = targetY.roundToInt().coerceIn(0, surfaceHeight - 1)

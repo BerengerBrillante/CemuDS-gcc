@@ -12,7 +12,6 @@ import android.view.WindowManager
 class PadPresentation(
     context: Context,
     display: Display,
-    private val rotateLeft: Boolean,
     private val holderCallback: SurfaceHolder.Callback,
     private val touchListener: CanvasOnTouchListener,
 ) : Presentation(context, display) {
@@ -34,7 +33,6 @@ class PadPresentation(
         val (surfaceWidth, surfaceHeight) = computeSurfaceSize(
             width = mode.physicalWidth,
             height = mode.physicalHeight,
-            rotateLeft = rotateLeft,
         )
 
         val surfaceView = SurfaceView(context).apply {
@@ -51,17 +49,11 @@ class PadPresentation(
         setContentView(surfaceView)
     }
 
-    private fun computeSurfaceSize(width: Int, height: Int, rotateLeft: Boolean): Pair<Int, Int> {
+    private fun computeSurfaceSize(width: Int, height: Int): Pair<Int, Int> {
         var surfaceWidth = width
         var surfaceHeight = height
 
         if (surfaceWidth < surfaceHeight) {
-            val tmp = surfaceWidth
-            surfaceWidth = surfaceHeight
-            surfaceHeight = tmp
-        }
-
-        if (rotateLeft) {
             val tmp = surfaceWidth
             surfaceWidth = surfaceHeight
             surfaceHeight = tmp

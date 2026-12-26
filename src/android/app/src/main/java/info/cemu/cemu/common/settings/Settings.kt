@@ -18,6 +18,7 @@ data class EmulationSettings(
     val isPadOnExternalDisplay: Boolean = false,
     // CemuDS-gcc: a second screen shows the GamePad, unless the user keeps it for something else.
     val isSecondScreenUsed: Boolean = true,
+    // No longer used, the image never turned. Kept: without it, a settings file that has it cannot be read.
     val isExternalScreenRotatedLeft: Boolean = false,
 )
 

@@ -13,6 +13,7 @@ with the help of Claude (Anthropic).
 - Scan an amiibo from the in-game menu, from a file or with the NFC reader of the device.
 - The GamePad screen has its own scaling setting, in Graphics settings.
 - Controllers that send their triggers as BRAKE and GAS now work.
+- "Rotate external screen left" is gone: it never turned the image, it only flattened it.
 
 ## 0.3.3 (26 December 2026)
 

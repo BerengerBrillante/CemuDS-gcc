@@ -23,9 +23,6 @@ object NativeEmulation {
     external fun setSurfaceSize(width: Int, height: Int, isMainCanvas: Boolean)
 
     @JvmStatic
-    external fun setExternalScreenRotatedLeft(rotated: Boolean)
-
-    @JvmStatic
     external fun initializeRenderer()
 
     object PrepareTitleResult {

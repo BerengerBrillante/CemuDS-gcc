@@ -49,7 +49,6 @@ data class SideMenuState(
     val isPadVisible: Boolean = false,
     val isSecondScreenUsed: Boolean = true,
     val areScreensSwapped: Boolean = false,
-    val isExternalScreenRotatedLeft: Boolean = false,
     val isInputOverlayVisible: Boolean = false,
 )
 
@@ -117,7 +116,6 @@ class EmulationViewModel(
                 it.copy(
                     isPadVisible = settings.emulationSettings.isPadVisible,
                     isSecondScreenUsed = settings.emulationSettings.isSecondScreenUsed,
-                    isExternalScreenRotatedLeft = settings.emulationSettings.isExternalScreenRotatedLeft,
                     isInputOverlayVisible = settings.inputOverlaySettings.isOverlayEnabled,
                 )
             }
@@ -157,8 +155,7 @@ class EmulationViewModel(
         _sideMenuState.value = sideMenuState
 
         if (oldState.isPadVisible != sideMenuState.isPadVisible ||
-            oldState.isSecondScreenUsed != sideMenuState.isSecondScreenUsed ||
-            oldState.isExternalScreenRotatedLeft != sideMenuState.isExternalScreenRotatedLeft
+            oldState.isSecondScreenUsed != sideMenuState.isSecondScreenUsed
         ) {
             viewModelScope.launch {
                 dataStore.updateData {
@@ -166,7 +163,6 @@ class EmulationViewModel(
                         emulationSettings = it.emulationSettings.copy(
                             isPadVisible = sideMenuState.isPadVisible,
                             isSecondScreenUsed = sideMenuState.isSecondScreenUsed,
-                            isExternalScreenRotatedLeft = sideMenuState.isExternalScreenRotatedLeft,
                         )
                     )
                 }

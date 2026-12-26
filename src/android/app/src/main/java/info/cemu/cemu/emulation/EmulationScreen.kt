@@ -187,10 +187,6 @@ fun EmulationScreen(
         NativeEmulation.setSwapScreens(sideMenuState.areScreensSwapped)
     }
 
-    LaunchedEffect(sideMenuState.isExternalScreenRotatedLeft) {
-        NativeEmulation.setExternalScreenRotatedLeft(sideMenuState.isExternalScreenRotatedLeft)
-    }
-
     LaunchedEffect(Unit) {
         HotkeyManager.actions.collect { action ->
             when (action) {
@@ -499,12 +495,6 @@ private fun EmulationSideMenuContent(
         onCheckedChange = { updateState(sideMenuState.copy(areScreensSwapped = it)) },
     )
 
-    if (hasSecondScreen && sideMenuState.isSecondScreenUsed) CheckboxItem(
-        label = tr("Rotate external screen left"),
-        checked = sideMenuState.isExternalScreenRotatedLeft,
-        onCheckedChange = { updateState(sideMenuState.copy(isExternalScreenRotatedLeft = it)) },
-    )
-
     MenuDivider()
 
     // Controls
@@ -709,25 +699,20 @@ private fun EmulationSurfaces(
     val isPadTargetingTV = false
     val padTargetDimensions = padSurfaceDimensions
 
-    val rotatePresentationTouch = usePadPresentation && sideMenuState.isExternalScreenRotatedLeft
-
-    LaunchedEffect(isPadTargetingTV, padTargetDimensions, rotatePresentationTouch) {
+    LaunchedEffect(isPadTargetingTV, padTargetDimensions) {
         padPresentationTouchListener.updateConfiguration(
             isTv = isPadTargetingTV,
             surfaceWidth = padTargetDimensions.width,
             surfaceHeight = padTargetDimensions.height,
-            rotateLeft = rotatePresentationTouch,
         )
     }
 
-    DisposableEffect(activity, lifecycleOwner, padDisplay, usePadPresentation, sideMenuState.isExternalScreenRotatedLeft) {
+    DisposableEffect(activity, lifecycleOwner, padDisplay, usePadPresentation) {
         val activityNonNull = activity ?: return@DisposableEffect onDispose {}
         if (!usePadPresentation) {
             return@DisposableEffect onDispose {}
         }
         val padDisplayNonNull = padDisplay ?: return@DisposableEffect onDispose {}
-
-        NativeEmulation.setExternalScreenRotatedLeft(sideMenuState.isExternalScreenRotatedLeft)
 
         var padPresentation: PadPresentation? = null
         val lifecycleObserver = LifecycleEventObserver { _, event ->
@@ -736,7 +721,6 @@ private fun EmulationSurfaces(
                     padPresentation = PadPresentation(
                         context = activityNonNull,
                         display = padDisplayNonNull,
-                        rotateLeft = sideMenuState.isExternalScreenRotatedLeft,
                         holderCallback = viewModel.padHolderCallback,
                         touchListener = padPresentationTouchListener,
                     ).apply { show() }
@@ -820,7 +804,6 @@ private fun EmulationSurface(
     touchIsTv: Boolean,
     touchSurfaceWidth: Int,
     touchSurfaceHeight: Int,
-    rotateLeft: Boolean = false,
     afterInit: () -> Unit = {}
 ) {
     AndroidView(
@@ -854,7 +837,6 @@ private fun EmulationSurface(
                 isTv = touchIsTv,
                 surfaceWidth = touchSurfaceWidth,
                 surfaceHeight = touchSurfaceHeight,
-                rotateLeft = rotateLeft,
             )
         },
     )
