@@ -35,6 +35,7 @@ object NativeSettings {
         const val SAME_AS_MAIN_SCREEN: Int = -1
         const val KEEP_ASPECT_RATIO: Int = 0
         const val STRETCH: Int = 1
+        const val ZOOM: Int = 2
     }
 
     @JvmStatic

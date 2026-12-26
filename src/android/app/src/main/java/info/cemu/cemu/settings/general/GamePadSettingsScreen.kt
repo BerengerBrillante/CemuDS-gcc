@@ -28,9 +28,9 @@ fun GamePadSettingsScreen(
             choices = GamePadPosition.entries,
         )
         if (emulationSettings.gamePadPosition == GamePadPosition.STREAM_OUT) {
+            StreamScalingSelection()
             StreamOutSettings()
         } else {
-            // Streamed, the device that receives has its own choice, in its menu.
             PadScalingSelection()
         }
     }

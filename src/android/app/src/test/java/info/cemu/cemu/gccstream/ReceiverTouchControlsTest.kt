@@ -2,6 +2,7 @@
 
 package info.cemu.cemu.gccstream
 
+import info.cemu.cemu.nativeinterface.NativeSettings.FullscreenScaling
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,6 +17,18 @@ class ReceiverTouchControlsTest {
         assertEquals(0.5f to 0.5f, at(1000f, 450f))
         assertEquals(1f to 1f, at(1800f, 900f))
         assertEquals(0f to 0.5f, at(50f, 450f))
+    }
+
+    @Test
+    fun `stretched or zoomed, the image has no black bars`() {
+        fun at(x: Float, y: Float, scaling: Int) =
+            ReceiverTouchControls.pointOnImage(x, y, 2000, 900, 1600, 900, scaling)
+        assertEquals(0f to 0f, at(0f, 0f, FullscreenScaling.STRETCH))
+        assertEquals(1f to 1f, at(2000f, 900f, FullscreenScaling.STRETCH))
+        // 2000 x 1125: 112.5 are cut above and below.
+        assertEquals(2000f to 1125f, ReceiverTouchControls.sizeOnScreen(2000, 900, 1600, 900, FullscreenScaling.ZOOM))
+        assertEquals(0f to 0.1f, at(0f, 0f, FullscreenScaling.ZOOM))
+        assertEquals(0.5f to 0.5f, at(1000f, 450f, FullscreenScaling.ZOOM))
     }
 
     @Test

@@ -35,6 +35,7 @@ import info.cemu.cemu.nativeinterface.NativeInput
 import info.cemu.cemu.nativeinterface.NativeException
 import info.cemu.cemu.nativeinterface.NativeSettings
 import info.cemu.cemu.nativeinterface.NativeSettings.FullscreenScaling
+import info.cemu.cemu.settings.general.PAD_SCALINGS
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,7 +55,9 @@ data class SideMenuState(
     val areScreensSwapped: Boolean = false,
     val isInputOverlayVisible: Boolean = false,
     /** What is seen, whatever setting it comes from. */
-    val isPadStretched: Boolean = false,
+    val padScaling: Int = FullscreenScaling.KEEP_ASPECT_RATIO,
+    /** The same, on the device that receives the GamePad. */
+    val streamScaling: Int = FullscreenScaling.KEEP_ASPECT_RATIO,
 )
 
 class ConditionFlags(
@@ -112,6 +115,8 @@ class EmulationViewModel(
                 false,
             )
 
+    private var streamScaling = FullscreenScaling.KEEP_ASPECT_RATIO to 0L
+
     init {
         // CemuDS-gcc: the streamed GamePad's motion centre chosen for this game.
         GyroCentre.setGame(launchPath)
@@ -119,8 +124,16 @@ class EmulationViewModel(
             dataStore.data.map { it.emulationSettings.padScaling }.distinctUntilChanged().collect { scaling ->
                 NativeSettings.setPadFullscreenScaling(scaling)
                 val seen = if (scaling == FullscreenScaling.SAME_AS_MAIN_SCREEN) NativeSettings.getFullscreenScaling() else scaling
-                _sideMenuState.update { it.copy(isPadStretched = seen == FullscreenScaling.STRETCH) }
+                _sideMenuState.update { it.copy(padScaling = seen) }
             }
+        }
+        viewModelScope.launch {
+            dataStore.data.map { it.emulationSettings.streamScaling to it.emulationSettings.streamScalingChosenAt }
+                .distinctUntilChanged().collect { (scaling, chosenAt) ->
+                    streamScaling = scaling to chosenAt
+                    _sideMenuState.update { it.copy(streamScaling = scaling) }
+                    padStreamServer?.setScaling(scaling, chosenAt)
+                }
         }
         viewModelScope.launch {
             val settings = dataStore.data.first()
@@ -189,10 +202,25 @@ class EmulationViewModel(
         updateSideMenuState(state.copy(areScreensSwapped = !state.areScreensSwapped, isTVReplacedWithPad = false))
     }
 
-    fun setPadStretched(isStretched: Boolean) {
-        val scaling = if (isStretched) FullscreenScaling.STRETCH else FullscreenScaling.KEEP_ASPECT_RATIO
+    /** Of the image here, or on the device that receives it. */
+    fun setPadScaling(scaling: Int, isStreamed: Boolean) {
         viewModelScope.launch {
-            dataStore.updateData { it.copy(emulationSettings = it.emulationSettings.copy(padScaling = scaling)) }
+            dataStore.updateData {
+                val old = it.emulationSettings
+                it.copy(
+                    emulationSettings = if (isStreamed) old.copy(
+                        streamScaling = scaling, streamScalingChosenAt = System.currentTimeMillis(),
+                    ) else old.copy(padScaling = scaling)
+                )
+            }
+        }
+    }
+
+    /** The device changed it in its own menu: shown here, without sending it to the others. */
+    private fun onStreamScaling(scaling: Int) {
+        if (scaling !in PAD_SCALINGS) return
+        viewModelScope.launch {
+            dataStore.updateData { it.copy(emulationSettings = it.emulationSettings.copy(streamScaling = scaling)) }
         }
     }
 
@@ -418,6 +446,7 @@ class EmulationViewModel(
                     }
                     GamePadStreamServer.CMD_SENSITIVITY ->
                         GyroCentre.setSensitivity(GyroCentre.Source.STREAM, value)
+                    GamePadStreamServer.CMD_SCALING -> onStreamScaling(value)
                     GamePadStreamServer.CMD_SWAP_SCREENS -> mainHandler.post { swapScreens() }
                     GamePadStreamServer.CMD_WHOLE_SOUND ->
                         NativeEmulation.setStreamedSoundWholeGame(value != 0)
@@ -441,6 +470,7 @@ class EmulationViewModel(
         }
         padStreamServer = GamePadStreamServer(listener, launchPath.hashCode()).also { server ->
             StreamPads.rumbleSink = server::sendRumble
+            server.setScaling(streamScaling.first, streamScaling.second)
             server.start()
         }
     }

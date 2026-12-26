@@ -101,6 +101,7 @@ enum FullscreenScaling
 	kSameAsMainWindow = -1,
 	kKeepAspectRatio,
 	kStretch,
+	kZoom, // CemuDS-gcc: fills the window with the aspect ratio intact, the edges are cut
 };
 
 enum class ScreenPosition

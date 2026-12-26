@@ -51,6 +51,9 @@ class GamePadReceiver(
         /** The player (0-7) the console gave us: the one we asked for may be taken. */
         fun onPlayer(player: Int) {}
 
+        /** How to fill this device's screen, chosen on the console at that time (0: never). */
+        fun onScaling(scaling: Int, chosenAt: Long) {}
+
         /** The session ended; [reason] is null when we closed it ourselves. */
         fun onDisconnected(reason: Reason?)
 
@@ -243,6 +246,19 @@ class GamePadReceiver(
                     lastCounter = pc
                     val given = message[5].toInt()
                     if (given in 0 until GamePadStreamServer.MAX_PLAYERS) listener.onPlayer(given)
+                    continue
+                }
+                if (type == GamePadStreamServer.T_SCALING && message.size == 1 + 4 + 1 + 8 + 8) {
+                    val sn = message.size - 8
+                    val sk = videoKey
+                    if (sk != null &&
+                        !MessageDigest.isEqual(hmac(sk, message.copyOf(sn)).copyOf(8), message.copyOfRange(sn, message.size))
+                    ) continue
+                    val sb = ByteBuffer.wrap(message).order(ByteOrder.LITTLE_ENDIAN)
+                    val sc = sb.getInt(1).toLong() and 0xFFFFFFFFL
+                    if (sc <= lastCounter) continue
+                    lastCounter = sc
+                    listener.onScaling(message[5].toInt(), sb.getLong(6))
                     continue
                 }
                 if (type == GamePadStreamServer.T_AUDIO && message.size == 1 + 4 + GamePadStreamServer.AUDIO_BLOCK_BYTES + 8) {

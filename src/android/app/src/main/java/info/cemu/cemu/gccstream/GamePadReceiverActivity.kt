@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -50,7 +49,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
@@ -61,8 +62,12 @@ import info.cemu.cemu.common.ui.components.ScreenContent
 import info.cemu.cemu.common.ui.components.SettingsColumns
 import info.cemu.cemu.common.ui.localization.tr
 import info.cemu.cemu.emulation.input.TwoFingerDoubleTap
+import info.cemu.cemu.nativeinterface.NativeSettings.FullscreenScaling
+import info.cemu.cemu.settings.general.PAD_SCALINGS
+import info.cemu.cemu.settings.general.padScalingToString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /**
  * "WiiU GamePad Player N" in the games list: this device plays as player N of a console that
@@ -87,7 +92,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         player = prefs().getInt(PREF_PLAYER, 0).coerceIn(0, 7)
         sensors.strength = prefs().getFloat(PREF_VIBRATION, 1f)
-        isStretched = prefs().getBoolean(PREF_STRETCHED, false)
+        scaling = prefs().getInt(PREF_SCALING, FullscreenScaling.KEEP_ASPECT_RATIO)
         touchMode = TouchControlsMode.of(prefs().getInt(PREF_TOUCH_CONTROLS, 0))
         hasController = ReceiverTouchControls.hasController()
         getSystemService(android.hardware.input.InputManager::class.java)?.registerInputDeviceListener(controllerWatcher, null)
@@ -317,7 +322,7 @@ class GamePadReceiverActivity : ComponentActivity() {
             contentAlignment = Alignment.Center,
         ) {
             AndroidView(
-                modifier = if (isStretched) Modifier.fillMaxSize() else Modifier.aspectRatio(s.width.toFloat() / s.height),
+                modifier = Modifier.filling(s.width, s.height, scaling),
                 factory = { context ->
                     SurfaceView(context).apply {
                         holder.addCallback(object : SurfaceHolder.Callback {
@@ -350,7 +355,7 @@ class GamePadReceiverActivity : ComponentActivity() {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = { context -> ReceiverTouchControls(context, touchListener).also { touchControls = it } },
-                    update = { it.setImageSize(s.width, s.height, isStretched) },
+                    update = { it.setImageSize(s.width, s.height, scaling) },
                     onRelease = { if (touchControls === it) touchControls = null },
                 )
             }
@@ -460,6 +465,10 @@ class GamePadReceiverActivity : ComponentActivity() {
 
             override fun onGame(gameId: Int) = runOnUiThread {
                 if (receiver === self) this@GamePadReceiverActivity.onGame(gameId)
+            }
+
+            override fun onScaling(scaling: Int, chosenAt: Long) = runOnUiThread {
+                if (receiver === self) this@GamePadReceiverActivity.onScaling(scaling, chosenAt)
             }
 
             override fun onPlayer(player: Int) = runOnUiThread {
@@ -601,8 +610,31 @@ class GamePadReceiverActivity : ComponentActivity() {
     private var view by mutableStateOf(StreamView.FULL)
     private var viewZoom by mutableStateOf(true)
 
-    /** The image fills this device's screen, even if it is not 16:9. */
-    private var isStretched by mutableStateOf(false)
+    /** How the image fills this device's screen, when it is not 16:9. */
+    private var scaling by mutableStateOf(FullscreenScaling.KEEP_ASPECT_RATIO)
+
+    private fun changeScaling(value: Int) {
+        scaling = value
+        prefs().edit().putInt(PREF_SCALING, value).apply()
+    }
+
+    /** Each choice made on the console is taken once; the console is then told what this device shows. */
+    private fun onScaling(value: Int, chosenAt: Long) {
+        if (value in PAD_SCALINGS && chosenAt != 0L && chosenAt != prefs().getLong(PREF_SCALING_CHOSEN_AT, 0)) {
+            prefs().edit().putLong(PREF_SCALING_CHOSEN_AT, chosenAt).apply()
+            changeScaling(value)
+        }
+        if (value != scaling) receiver?.sendCommand(GamePadStreamServer.CMD_SCALING, scaling)
+    }
+
+    /** Centred. Zoomed, it goes past the edges of the screen. */
+    private fun Modifier.filling(width: Int, height: Int, scaling: Int) = layout { measurable, constraints ->
+        val (w, h) = ReceiverTouchControls.sizeOnScreen(constraints.maxWidth, constraints.maxHeight, width, height, scaling)
+        val image = measurable.measure(Constraints.fixed(w.roundToInt(), h.roundToInt()))
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            image.place((constraints.maxWidth - image.width) / 2, (constraints.maxHeight - image.height) / 2)
+        }
+    }
 
     /** The quarter follows the player's number. */
     private var viewIsAutomatic by mutableStateOf(false)
@@ -852,10 +884,10 @@ class GamePadReceiverActivity : ComponentActivity() {
                             ViewChoice()
                             MenuItem(tr("GamePad screen scaling")) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    listOf(false to tr("Black bars"), true to tr("Stretch")).forEach { (stretch, label) ->
-                                        Choice(label, stretch == isStretched) {
-                                            isStretched = stretch
-                                            prefs().edit().putBoolean(PREF_STRETCHED, stretch).apply()
+                                    PAD_SCALINGS.forEach { choice ->
+                                        Choice(padScalingToString(choice), choice == scaling) {
+                                            changeScaling(choice)
+                                            receiver?.sendCommand(GamePadStreamServer.CMD_SCALING, choice)
                                         }
                                     }
                                 }
@@ -1032,7 +1064,8 @@ class GamePadReceiverActivity : ComponentActivity() {
 
     companion object {
         private const val PREF_PLAYER = "player"
-        private const val PREF_STRETCHED = "menu_stretched"
+        private const val PREF_SCALING = "menu_scaling"
+        private const val PREF_SCALING_CHOSEN_AT = "menu_scaling_chosen_at"
         private const val PREF_VIBRATION = "menu_vibration"
         private const val PREF_SENSITIVITY = "menu_motion_sensitivity"
         private const val PREF_TOUCH_CONTROLS = "menu_touch_controls"

@@ -65,6 +65,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.MutableCreationExtras
 import androidx.lifecycle.viewmodel.compose.viewModel
+import info.cemu.cemu.nativeinterface.NativeSettings.FullscreenScaling
+import info.cemu.cemu.settings.general.PAD_SCALINGS
+import info.cemu.cemu.settings.general.padScalingToString
 import info.cemu.cemu.R
 import info.cemu.cemu.common.android.display.DisplayUtils
 import info.cemu.cemu.common.settings.GamePadPosition
@@ -117,6 +120,7 @@ fun EmulationScreen(
     val padDisplay = secondDisplay.takeIf { sideMenuState.isSecondScreenUsed }
     val hasSecondScreen = secondDisplay != null && !isPadStreaming && gamePadPosition != GamePadPosition.STREAM_OUT
     var hasMotionCentre by remember { mutableStateOf(GyroCentre.isSet(GyroCentre.Source.CONSOLE)) }
+    val isPadStreamed = isPadStreaming || gamePadPosition == GamePadPosition.STREAM_OUT
     val areBothScreensShown by rememberUpdatedState((hasSecondScreen && padDisplay != null) || isPadStreaming)
     LaunchedEffect(areBothScreensShown) {
         val state = viewModel.sideMenuState.value
@@ -212,11 +216,11 @@ fun EmulationScreen(
                         sideMenuState = sideMenuState,
                         hasSecondScreen = hasSecondScreen,
                         areBothScreensShown = areBothScreensShown,
-                        isPadShownHere = !isPadStreaming && (padDisplay != null || sideMenuState.isPadVisible),
-                        onPadStretchedChange = {
-                            viewModel.setPadStretched(it)
-                            closeDrawer()
-                        },
+                        isMenuClosed = drawerState.isClosed,
+                        isPadStreamed = isPadStreamed,
+                        canScalePad = isPadStreamed || padDisplay != null || sideMenuState.isPadVisible,
+                        // The menu stays open, to try them.
+                        onPadScalingChange = { viewModel.setPadScaling(it, isPadStreamed) },
                         // Streamed, the GamePad's motion is centred from the menu of the device.
                         canCentreMotion = !isPadStreaming,
                         hasMotionCentre = hasMotionCentre,
@@ -448,8 +452,10 @@ private fun EmulationSideMenuContent(
     sideMenuState: SideMenuState,
     hasSecondScreen: Boolean,
     areBothScreensShown: Boolean,
-    isPadShownHere: Boolean,
-    onPadStretchedChange: (Boolean) -> Unit,
+    isMenuClosed: Boolean,
+    isPadStreamed: Boolean,
+    canScalePad: Boolean,
+    onPadScalingChange: (Int) -> Unit,
     canCentreMotion: Boolean,
     hasMotionCentre: Boolean,
     onSetMotionCentre: () -> Unit,
@@ -464,6 +470,14 @@ private fun EmulationSideMenuContent(
     onResetInputOverlay: () -> Unit,
     onQuit: () -> Unit,
 ) {
+    val padScaling = if (isPadStreamed) sideMenuState.streamScaling else sideMenuState.padScaling
+    // The menu always opens on its first page.
+    var isScalingOpen by remember(isMenuClosed) { mutableStateOf(false) }
+    if (isScalingOpen && canScalePad) {
+        PadScalingItems(padScaling, isPadStreamed, onPadScalingChange, onBack = { isScalingOpen = false })
+        return
+    }
+
     // Greyed out: Cemu has no Wii U Home menu to open.
     TextButtonItem(
         label = tr("Wii U Home button") + " (" + tr("not in Cemu") + ")",
@@ -502,11 +516,9 @@ private fun EmulationSideMenuContent(
         onCheckedChange = { updateState(sideMenuState.copy(areScreensSwapped = it)) },
     )
 
-    // Streamed, the device that receives has its own choice.
-    if (isPadShownHere) CheckboxItem(
-        label = tr("Stretch the GamePad screen"),
-        checked = sideMenuState.isPadStretched,
-        onCheckedChange = onPadStretchedChange,
+    if (canScalePad) TextButtonItem(
+        label = tr("GamePad screen") + " : " + padScalingToString(padScaling) + "  ›",
+        onClick = { isScalingOpen = true },
     )
 
     MenuDivider()
@@ -584,6 +596,47 @@ private fun EmulationSideMenuContent(
         label = tr("Exit"),
         onClick = onQuit,
     )
+}
+
+/** CemuDS-gcc: the menu's page about how the GamePad's image fills its screen. */
+@Composable
+private fun PadScalingItems(scaling: Int, isStreamed: Boolean, onChange: (Int) -> Unit, onBack: () -> Unit) {
+    TextButtonItem(label = "‹  " + tr("GamePad screen"), onClick = onBack)
+    MenuDivider()
+    PAD_SCALINGS.forEach { choice ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onChange(choice) }
+                .padding(horizontal = 8.dp)
+                .heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(text = padScalingToString(choice), fontSize = 16.sp)
+                Text(
+                    text = when (choice) {
+                        FullscreenScaling.STRETCH -> tr("Fills the screen, but distorts the image")
+                        FullscreenScaling.ZOOM -> tr("Fills the screen, but cuts the edges")
+                        else -> tr("The whole image, not distorted")
+                    },
+                    fontSize = 13.sp,
+                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                    modifier = Modifier.alpha(0.7f),
+                )
+            }
+            androidx.compose.material3.RadioButton(selected = choice == scaling, onClick = null)
+        }
+    }
+    if (isStreamed) {
+        MenuDivider()
+        Text(
+            text = tr("On the device that receives the GamePad"),
+            fontSize = 13.sp,
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+            modifier = Modifier.padding(8.dp).alpha(0.7f),
+        )
+    }
 }
 
 /** CemuDS-gcc: changed without leaving the menu, to try several values. */

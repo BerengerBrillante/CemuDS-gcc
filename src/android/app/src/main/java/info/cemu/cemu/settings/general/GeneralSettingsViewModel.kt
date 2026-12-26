@@ -60,6 +60,18 @@ class GeneralSettingsViewModel(
         }
     }
 
+    fun setStreamScaling(scaling: Int) {
+        viewModelScope.launch {
+            dataStore.updateData {
+                it.copy(
+                    emulationSettings = it.emulationSettings.copy(
+                        streamScaling = scaling, streamScalingChosenAt = System.currentTimeMillis(),
+                    )
+                )
+            }
+        }
+    }
+
     fun setGamePadPosition(gamePadPosition: GamePadPosition) {
         info.cemu.cemu.gccstream.GamePadStreamSettings.setStreamOut(
             gamePadPosition == GamePadPosition.STREAM_OUT

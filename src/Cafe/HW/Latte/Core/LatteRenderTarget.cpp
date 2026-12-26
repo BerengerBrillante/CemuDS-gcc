@@ -884,6 +884,17 @@ void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, s
 			scaledOutputY = h;
 		}
 	}
+	else if (scaling == kZoom)
+	{
+		// the smallest size that covers the window, what goes past it is cut
+		scaledOutputX = w;
+		scaledOutputY = _currentOutputImageHeight * w / std::max(_currentOutputImageWidth, 1);
+		if (scaledOutputY < h)
+		{
+			scaledOutputX = _currentOutputImageWidth * h / std::max(_currentOutputImageHeight, 1);
+			scaledOutputY = h;
+		}
+	}
 	else
 	{
 		scaledOutputX = w;

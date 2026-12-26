@@ -2,6 +2,7 @@
 
 package info.cemu.cemu.gccstream
 
+import info.cemu.cemu.nativeinterface.NativeSettings.FullscreenScaling
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -57,13 +58,12 @@ class ReceiverTouchControls(context: Context, private val listener: Listener) : 
     /** The finger that touches the image, or -1. */
     private var screenPointer = -1
 
-    /** The image fills this view. */
-    private var isStretched = false
+    private var scaling = FullscreenScaling.KEEP_ASPECT_RATIO
 
-    fun setImageSize(width: Int, height: Int, stretched: Boolean) {
+    fun setImageSize(width: Int, height: Int, scaling: Int) {
         imageWidth = width
         imageHeight = height
-        isStretched = stretched
+        this.scaling = scaling
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -132,9 +132,7 @@ class ReceiverTouchControls(context: Context, private val listener: Listener) : 
     fun isOnControl(x: Float, y: Float) = inputs.any { it.isInside(x, y) }
 
     private fun toScreen(action: Int, x: Float, y: Float) {
-        val (ix, iy) = pointOnImage(
-            x, y, width, height, if (isStretched) width else imageWidth, if (isStretched) height else imageHeight,
-        )
+        val (ix, iy) = pointOnImage(x, y, width, height, imageWidth, imageHeight, scaling)
         listener.onScreen(action, ix, iy)
     }
 
@@ -181,15 +179,28 @@ class ReceiverTouchControls(context: Context, private val listener: Listener) : 
         private const val MENU_SIZE_DP = 40
         private const val STICK_MARGIN_DP = 14
 
-        /** Place on the image (0 to 1) of a point of the view, where the image is centred and whole. */
+        /** Place on the image (0 to 1) of a point of the view, where the image is centred. */
         fun pointOnImage(
             x: Float, y: Float, viewWidth: Int, viewHeight: Int, imageWidth: Int, imageHeight: Int,
+            scaling: Int = FullscreenScaling.KEEP_ASPECT_RATIO,
         ): Pair<Float, Float> {
-            val scale = minOf(viewWidth.toFloat() / imageWidth, viewHeight.toFloat() / imageHeight)
-            val w = imageWidth * scale
-            val h = imageHeight * scale
+            val (w, h) = sizeOnScreen(viewWidth, viewHeight, imageWidth, imageHeight, scaling)
             return ((x - (viewWidth - w) / 2) / w).coerceIn(0f, 1f) to
                 ((y - (viewHeight - h) / 2) / h).coerceIn(0f, 1f)
+        }
+
+        /** Zoomed, it is larger than the view. */
+        fun sizeOnScreen(
+            viewWidth: Int, viewHeight: Int, imageWidth: Int, imageHeight: Int, scaling: Int,
+        ): Pair<Float, Float> {
+            val byWidth = viewWidth.toFloat() / imageWidth
+            val byHeight = viewHeight.toFloat() / imageHeight
+            val scale = when (scaling) {
+                FullscreenScaling.STRETCH -> return viewWidth.toFloat() to viewHeight.toFloat()
+                FullscreenScaling.ZOOM -> maxOf(byWidth, byHeight)
+                else -> minOf(byWidth, byHeight)
+            }
+            return imageWidth * scale to imageHeight * scale
         }
 
         /** A real controller, built in or connected. */

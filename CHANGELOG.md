@@ -5,14 +5,14 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
-## 0.4.0 (in progress)
+## 0.4.0 (27 December 2026)
 
 - The engine work of [WatermelonU 0.0.1](https://github.com/SapphireRhodonite/Cemu/releases) by
   SapphireRhodonite is merged: per-game fixes, Adreno and Turnip fixes, recompiler and Vulkan fixes.
   It includes work by dfdx047 and LuismaSP89.
 - Scan an amiibo from the in-game menu, from a file or with the NFC reader of the device.
-- The GamePad screen has its own scaling setting: Graphics settings, Wii U GamePad, the in-game menu, and the menu
-  of the device that receives it.
+- The GamePad screen has its own scaling setting: black bars, stretch or zoom. It is in the graphics settings, in
+  Wii U GamePad, in the in-game menu, and in the menu of the device that receives the GamePad.
 - Emulated devices has a page to import, rename and delete amiibo figures.
 - Controllers that send their triggers as BRAKE and GAS now work.
 - "Rotate external screen left" is gone: it never turned the image, it only flattened it.

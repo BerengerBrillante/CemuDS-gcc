@@ -23,6 +23,10 @@ data class EmulationSettings(
     val isExternalScreenRotatedLeft: Boolean = false,
     /** CemuDS-gcc: NativeSettings.FullscreenScaling. Kept here, not in Cemu's file: the game runs in another process. */
     val padScaling: Int = NativeSettings.FullscreenScaling.SAME_AS_MAIN_SCREEN,
+    /** The same on the device that receives the GamePad. */
+    val streamScaling: Int = NativeSettings.FullscreenScaling.KEEP_ASPECT_RATIO,
+    /** When it was last chosen on this console: a device takes each choice once, then may change it in its own menu. */
+    val streamScalingChosenAt: Long = 0,
 )
 
 @Serializable

@@ -307,6 +307,20 @@ class GamePadStreamServer(
         synchronized(lock) { sessions[player] }?.sendRumble(milliseconds, amplitude)
     }
 
+    private class Scaling(val value: Int, val chosenAt: Long)
+
+    @Volatile
+    private var scaling: Scaling? = null
+
+    /** How the image fills the devices' screens, as last chosen on this console. */
+    fun setScaling(value: Int, chosenAt: Long) {
+        val isNew = scaling?.chosenAt != chosenAt
+        scaling = Scaling(value, chosenAt)
+        // Only told by a device: sent back, two devices that differ would answer each other for ever.
+        if (!isNew) return
+        synchronized(lock) { sessions.values.toList() }.forEach { it.sendScaling() }
+    }
+
     private fun updateTv() = synchronized(lock) {
         listener.onTvWanted(sessions.values.any { it.view != StreamView.FULL })
     }
@@ -381,7 +395,21 @@ class GamePadStreamServer(
                     .array()
                 send(game + mac(keys.video, game), important = true)
                 image = first
+                sendScaling()
             }
+        }
+
+        /** Nothing before the welcome, which sends the last choice. */
+        fun sendScaling() = synchronized(this) {
+            val chosen = scaling
+            if (image == null || chosen == null) return@synchronized
+            val body = ByteBuffer.allocate(1 + 4 + 1 + 8).order(ByteOrder.LITTLE_ENDIAN)
+                .put(T_SCALING.toByte())
+                .putInt((++sendCounter).toInt())
+                .put(chosen.value.toByte())
+                .putLong(chosen.chosenAt)
+                .array()
+            send(body + mac(keys.video, body), important = true)
         }
 
         fun requestKeyFrame() {
@@ -683,6 +711,9 @@ class GamePadStreamServer(
         /** CemuDS-gcc: console -> device, the player it became: the one it asked for may be taken. */
         const val T_PLAYER = 17
 
+        /** CemuDS-gcc: console -> device, how to fill its screen, and when this was chosen. */
+        const val T_SCALING = 18
+
         /** Flag of HELLO's 7th byte: this device plays the GamePad's sound. */
         const val HELLO_AUDIO = 1
 
@@ -711,6 +742,8 @@ class GamePadStreamServer(
         const val CMD_VIEW = 10
         /** Sensitivity of the motion, in percent. */
         const val CMD_SENSITIVITY = 11
+        /** How the device fills its screen: NativeSettings.FullscreenScaling. */
+        const val CMD_SCALING = 12
 
         /** The commands about the GamePad's motion. */
         val MOTION_COMMANDS = setOf(CMD_RECENTER, CMD_SET_CENTRE, CMD_CLEAR_CENTRE, CMD_SENSITIVITY)

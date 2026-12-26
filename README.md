@@ -27,7 +27,8 @@ You need a 64-bit ARM device with Android 11 or later, and your own games.
 
 ## What CemuDS adds
 
-Compared with the Android version by SapphireRhodonite, **0.5.2** (July 2026), which CemuDS includes.
+Compared with the Android version by SapphireRhodonite, **0.5.2** (July 2026), which CemuDS includes. Since 0.4.0,
+CemuDS also has the engine work of its successor, **WatermelonU 0.0.1** (December 2026).
 
 | | SapphireRhodonite 0.5.2 | CemuDS |
 |---|:---:|:---:|
@@ -39,6 +40,7 @@ Compared with the Android version by SapphireRhodonite, **0.5.2** (July 2026), w
 | Picture, touch, buttons, motion, vibration and sound over Wi-Fi | | ✓ |
 | Wi-Fi Direct and phone hotspot, without a router | | ✓ |
 | Several devices, one per player, each with its part of a split screen | | ✓ |
+| Black bars, stretch or zoom on each device | | ✓ |
 | 480p, 720p or 1080p | | ✓ |
 | Touch controls on a phone without a controller | | ✓ |
 | **Controllers** | | |
@@ -73,7 +75,7 @@ CemuDS would not exist without:
 - [Cemu](https://github.com/cemu-project/Cemu), the emulator itself, by Exzap, Petergov and its contributors;
 - [SSimco](https://github.com/SSimco/Cemu), who brought Cemu to Android;
 - [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu), for the second screen, the swapped screens, and the
-  choice of the saves folder with its sync.
+  choice of the saves folder with its sync, and WatermelonU, with work by dfdx047 and LuismaSP89.
 
 CemuDS features will hopefully be merged with SapphireRhodonite version.
 The code that CemuDS adds is written with the help of Claude (Anthropic).
