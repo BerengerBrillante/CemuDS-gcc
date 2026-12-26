@@ -21,6 +21,7 @@ import androidx.navigation.compose.rememberNavController
 import info.cemu.cemu.about.AboutCemuRoute
 import info.cemu.cemu.about.aboutCemuNavigation
 import info.cemu.cemu.common.input.GamepadInputSource
+import info.cemu.cemu.common.input.ShoulderButtons
 import info.cemu.cemu.common.ui.components.ActivityContent
 import info.cemu.cemu.common.ui.localization.TranslatableContent
 import info.cemu.cemu.emulation.EmulationActivity
@@ -52,6 +53,8 @@ class MainActivity : AppCompatActivity() {
         if (GamepadInputSource.hasKeySubscribers) {
             return true
         }
+
+        if (ShoulderButtons.onKey(event.keyCode, event.action, event.repeatCount)) return true
 
         return super.dispatchKeyEvent(event)
     }

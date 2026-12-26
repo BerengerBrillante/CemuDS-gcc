@@ -42,16 +42,20 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -61,7 +65,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,6 +77,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import info.cemu.cemu.R
+import info.cemu.cemu.common.input.ShoulderButtons
 import info.cemu.cemu.common.ui.localization.regionToString
 import info.cemu.cemu.common.ui.localization.tr
 import info.cemu.cemu.games.GameIcon
@@ -79,6 +86,7 @@ import info.cemu.cemu.games.pictures.GamePictures
 import info.cemu.cemu.nativeinterface.NativeGameTitles.Game
 import java.io.File
 import kotlin.math.abs
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 // ---- Choices, kept between launches ----
@@ -383,6 +391,30 @@ private fun GameCarousel(games: List<Game>, display: GameListDisplay, entry: Gam
             info.visibleItemsInfo.minByOrNull { abs(it.offset + it.size / 2f - centre) }?.index ?: 0
         }
     }
+    // L1 and R1: one game to the left or to the right, then A starts it.
+    val inputMode = LocalInputModeManager.current
+    val focus = remember { FocusRequester() }
+    var goal by remember { mutableStateOf(-1) }
+    val last by rememberUpdatedState(games.lastIndex)
+    DisposableEffect(state) {
+        var move: Job? = null
+        val onStep: (Int) -> Unit = { step ->
+            // Pressed again while the games still move: counted from where they are going.
+            val from = if (move?.isActive == true) goal else middle
+            if (last >= 0) {
+                goal = (from + step).coerceIn(0, last)
+                move?.cancel()
+                move = scope.launch {
+                    state.animateScrollToItem(goal)
+                    inputMode.requestInputMode(InputMode.Keyboard)
+                    // Not there any more if the search has just changed the list.
+                    runCatching { focus.requestFocus() }
+                }
+            }
+        }
+        ShoulderButtons.onStep = onStep
+        onDispose { if (ShoulderButtons.onStep === onStep) ShoulderButtons.onStep = null }
+    }
     BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (display.backdrop) {
             CarouselBackdrop { games.getOrNull(middle)?.let { GamePictures.get(it, display.picture) ?: it.icon } }
@@ -406,7 +438,7 @@ private fun GameCarousel(games: List<Game>, display: GameListDisplay, entry: Gam
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 itemsIndexed(items = games, key = { _, game -> game.path }) { index, game ->
-                    val shape = Modifier
+                    val shape = (if (index == goal) Modifier.focusRequester(focus) else Modifier)
                         // With a controller: the chosen game comes to the middle.
                         .onFocusChanged { if (it.isFocused) scope.launch { state.animateScrollToItem(index) } }
                         .graphicsLayer {
