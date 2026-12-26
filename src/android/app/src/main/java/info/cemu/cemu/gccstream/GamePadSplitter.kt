@@ -41,7 +41,7 @@ class GamePadSplitter(
         internal var zoom: Boolean,
     ) {
         internal var window: EGLSurface? = null
-        internal var saturation = 1f
+        internal var colors = StreamColors()
         private val released = AtomicBoolean(false)
 
         fun setView(newView: StreamView, newZoom: Boolean) {
@@ -53,10 +53,9 @@ class GamePadSplitter(
             }
         }
 
-        /** In percent, 100 for the game's own colours. */
-        fun setSaturation(percent: Int) {
+        fun setColors(newColors: StreamColors) {
             post {
-                saturation = percent / 100f
+                colors = newColors
                 draw()
             }
         }
@@ -256,7 +255,8 @@ class GamePadSplitter(
             GLES20.glUseProgram(program)
             GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, source.texture)
             GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(program, "matrix"), 1, false, source.matrix, 0)
-            GLES20.glUniform1f(GLES20.glGetUniformLocation(program, "saturation"), output.saturation)
+            GLES20.glUniform1f(GLES20.glGetUniformLocation(program, "saturation"), output.colors.saturation / 100f)
+            GLES20.glUniform3fv(GLES20.glGetUniformLocation(program, "gains"), 1, output.colors.gains(), 0)
             val from = output.view.source(output.zoom)
             val to = output.view.target(output.zoom)
             // OpenGL's y goes up.
@@ -344,11 +344,12 @@ class GamePadSplitter(
             precision mediump float;
             uniform samplerExternalOES image;
             uniform float saturation;
+            uniform vec3 gains;
             varying vec2 spot;
             void main() {
                 vec3 color = texture2D(image, spot).rgb;
                 float grey = dot(color, vec3(0.2126, 0.7152, 0.0722));
-                gl_FragColor = vec4(clamp(mix(vec3(grey), color, saturation), 0.0, 1.0), 1.0);
+                gl_FragColor = vec4(clamp(mix(vec3(grey), color, saturation) * gains, 0.0, 1.0), 1.0);
             }
         """
     }

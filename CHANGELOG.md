@@ -9,7 +9,8 @@ with the help of Claude (Anthropic).
 
 - Colours of the streamed GamePad: they are now sent as those of an HD image. Red and pink no longer
   turn towards orange on the other device.
-- "Colour strength" in the Display menu of the device that receives the GamePad, from 50 to 150%.
+- "Colours" in the Display menu of the device that receives the GamePad: strength, temperature and
+  tint, to make up for the differences between two screens. Each device keeps its own.
 
 ## 0.4.0 (27 December 2026)
 

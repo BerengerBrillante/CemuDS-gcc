@@ -93,6 +93,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         player = prefs().getInt(PREF_PLAYER, 0).coerceIn(0, 7)
         sensors.strength = prefs().getFloat(PREF_VIBRATION, 1f)
         scaling = prefs().getInt(PREF_SCALING, FullscreenScaling.KEEP_ASPECT_RATIO)
+        colors = StreamColors.ofCommand(prefs().getInt(PREF_COLORS, StreamColors().toCommand()))
         touchMode = TouchControlsMode.of(prefs().getInt(PREF_TOUCH_CONTROLS, 0))
         hasController = ReceiverTouchControls.hasController()
         getSystemService(android.hardware.input.InputManager::class.java)?.registerInputDeviceListener(controllerWatcher, null)
@@ -111,7 +112,7 @@ class GamePadReceiverActivity : ComponentActivity() {
                         PlayScreen(s)
                         androidx.activity.compose.BackHandler {
                             if (menuOpen && menuPage != MenuPage.MAIN) {
-                                menuPage = MenuPage.MAIN
+                                menuPage = if (menuPage == MenuPage.COLORS) MenuPage.DISPLAY else MenuPage.MAIN
                             } else {
                                 menuPage = MenuPage.MAIN
                                 menuOpen = !menuOpen
@@ -420,8 +421,43 @@ class GamePadReceiverActivity : ComponentActivity() {
     private fun resolution() =
         StreamResolution.ofHeight(prefs().getInt(PREF_RESOLUTION, StreamResolution.P480.height))
 
-    private fun saturation() =
-        prefs().getInt(PREF_SATURATION, GamePadStreamSettings.DEFAULT_SATURATION)
+    private var colors by mutableStateOf(StreamColors())
+
+    private fun changeColors(chosen: StreamColors) {
+        if (chosen == colors) return
+        colors = chosen
+        receiver?.sendCommand(GamePadStreamServer.CMD_COLORS, chosen.toCommand())
+    }
+
+    private fun saveColors() = prefs().edit().putInt(PREF_COLORS, colors.toCommand()).apply()
+
+    private fun signed(value: Int) = if (value > 0) "+$value" else "$value"
+
+    @Composable
+    private fun ColorSlider(
+        label: String,
+        ends: Pair<String, String>?,
+        value: Int,
+        limits: IntRange,
+        change: (Int) -> StreamColors,
+    ) {
+        MenuItem(label) {
+            androidx.compose.material3.Slider(
+                value = value.toFloat(),
+                valueRange = limits.first.toFloat()..limits.last.toFloat(),
+                // Every 5, so that the middle is easy to find again.
+                steps = (limits.last - limits.first) / 5 - 1,
+                onValueChange = { changeColors(change(Math.round(it))) },
+                onValueChangeFinished = ::saveColors,
+            )
+            if (ends != null) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(ends.first, style = MaterialTheme.typography.bodySmall)
+                    Text(ends.second, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
 
     /** Size and quality of the image, as chosen in the menu. */
     private fun sendImageChoices(to: GamePadReceiver) {
@@ -429,7 +465,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         val quality = prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)
         to.sendCommand(GamePadStreamServer.CMD_RESOLUTION, resolution.height)
         to.sendCommand(GamePadStreamServer.CMD_VIEW, view.toCommand(viewZoom))
-        to.sendCommand(GamePadStreamServer.CMD_SATURATION, saturation())
+        to.sendCommand(GamePadStreamServer.CMD_COLORS, colors.toCommand())
         to.sendCommand(GamePadStreamServer.CMD_BIT_RATE, resolution.bitRate(QUALITY_BIT_RATES[quality]))
     }
 
@@ -606,7 +642,7 @@ class GamePadReceiverActivity : ComponentActivity() {
     private var menuOpen by mutableStateOf(false)
     private var touchLocked by mutableStateOf(false)
 
-    private enum class MenuPage { MAIN, DISPLAY, SOUND, CONTROLLER }
+    private enum class MenuPage { MAIN, DISPLAY, COLORS, SOUND, CONTROLLER }
 
     private var menuPage by mutableStateOf(MenuPage.MAIN)
 
@@ -896,24 +932,14 @@ class GamePadReceiverActivity : ComponentActivity() {
                                     }
                                 }
                             }
-                            var saturation by remember { mutableStateOf(saturation()) }
-                            MenuItem(tr("Colour strength: {0}%", saturation)) {
-                                val limits = GamePadStreamSettings.SATURATIONS
-                                androidx.compose.material3.Slider(
-                                    value = saturation.toFloat(),
-                                    valueRange = limits.first.toFloat()..limits.last.toFloat(),
-                                    // Every 5%, so that 100% is easy to find again.
-                                    steps = (limits.last - limits.first) / 5 - 1,
-                                    onValueChange = {
-                                        val chosen = Math.round(it)
-                                        if (chosen != saturation) {
-                                            saturation = chosen
-                                            receiver?.sendCommand(GamePadStreamServer.CMD_SATURATION, chosen)
-                                        }
-                                    },
-                                    onValueChangeFinished = {
-                                        prefs().edit().putInt(PREF_SATURATION, saturation).apply()
-                                    },
+                            MenuItem(tr("Colours") + "  ›", onClick = { menuPage = MenuPage.COLORS }) {
+                                Text(
+                                    listOf(
+                                        tr("Colour strength: {0}%", colors.saturation),
+                                        tr("Temperature: {0}", signed(colors.warmth)),
+                                        tr("Tint: {0}", signed(colors.tint)),
+                                    ).joinToString("  ·  "),
+                                    style = MaterialTheme.typography.bodySmall,
                                 )
                             }
                             MenuItem(tr("Resolution")) {
@@ -949,6 +975,28 @@ class GamePadReceiverActivity : ComponentActivity() {
                                         else androidx.compose.material3.OutlinedButton(onClick = onPick) { Text(label) }
                                     }
                                 }
+                            }
+                        }
+
+                        MenuPage.COLORS -> {
+                            MenuItem("‹  " + tr("Colours"), onClick = { menuPage = MenuPage.DISPLAY })
+                            ColorSlider(
+                                tr("Colour strength: {0}%", colors.saturation), null,
+                                colors.saturation, StreamColors.SATURATIONS,
+                            ) { colors.copy(saturation = it) }
+                            ColorSlider(
+                                tr("Temperature: {0}", signed(colors.warmth)), tr("Colder") to tr("Warmer"),
+                                colors.warmth, StreamColors.BALANCES,
+                            ) { colors.copy(warmth = it) }
+                            ColorSlider(
+                                tr("Tint: {0}", signed(colors.tint)), tr("Greener") to tr("Pinker"),
+                                colors.tint, StreamColors.BALANCES,
+                            ) { colors.copy(tint = it) }
+                            if (colors != StreamColors()) {
+                                MenuItem(tr("The game's own colours"), onClick = {
+                                    changeColors(StreamColors())
+                                    saveColors()
+                                })
                             }
                         }
 
@@ -1097,7 +1145,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         private const val DEFAULT_VOLUME = 50
         private const val PREF_QUALITY = "menu_quality"
         private const val PREF_RESOLUTION = "menu_resolution"
-        private const val PREF_SATURATION = "menu_saturation"
+        private const val PREF_COLORS = "menu_colors"
         private const val PREF_WHOLE_SOUND = "menu_whole_sound"
         /** Followed by the game's number. */
         private const val PREF_VIEW = "view_"
