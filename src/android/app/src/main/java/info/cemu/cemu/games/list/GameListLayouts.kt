@@ -92,6 +92,7 @@ data class GameListDisplay(
     val sort: GameSortMode = GameSortMode.ALPHABETICAL,
     val favoritesFirst: Boolean = true,
     val picture: GamePicture = GamePicture.ICON,
+    val backdrop: Boolean = true,
 ) {
     fun save(context: Context) {
         prefs(context).edit()
@@ -100,6 +101,7 @@ data class GameListDisplay(
             .putString("sort", sort.name)
             .putBoolean("favorites_first", favoritesFirst)
             .putString("picture", picture.name)
+            .putBoolean("backdrop", backdrop)
             .apply()
     }
 
@@ -116,6 +118,7 @@ data class GameListDisplay(
                 favoritesFirst = p.getBoolean("favorites_first", true),
                 picture = if (!GamePictures.isAvailable) GamePicture.ICON
                 else runCatching { GamePicture.valueOf(p.getString("picture", null)!!) }.getOrDefault(GamePicture.ICON),
+                backdrop = p.getBoolean("backdrop", true),
             )
         }
     }
@@ -202,6 +205,12 @@ private fun DisplayMenu(display: GameListDisplay, onChanged: (GameListDisplay) -
                 text = { Text(tr("Show game titles")) },
                 leadingIcon = { Checkbox(checked = display.showTitles, onCheckedChange = null) },
                 onClick = { onChanged(display.copy(showTitles = !display.showTitles)) },
+            )
+            DropdownMenuItem(
+                text = { Text(tr("Blurred picture behind the carousel")) },
+                leadingIcon = { Checkbox(checked = display.backdrop, onCheckedChange = null) },
+                enabled = display.mode == GameListMode.CAROUSEL,
+                onClick = { onChanged(display.copy(backdrop = !display.backdrop)) },
             )
             if (GamePictures.isAvailable) {
                 HorizontalDivider()
@@ -375,6 +384,9 @@ private fun GameCarousel(games: List<Game>, display: GameListDisplay, entry: Gam
         }
     }
     BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        if (display.backdrop) {
+            CarouselBackdrop { games.getOrNull(middle)?.let { GamePictures.get(it, display.picture) ?: it.icon } }
+        }
         val nameHeight = 64.dp
         val height = ((maxHeight - nameHeight) * 0.88f).coerceIn(140.dp, 380.dp)
         val width = if (display.picture == GamePicture.ICON) height else height / BOX_RATIO

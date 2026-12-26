@@ -7,7 +7,7 @@ with the help of Claude (Anthropic).
 
 ## 0.3.3 (in progress)
 
-- Carousel: the game in the middle is bigger, its neighbours a little less, and only its name is written.
+- Carousel: the game in the middle is bigger, its neighbours a little less, and only its name is written. Its picture, blurred, fills the background (can be turned off in the Display menu).
 
 ## 0.3.2 (26 December 2026)
 
