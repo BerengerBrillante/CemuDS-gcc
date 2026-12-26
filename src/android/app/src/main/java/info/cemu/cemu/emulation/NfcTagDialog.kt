@@ -39,11 +39,17 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 private const val NTAG215_SIZE = 540
+private const val MAX_TAG_FILE_SIZE = 4096L
 private const val NTAG_READ: Byte = 0x30
 private const val NTAG_READ_SIZE = 16
 private const val NTAG_PAGE_SIZE = 4
 
 private fun nfcTagsFolder() = File(NativeActiveSettings.getUserDataPath(), "nfc")
+
+/** The figures of this console. Games also save on them. */
+suspend fun listNfcTags(): List<File> = withContext(Dispatchers.IO) {
+    nfcTagsFolder().listFiles { file -> file.isFile }?.sortedBy { it.name.lowercase() } ?: emptyList()
+}
 
 @Composable
 fun NfcTagDialog(
@@ -54,10 +60,7 @@ fun NfcTagDialog(
     val context = LocalContext.current
     val nfcAdapter = remember(context) { NfcAdapter.getDefaultAdapter(context) }
     val tags by produceState(emptyList<File>()) {
-        value = withContext(Dispatchers.IO) {
-            nfcTagsFolder().listFiles { file -> file.isFile }?.sortedBy { it.name.lowercase() }
-                ?: emptyList()
-        }
+        value = listNfcTags()
     }
     val importLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -85,6 +88,15 @@ fun NfcTagDialog(
             Text(
                 text = if (nfcAdapter.isEnabled) tr("Hold a physical amiibo to the device's NFC reader to scan it.")
                 else tr("Turn on NFC to scan physical amiibo."),
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontStyle = FontStyle.Italic,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            )
+        }
+        if (tags.isEmpty()) {
+            Text(
+                text = tr("No figure yet."),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontStyle = FontStyle.Italic,
@@ -150,8 +162,37 @@ suspend fun importAndTouchNfcTag(context: Context, uri: Uri): Int = withContext(
     error
 }
 
+/** Kept without a game. Null if it is not an amiibo's file, or cannot be read. */
+suspend fun importNfcTag(context: Context, uri: Uri): File? = withContext(Dispatchers.IO) {
+    val tag = runCatching { copyToNfcTagsFolder(context, uri) }.getOrNull() ?: return@withContext null
+    if (isAmiibo(tag)) return@withContext tag
+    tag.delete()
+    null
+}
+
+/** A real figure read by the device. One already here is left as it is: games saved on it. */
+suspend fun savePhysicalNfcTag(tagId: ByteArray, data: ByteArray): Boolean = withContext(Dispatchers.IO) {
+    if (!isAmiibo(data)) return@withContext false
+    runCatching {
+        val tag = physicalTagFile(tagId)
+        if (!tag.exists()) {
+            nfcTagsFolder().mkdirs()
+            tag.writeBytes(data)
+        }
+    }.isSuccess
+}
+
+private fun isAmiibo(file: File) = file.length() in NTAG215_SIZE.toLong()..MAX_TAG_FILE_SIZE && isAmiibo(file.readBytes())
+
+/** As the engine checks it (nn_nfp): the size and the lock bytes of an amiibo's NTAG215. */
+internal fun isAmiibo(data: ByteArray) =
+    data.size >= NTAG215_SIZE && data[10] == 0x0F.toByte() && data[11] == 0xE0.toByte()
+
+private fun physicalTagFile(tagId: ByteArray) =
+    File(nfcTagsFolder(), tagId.joinToString("", "amiibo-", ".bin") { "%02X".format(it) })
+
 suspend fun touchPhysicalNfcTag(tagId: ByteArray, data: ByteArray): Int = withContext(Dispatchers.IO) {
-    val tag = File(nfcTagsFolder(), tagId.joinToString("", "amiibo-", ".bin") { "%02X".format(it) })
+    val tag = physicalTagFile(tagId)
     val isNewTag = !tag.exists()
     if (isNewTag && runCatching { nfcTagsFolder().mkdirs(); tag.writeBytes(data) }.isFailure) {
         return@withContext NfcTouchTagError.NO_ACCESS

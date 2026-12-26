@@ -87,6 +87,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         player = prefs().getInt(PREF_PLAYER, 0).coerceIn(0, 7)
         sensors.strength = prefs().getFloat(PREF_VIBRATION, 1f)
+        isStretched = prefs().getBoolean(PREF_STRETCHED, false)
         touchMode = TouchControlsMode.of(prefs().getInt(PREF_TOUCH_CONTROLS, 0))
         hasController = ReceiverTouchControls.hasController()
         getSystemService(android.hardware.input.InputManager::class.java)?.registerInputDeviceListener(controllerWatcher, null)
@@ -316,7 +317,7 @@ class GamePadReceiverActivity : ComponentActivity() {
             contentAlignment = Alignment.Center,
         ) {
             AndroidView(
-                modifier = Modifier.aspectRatio(s.width.toFloat() / s.height),
+                modifier = if (isStretched) Modifier.fillMaxSize() else Modifier.aspectRatio(s.width.toFloat() / s.height),
                 factory = { context ->
                     SurfaceView(context).apply {
                         holder.addCallback(object : SurfaceHolder.Callback {
@@ -349,7 +350,7 @@ class GamePadReceiverActivity : ComponentActivity() {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = { context -> ReceiverTouchControls(context, touchListener).also { touchControls = it } },
-                    update = { it.setImageSize(s.width, s.height) },
+                    update = { it.setImageSize(s.width, s.height, isStretched) },
                     onRelease = { if (touchControls === it) touchControls = null },
                 )
             }
@@ -600,6 +601,9 @@ class GamePadReceiverActivity : ComponentActivity() {
     private var view by mutableStateOf(StreamView.FULL)
     private var viewZoom by mutableStateOf(true)
 
+    /** The image fills this device's screen, even if it is not 16:9. */
+    private var isStretched by mutableStateOf(false)
+
     /** The quarter follows the player's number. */
     private var viewIsAutomatic by mutableStateOf(false)
     private var gameId: Int? = null
@@ -846,6 +850,16 @@ class GamePadReceiverActivity : ComponentActivity() {
                         MenuPage.DISPLAY -> {
                             MenuItem("‹  " + tr("Display"), onClick = { menuPage = MenuPage.MAIN })
                             ViewChoice()
+                            MenuItem(tr("GamePad screen scaling")) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf(false to tr("Black bars"), true to tr("Stretch")).forEach { (stretch, label) ->
+                                        Choice(label, stretch == isStretched) {
+                                            isStretched = stretch
+                                            prefs().edit().putBoolean(PREF_STRETCHED, stretch).apply()
+                                        }
+                                    }
+                                }
+                            }
                             MenuItem(tr("Resolution")) {
                                 androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     StreamResolution.entries.forEach { choice ->
@@ -1018,6 +1032,7 @@ class GamePadReceiverActivity : ComponentActivity() {
 
     companion object {
         private const val PREF_PLAYER = "player"
+        private const val PREF_STRETCHED = "menu_stretched"
         private const val PREF_VIBRATION = "menu_vibration"
         private const val PREF_SENSITIVITY = "menu_motion_sensitivity"
         private const val PREF_TOUCH_CONTROLS = "menu_touch_controls"

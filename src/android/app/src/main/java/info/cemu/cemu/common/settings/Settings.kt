@@ -6,6 +6,7 @@ import androidx.datastore.core.MultiProcessDataStoreFactory
 import androidx.datastore.core.Serializer
 import androidx.datastore.dataStoreFile
 import info.cemu.cemu.common.ui.localization.DEFAULT_LANGUAGE
+import info.cemu.cemu.nativeinterface.NativeSettings
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.InputStream
@@ -20,6 +21,8 @@ data class EmulationSettings(
     val isSecondScreenUsed: Boolean = true,
     // No longer used, the image never turned. Kept: without it, a settings file that has it cannot be read.
     val isExternalScreenRotatedLeft: Boolean = false,
+    /** CemuDS-gcc: NativeSettings.FullscreenScaling. Kept here, not in Cemu's file: the game runs in another process. */
+    val padScaling: Int = NativeSettings.FullscreenScaling.SAME_AS_MAIN_SCREEN,
 )
 
 @Serializable

@@ -87,6 +87,9 @@ private object SettingsRoutes {
 
     @Serializable
     object GamePadRoute
+
+    @Serializable
+    object AmiiboRoute
 }
 
 fun NavGraphBuilder.settingsNavigation(
@@ -112,6 +115,7 @@ fun NavGraphBuilder.settingsNavigation(
                     goToDevices = { navController.navigate(SettingsRoutes.DevicesRoute) },
                     goToControls = { navController.navigate(SettingsRoutes.ControlsRoute) },
                     goToGamePad = { navController.navigate(SettingsRoutes.GamePadRoute) },
+                    goToAmiibo = { navController.navigate(SettingsRoutes.AmiiboRoute) },
                 )
         composable<SettingsRoutes.SettingsHomeScreenRoute> {
             SettingsHomeScreen(actions = actions, navigateBack = { navController.popBackStack() })
@@ -124,6 +128,9 @@ fun NavGraphBuilder.settingsNavigation(
         }
         composable<SettingsRoutes.GamePadRoute> {
             info.cemu.cemu.settings.general.GamePadSettingsScreen(navigateBack = { navController.popBackStack() })
+        }
+        composable<SettingsRoutes.AmiiboRoute> {
+            info.cemu.cemu.settings.amiibo.AmiiboScreen(navigateBack = { navController.popBackStack() })
         }
         composable<SettingsRoutes.ControlsRoute> {
             ControlsScreen(

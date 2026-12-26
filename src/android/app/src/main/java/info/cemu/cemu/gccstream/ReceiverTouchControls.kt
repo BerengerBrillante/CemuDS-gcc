@@ -57,9 +57,13 @@ class ReceiverTouchControls(context: Context, private val listener: Listener) : 
     /** The finger that touches the image, or -1. */
     private var screenPointer = -1
 
-    fun setImageSize(width: Int, height: Int) {
+    /** The image fills this view. */
+    private var isStretched = false
+
+    fun setImageSize(width: Int, height: Int, stretched: Boolean) {
         imageWidth = width
         imageHeight = height
+        isStretched = stretched
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -128,7 +132,9 @@ class ReceiverTouchControls(context: Context, private val listener: Listener) : 
     fun isOnControl(x: Float, y: Float) = inputs.any { it.isInside(x, y) }
 
     private fun toScreen(action: Int, x: Float, y: Float) {
-        val (ix, iy) = pointOnImage(x, y, width, height, imageWidth, imageHeight)
+        val (ix, iy) = pointOnImage(
+            x, y, width, height, if (isStretched) width else imageWidth, if (isStretched) height else imageHeight,
+        )
         listener.onScreen(action, ix, iy)
     }
 

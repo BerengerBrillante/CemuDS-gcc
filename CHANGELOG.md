@@ -11,7 +11,9 @@ with the help of Claude (Anthropic).
   SapphireRhodonite is merged: per-game fixes, Adreno and Turnip fixes, recompiler and Vulkan fixes.
   It includes work by dfdx047 and LuismaSP89.
 - Scan an amiibo from the in-game menu, from a file or with the NFC reader of the device.
-- The GamePad screen has its own scaling setting, in Graphics settings.
+- The GamePad screen has its own scaling setting: Graphics settings, Wii U GamePad, the in-game menu, and the menu
+  of the device that receives it.
+- Emulated devices has a page to import, rename and delete amiibo figures.
 - Controllers that send their triggers as BRAKE and GAS now work.
 - "Rotate external screen left" is gone: it never turned the image, it only flattened it.
 

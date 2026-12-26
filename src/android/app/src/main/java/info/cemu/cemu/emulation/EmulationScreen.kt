@@ -212,6 +212,11 @@ fun EmulationScreen(
                         sideMenuState = sideMenuState,
                         hasSecondScreen = hasSecondScreen,
                         areBothScreensShown = areBothScreensShown,
+                        isPadShownHere = !isPadStreaming && (padDisplay != null || sideMenuState.isPadVisible),
+                        onPadStretchedChange = {
+                            viewModel.setPadStretched(it)
+                            closeDrawer()
+                        },
                         // Streamed, the GamePad's motion is centred from the menu of the device.
                         canCentreMotion = !isPadStreaming,
                         hasMotionCentre = hasMotionCentre,
@@ -443,6 +448,8 @@ private fun EmulationSideMenuContent(
     sideMenuState: SideMenuState,
     hasSecondScreen: Boolean,
     areBothScreensShown: Boolean,
+    isPadShownHere: Boolean,
+    onPadStretchedChange: (Boolean) -> Unit,
     canCentreMotion: Boolean,
     hasMotionCentre: Boolean,
     onSetMotionCentre: () -> Unit,
@@ -495,6 +502,13 @@ private fun EmulationSideMenuContent(
         onCheckedChange = { updateState(sideMenuState.copy(areScreensSwapped = it)) },
     )
 
+    // Streamed, the device that receives has its own choice.
+    if (isPadShownHere) CheckboxItem(
+        label = tr("Stretch the GamePad screen"),
+        checked = sideMenuState.isPadStretched,
+        onCheckedChange = onPadStretchedChange,
+    )
+
     MenuDivider()
 
     // Controls
@@ -508,15 +522,20 @@ private fun EmulationSideMenuContent(
         onClick = onShowGamePadSettings,
     )
 
-    TextButtonItem(
-        label = tr("Emulated USB Devices"),
-        onClick = onShowEmulatedUSBDevices,
-    )
+    // On one line, so that "Exit" stays on the screen.
+    Row(modifier = Modifier.fillMaxWidth()) {
+        TextButtonItem(
+            label = tr("Emulated USB Devices"),
+            onClick = onShowEmulatedUSBDevices,
+            modifier = Modifier.weight(1f),
+        )
 
-    TextButtonItem(
-        label = tr("Scan an amiibo"),
-        onClick = onShowNfcTagDialog,
-    )
+        TextButtonItem(
+            label = "Amiibo",
+            onClick = onShowNfcTagDialog,
+            modifier = Modifier,
+        )
+    }
 
     if (canCentreMotion) {
         // On one line, so that "Exit" stays on the screen.

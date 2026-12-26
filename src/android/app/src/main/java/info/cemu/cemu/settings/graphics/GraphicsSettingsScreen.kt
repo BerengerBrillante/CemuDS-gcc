@@ -59,17 +59,7 @@ fun GraphicsSettingsScreen(navigateBack: () -> Unit) {
                     NativeSettings.FullscreenScaling.STRETCH
                 ),
             )
-            SingleSelection(
-                label = tr("GamePad screen scaling"),
-                initialChoice = NativeSettings::getPadFullscreenScaling,
-                onChoiceChanged = NativeSettings::setPadFullscreenScaling,
-                choiceToString = { fullscreenScalingModeToString(it) },
-                choices = listOf(
-                    NativeSettings.FullscreenScaling.SAME_AS_MAIN_SCREEN,
-                    NativeSettings.FullscreenScaling.KEEP_ASPECT_RATIO,
-                    NativeSettings.FullscreenScaling.STRETCH
-                ),
-            )
+            info.cemu.cemu.settings.general.PadScalingSelection()
             SingleSelection(
                 label = tr("Upscale filter"),
                 initialChoice = NativeSettings::getUpscalingFilter,
@@ -104,7 +94,6 @@ private fun vsyncModeToString(vsyncMode: Int) = when (vsyncMode) {
 }
 
 private fun fullscreenScalingModeToString(fullscreenScaling: Int) = when (fullscreenScaling) {
-    NativeSettings.FullscreenScaling.SAME_AS_MAIN_SCREEN -> tr("Same as main screen")
     NativeSettings.FullscreenScaling.KEEP_ASPECT_RATIO -> tr("Keep aspect ratio")
     NativeSettings.FullscreenScaling.STRETCH -> tr("Stretch")
     else -> throw IllegalArgumentException("Invalid fullscreen scaling mode:  $fullscreenScaling")

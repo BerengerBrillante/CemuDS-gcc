@@ -54,6 +54,12 @@ class GeneralSettingsViewModel(
         }
     }
 
+    fun setPadScaling(padScaling: Int) {
+        viewModelScope.launch {
+            dataStore.updateData { it.copy(emulationSettings = it.emulationSettings.copy(padScaling = padScaling)) }
+        }
+    }
+
     fun setGamePadPosition(gamePadPosition: GamePadPosition) {
         info.cemu.cemu.gccstream.GamePadStreamSettings.setStreamOut(
             gamePadPosition == GamePadPosition.STREAM_OUT

@@ -33,11 +33,14 @@ import info.cemu.cemu.nativeinterface.NativeEmulation.PrepareTitleResult
 import info.cemu.cemu.gccstream.GyroCentre
 import info.cemu.cemu.nativeinterface.NativeInput
 import info.cemu.cemu.nativeinterface.NativeException
+import info.cemu.cemu.nativeinterface.NativeSettings
+import info.cemu.cemu.nativeinterface.NativeSettings.FullscreenScaling
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -50,6 +53,8 @@ data class SideMenuState(
     val isSecondScreenUsed: Boolean = true,
     val areScreensSwapped: Boolean = false,
     val isInputOverlayVisible: Boolean = false,
+    /** What is seen, whatever setting it comes from. */
+    val isPadStretched: Boolean = false,
 )
 
 class ConditionFlags(
@@ -110,6 +115,13 @@ class EmulationViewModel(
     init {
         // CemuDS-gcc: the streamed GamePad's motion centre chosen for this game.
         GyroCentre.setGame(launchPath)
+        viewModelScope.launch {
+            dataStore.data.map { it.emulationSettings.padScaling }.distinctUntilChanged().collect { scaling ->
+                NativeSettings.setPadFullscreenScaling(scaling)
+                val seen = if (scaling == FullscreenScaling.SAME_AS_MAIN_SCREEN) NativeSettings.getFullscreenScaling() else scaling
+                _sideMenuState.update { it.copy(isPadStretched = seen == FullscreenScaling.STRETCH) }
+            }
+        }
         viewModelScope.launch {
             val settings = dataStore.data.first()
             _sideMenuState.update {
@@ -175,6 +187,13 @@ class EmulationViewModel(
         val state = _sideMenuState.value
         if (state.isTVReplacedWithPad) NativeEmulation.setReplaceTVWithPadView(false)
         updateSideMenuState(state.copy(areScreensSwapped = !state.areScreensSwapped, isTVReplacedWithPad = false))
+    }
+
+    fun setPadStretched(isStretched: Boolean) {
+        val scaling = if (isStretched) FullscreenScaling.STRETCH else FullscreenScaling.KEEP_ASPECT_RATIO
+        viewModelScope.launch {
+            dataStore.updateData { it.copy(emulationSettings = it.emulationSettings.copy(padScaling = scaling)) }
+        }
     }
 
     val gamePadPosition = dataStore.data.map { it.emulationSettings.gamePadPosition }

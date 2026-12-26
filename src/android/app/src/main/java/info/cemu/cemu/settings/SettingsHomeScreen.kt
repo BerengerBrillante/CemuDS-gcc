@@ -64,6 +64,7 @@ class SettingsHomeActions(
     val goToDevices: () -> Unit = {},
     val goToControls: () -> Unit = {},
     val goToGamePad: () -> Unit = {},
+    val goToAmiibo: () -> Unit = {},
 )
 
 @Composable
@@ -135,8 +136,9 @@ fun EmulatedDevicesScreen(actions: SettingsHomeActions, navigateBack: () -> Unit
             { DeviceToggle(tr("Infinity Base"), NativeSettings::isEmulateInfinityBaseEnabled, NativeSettings::setEmulateInfinityBaseEnabled, it) },
             { DeviceToggle(tr("Dimensions Toypad"), NativeSettings::isEmulateDimensionsToypadEnabled, NativeSettings::setEmulateDimensionsToypadEnabled, it) },
             { Entry(R.drawable.ic_box, tr("Balance Board"), tr("Not available yet in Cemu for Android"), onClick = null, modifier = it) },
-            { Entry(R.drawable.ic_box, tr("Dolphin Bar"), tr("Not available yet in Cemu for Android"), onClick = null, modifier = it) },
+            { Entry(R.drawable.ic_box, tr("Amiibo and NFC figures"), tr("Import and sort them, to scan them during a game"), actions.goToAmiibo, modifier = it) },
         )
+        Entry(R.drawable.ic_box, tr("Dolphin Bar"), tr("Not available yet in Cemu for Android"), onClick = null, modifier = Modifier.padding(horizontal = 4.dp))
     }
 }
 
