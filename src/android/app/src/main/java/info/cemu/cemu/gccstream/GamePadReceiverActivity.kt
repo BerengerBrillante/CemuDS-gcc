@@ -352,7 +352,9 @@ class GamePadReceiverActivity : ComponentActivity() {
                     }
                 },
             )
-            if (touchMode.isShown(hasController)) {
+            // They would hide a part of the image while its colours are being set.
+            val isSettingColors = menuOpen && menuPage == MenuPage.COLORS
+            if (touchMode.isShown(hasController) && !isSettingColors) {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = { context -> ReceiverTouchControls(context, touchListener).also { touchControls = it } },
@@ -865,7 +867,11 @@ class GamePadReceiverActivity : ComponentActivity() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.4f))
+                // The image must be seen as it is while its display is being set.
+                .background(
+                    if (menuPage == MenuPage.DISPLAY || menuPage == MenuPage.COLORS) Color.Transparent
+                    else Color.Black.copy(alpha = 0.4f),
+                )
                 .clickable { menuOpen = false },
         ) {
             androidx.compose.material3.Surface(
