@@ -120,6 +120,7 @@ class EmulationViewModel(
     init {
         // CemuDS-gcc: the streamed GamePad's motion centre chosen for this game.
         GyroCentre.setGame(launchPath)
+        GameView.setGame(launchPath)
         viewModelScope.launch {
             dataStore.data.map { it.emulationSettings.padScaling }.distinctUntilChanged().collect { scaling ->
                 NativeSettings.setPadFullscreenScaling(scaling)

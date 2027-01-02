@@ -61,7 +61,7 @@ import info.cemu.cemu.common.ui.components.ActivityContent
 import info.cemu.cemu.common.ui.components.ScreenContent
 import info.cemu.cemu.common.ui.components.SettingsColumns
 import info.cemu.cemu.common.ui.localization.tr
-import info.cemu.cemu.emulation.input.TwoFingerDoubleTap
+import info.cemu.cemu.emulation.input.MultiFingerDoubleTap
 import info.cemu.cemu.nativeinterface.NativeSettings.FullscreenScaling
 import info.cemu.cemu.settings.general.PAD_SCALINGS
 import info.cemu.cemu.settings.general.padScalingToString
@@ -685,7 +685,7 @@ class GamePadReceiverActivity : ComponentActivity() {
     private var currentCode = 0
 
     /** Two quick taps with two fingers, as on the console. */
-    private val doubleTap = TwoFingerDoubleTap { swapScreens() }
+    private val doubleTap = MultiFingerDoubleTap(2) { swapScreens() }
     private var fingerOnControls = false
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -750,17 +750,7 @@ class GamePadReceiverActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun viewName(of: StreamView): String = when (of) {
-        StreamView.FULL -> tr("Full screen")
-        StreamView.TOP_LEFT -> tr("Top left")
-        StreamView.TOP_RIGHT -> tr("Top right")
-        StreamView.BOTTOM_LEFT -> tr("Bottom left")
-        StreamView.BOTTOM_RIGHT -> tr("Bottom right")
-        StreamView.TOP -> tr("Top half")
-        StreamView.BOTTOM -> tr("Bottom half")
-        StreamView.LEFT -> tr("Left half")
-        StreamView.RIGHT -> tr("Right half")
-    }
+    private fun viewName(of: StreamView): String = streamViewToString(of)
 
     private fun showView(newView: StreamView, zoom: Boolean, automatic: Boolean = false) {
         view = newView

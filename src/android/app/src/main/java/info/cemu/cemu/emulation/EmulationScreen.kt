@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
@@ -74,6 +75,8 @@ import info.cemu.cemu.common.settings.GamePadPosition
 import info.cemu.cemu.common.settings.HotkeyAction
 import info.cemu.cemu.common.ui.extensions.showMessage
 import info.cemu.cemu.common.ui.localization.tr
+import info.cemu.cemu.gccstream.StreamView
+import info.cemu.cemu.gccstream.streamViewToString
 import info.cemu.cemu.emulation.emulatedusbdevices.EmulatedUSBDevicesDialog
 import info.cemu.cemu.emulation.input.HotkeyManager
 import info.cemu.cemu.emulation.inputoverlay.InputOverlaySurface
@@ -185,6 +188,12 @@ fun EmulationScreen(
 
     LaunchedEffect(drawerState.isClosed, showControllers) {
         setInputListeningEnabled(drawerState.isClosed && !showControllers)
+    }
+
+    // CemuDS-gcc: this player's part of the TV. Never on a stream: each device chooses its own.
+    val gameView by GameView.choice.collectAsState()
+    LaunchedEffect(gameView, isPadStreaming) {
+        NativeEmulation.setTvPart(gameView.shown.toTvPart(gameView.zoom, onPad = !isPadStreaming))
     }
 
     LaunchedEffect(sideMenuState.areScreensSwapped) {
@@ -478,6 +487,13 @@ private fun EmulationSideMenuContent(
         return
     }
 
+    val gameView by GameView.choice.collectAsState()
+    var isGameViewOpen by remember(isMenuClosed) { mutableStateOf(false) }
+    if (isGameViewOpen) {
+        GameViewItems(gameView, isPadStreamed, onBack = { isGameViewOpen = false })
+        return
+    }
+
     // Greyed out: Cemu has no Wii U Home menu to open.
     TextButtonItem(
         label = tr("Wii U Home button") + " (" + tr("not in Cemu") + ")",
@@ -516,6 +532,11 @@ private fun EmulationSideMenuContent(
         onCheckedChange = { updateState(sideMenuState.copy(areScreensSwapped = it)) },
     )
 
+    TextButtonItem(
+        label = tr("Game screen") + " : " + streamViewToString(gameView.shown) + "  ›",
+        onClick = { isGameViewOpen = true },
+    )
+
     if (canScalePad) TextButtonItem(
         label = tr("GamePad screen") + " : " + padScalingToString(padScaling) + "  ›",
         onClick = { isScalingOpen = true },
@@ -524,15 +545,20 @@ private fun EmulationSideMenuContent(
     MenuDivider()
 
     // Controls
-    TextButtonItem(
-        label = tr("Controls"),
-        onClick = onShowControllers,
-    )
+    // On one line, so that "Exit" stays on the screen.
+    Row(modifier = Modifier.fillMaxWidth()) {
+        TextButtonItem(
+            label = tr("Controls"),
+            onClick = onShowControllers,
+            modifier = Modifier.weight(1f),
+        )
 
-    TextButtonItem(
-        label = tr("Wii U GamePad"),
-        onClick = onShowGamePadSettings,
-    )
+        TextButtonItem(
+            label = tr("Wii U GamePad"),
+            onClick = onShowGamePadSettings,
+            modifier = Modifier,
+        )
+    }
 
     // On one line, so that "Exit" stays on the screen.
     Row(modifier = Modifier.fillMaxWidth()) {
@@ -637,6 +663,60 @@ private fun PadScalingItems(scaling: Int, isStreamed: Boolean, onChange: (Int) -
             modifier = Modifier.padding(8.dp).alpha(0.7f),
         )
     }
+}
+
+/** CemuDS-gcc: the menu's page about the part of the TV this console shows. It stays open, to try them. */
+@Composable
+private fun GameViewItems(current: GameView.Choice, isPadStreamed: Boolean, onBack: () -> Unit) {
+    @Composable
+    fun Option(label: String, isChosen: Boolean, modifier: Modifier, onPick: () -> Unit) {
+        val padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp)
+        if (isChosen) androidx.compose.material3.Button(onPick, modifier, contentPadding = padding) { Text(label, maxLines = 1) }
+        else androidx.compose.material3.OutlinedButton(onPick, modifier, contentPadding = padding) { Text(label, maxLines = 1) }
+    }
+
+    @Composable
+    fun Line(vararg views: StreamView) = Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        views.forEach { view ->
+            Option(streamViewToString(view), view == current.shown, Modifier.weight(1f)) { GameView.set(current.with(view)) }
+        }
+    }
+
+    @Composable
+    fun Hint(text: String) = Text(
+        text = text,
+        fontSize = 13.sp,
+        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+        modifier = Modifier.widthIn(max = 340.dp).padding(horizontal = 8.dp, vertical = 2.dp).alpha(0.7f),
+    )
+
+    @Composable
+    fun Title(text: String) = Text(text, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp, top = 6.dp))
+
+    TextButtonItem(label = "‹  " + tr("Game screen"), onClick = onBack)
+    MenuDivider()
+    Line(StreamView.FULL)
+    Title(tr("Split screen, 3 or 4 players"))
+    Line(StreamView.TOP_LEFT, StreamView.TOP_RIGHT)
+    Line(StreamView.BOTTOM_LEFT, StreamView.BOTTOM_RIGHT)
+    Title(tr("Split screen, 2 players"))
+    Line(StreamView.TOP, StreamView.BOTTOM)
+    Line(StreamView.LEFT, StreamView.RIGHT)
+    if (current.shown.isHalf) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Option(tr("Black bars"), !current.zoom, Modifier.weight(1f)) { GameView.set(current.copy(zoom = false)) }
+            Option(tr("Zoom"), current.zoom, Modifier.weight(1f)) { GameView.set(current.copy(zoom = true)) }
+        }
+    }
+    MenuDivider()
+    Hint(tr("Double tap with three fingers: the whole screen, or back to this part"))
+    if (isPadStreamed) Hint(tr("The other devices keep their own view"))
 }
 
 /** CemuDS-gcc: changed without leaving the menu, to try several values. */

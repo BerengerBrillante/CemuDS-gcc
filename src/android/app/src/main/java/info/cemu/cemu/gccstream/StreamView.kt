@@ -52,11 +52,26 @@ enum class StreamView(val id: Int, val part: Region) {
     fun inputHeight(deviceHeight: Int, zoom: Boolean): Int =
         ceil(deviceHeight * target(zoom).height / source(zoom).height).toInt()
 
+    /**
+     * For NativeEmulation.setTvPart: what the console itself shows. [onPad] when its second screen
+     * may be the one that shows the TV. 0 for the whole image.
+     */
+    fun toTvPart(zoom: Boolean, onPad: Boolean): Int {
+        if (this == FULL) return 0
+        val from = source(zoom)
+        val edges = listOf(from.left, from.top, from.right, from.bottom)
+        return edges.foldIndexed(0) { i, all, edge -> all or ((edge * 4).toInt() shl 4 * i) } or
+            (if (isHalf && !zoom) TV_PART_KEEP_SHAPE else 0) or
+            (if (onPad) TV_PART_ON_PAD else 0)
+    }
+
     /** For CMD_VIEW. */
     fun toCommand(zoom: Boolean): Int = id or (if (zoom) ZOOM else 0)
 
     companion object {
         private const val ZOOM = 0x100
+        private const val TV_PART_KEEP_SHAPE = 1 shl 16
+        private const val TV_PART_ON_PAD = 1 shl 17
 
         fun ofCommand(value: Int): Pair<StreamView, Boolean> =
             (entries.firstOrNull { it.id == value and 0xFF } ?: FULL) to (value and ZOOM != 0)

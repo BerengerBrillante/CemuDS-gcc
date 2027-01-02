@@ -858,29 +858,19 @@ void LatteRenderTarget_itHLEClearColorDepthStencil(uint32 clearMask,
 sint32 _currentOutputImageWidth = 0;
 sint32 _currentOutputImageHeight = 0;
 
-void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, sint32* height, sint32* fullWidth, sint32* fullHeight, bool padView)
+// places an image in a w x h window
+static void _placeImage(sint32 w, sint32 h, sint32 imageWidth, sint32 imageHeight, sint32 scaling, sint32* x, sint32* y, sint32* width, sint32* height)
 {
-	int w, h;
-	sint32 scaling = GetConfig().fullscreen_scaling;
-	if(padView && WindowSystem::IsPadWindowOpen())
-	{
-		WindowSystem::GetPadWindowPhysSize(w, h);
-		if (GetConfig().pad_fullscreen_scaling != kSameAsMainWindow)
-			scaling = GetConfig().pad_fullscreen_scaling;
-	}
-	else
-		WindowSystem::GetWindowPhysSize(w, h);
-
 	sint32 scaledOutputX;
 	sint32 scaledOutputY;
 	if (scaling == kKeepAspectRatio)
 	{
 		// calculate maximum possible resolution with intact aspect ratio
 		scaledOutputX = w;
-		scaledOutputY = _currentOutputImageHeight * w / std::max(_currentOutputImageWidth, 1);
+		scaledOutputY = imageHeight * w / std::max(imageWidth, 1);
 		if (scaledOutputY > h)
 		{
-			scaledOutputX = _currentOutputImageWidth * h / std::max(_currentOutputImageHeight, 1);
+			scaledOutputX = imageWidth * h / std::max(imageHeight, 1);
 			scaledOutputY = h;
 		}
 	}
@@ -888,10 +878,10 @@ void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, s
 	{
 		// the smallest size that covers the window, what goes past it is cut
 		scaledOutputX = w;
-		scaledOutputY = _currentOutputImageHeight * w / std::max(_currentOutputImageWidth, 1);
+		scaledOutputY = imageHeight * w / std::max(imageWidth, 1);
 		if (scaledOutputY < h)
 		{
-			scaledOutputX = _currentOutputImageWidth * h / std::max(_currentOutputImageHeight, 1);
+			scaledOutputX = imageWidth * h / std::max(imageHeight, 1);
 			scaledOutputY = h;
 		}
 	}
@@ -905,13 +895,64 @@ void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, s
 	*y = (h - scaledOutputY) / 2;
 	*width = scaledOutputX;
 	*height = scaledOutputY;
+}
+
+void LatteRenderTarget_getScreenImageArea(sint32* x, sint32* y, sint32* width, sint32* height, sint32* fullWidth, sint32* fullHeight, bool padView)
+{
+	int w, h;
+	sint32 scaling = GetConfig().fullscreen_scaling;
+	if(padView && WindowSystem::IsPadWindowOpen())
+	{
+		WindowSystem::GetPadWindowPhysSize(w, h);
+		if (GetConfig().pad_fullscreen_scaling != kSameAsMainWindow)
+			scaling = GetConfig().pad_fullscreen_scaling;
+	}
+	else
+		WindowSystem::GetWindowPhysSize(w, h);
+
+	_placeImage(w, h, _currentOutputImageWidth, _currentOutputImageHeight, scaling, x, y, width, height);
 	if (fullWidth)
 		*fullWidth = w;
 	if (fullHeight)
 		*fullHeight = h;
 }
 
-void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPadView)
+static constexpr uint32 TV_PART_KEEP_SHAPE = 1 << 16; // black bars rather than stretched or cut
+static constexpr uint32 TV_PART_ON_PAD = 1 << 17; // the pad window is a screen of this console, not a stream
+
+// CemuDS: enlarges one player's part of the TV. Changes where the whole image goes, and limits the
+// drawing to this part. False if the whole image is shown.
+static bool _applyTVPart(sint32 windowWidth, sint32 windowHeight, sint32& x, sint32& y, sint32& width, sint32& height, bool padView)
+{
+	const uint32 part = WindowSystem::GetWindowInfo().tv_part;
+	if (part == 0 || (padView && !(part & TV_PART_ON_PAD)))
+		return false;
+	const sint32 left = part & 0xF;
+	const sint32 top = (part >> 4) & 0xF;
+	const sint32 columns = (sint32)((part >> 8) & 0xF) - left;
+	const sint32 rows = (sint32)((part >> 12) & 0xF) - top;
+	if (columns <= 0 || rows <= 0)
+		return false;
+	sint32 scaling = GetConfig().fullscreen_scaling;
+	if (padView && GetConfig().pad_fullscreen_scaling != kSameAsMainWindow)
+		scaling = GetConfig().pad_fullscreen_scaling;
+	if (part & TV_PART_KEEP_SHAPE)
+		scaling = kKeepAspectRatio;
+	sint32 partX, partY, partWidth, partHeight;
+	_placeImage(windowWidth, windowHeight, _currentOutputImageWidth * columns / 4, _currentOutputImageHeight * rows / 4, scaling, &partX, &partY, &partWidth, &partHeight);
+	width = partWidth * 4 / columns;
+	height = partHeight * 4 / rows;
+	x = partX - width * left / 4;
+	y = partY - height * top / 4;
+	auto& clip = LatteGPUState.backbufferClip;
+	clip.x = std::max(partX, 0);
+	clip.y = std::max(partY, 0);
+	clip.width = std::min(partX + partWidth, windowWidth) - clip.x;
+	clip.height = std::min(partY + partHeight, windowHeight) - clip.y;
+	return clip.width > 0 && clip.height > 0;
+}
+
+void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPadView, bool isTV)
 {
 	// make sure texture is updated to latest data in cache
 	LatteTexture_UpdateDataToLatest(textureView->baseTexture);
@@ -928,6 +969,9 @@ void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPa
 	sint32 fullscreenWidth, fullscreenHeight;
 
 	LatteRenderTarget_getScreenImageArea(&imageX, &imageY, &imageWidth, &imageHeight, &fullscreenWidth, &fullscreenHeight, isPadView);
+
+	if (!isTV || !_applyTVPart(fullscreenWidth, fullscreenHeight, imageX, imageY, imageWidth, imageHeight, isPadView))
+		LatteGPUState.backbufferClip = {};
 
 	bool clearBackground = false;
 	if (imageWidth != fullscreenWidth || imageHeight != fullscreenHeight)
@@ -1063,11 +1107,11 @@ void LatteRenderTarget_itHLECopyColorBufferToScanBuffer(MPTR colorBufferPtr, uin
 			(!swapScreens && (renderTarget & RENDER_TARGET_DRC)) ||
 			(swapScreens && (renderTarget & RENDER_TARGET_TV));
 		if (shouldCopyToPad)
-			LatteRenderTarget_copyToBackbuffer(texView, true);
+			LatteRenderTarget_copyToBackbuffer(texView, true, swapScreens);
 	}
 
 	if (((renderTarget & RENDER_TARGET_TV) && !showDRC) || ((renderTarget & RENDER_TARGET_DRC) && showDRC))
-		LatteRenderTarget_copyToBackbuffer(texView, false);
+		LatteRenderTarget_copyToBackbuffer(texView, false, !showDRC);
 }
 
 

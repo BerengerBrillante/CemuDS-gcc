@@ -58,6 +58,10 @@ object NativeEmulation {
     @JvmStatic
     external fun setPadShowsTV(showsTV: Boolean)
 
+    /** The part of the TV this console shows: StreamView.toTvPart. */
+    @JvmStatic
+    external fun setTvPart(part: Int)
+
     @JvmStatic
     external fun supportsLoadingCustomDriver(): Boolean
 

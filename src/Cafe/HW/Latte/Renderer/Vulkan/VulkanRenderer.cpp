@@ -3492,6 +3492,14 @@ void VulkanRenderer::DrawBackbufferQuad(LatteTextureView* texView, RendererOutpu
 
 	VkRect2D scissor{};
 	scissor.extent = chainInfo.getExtent();
+	if (const auto& clip = LatteGPUState.backbufferClip; clip.width > 0)
+	{
+		// the swapchain can be smaller than the window while it is being resized
+		const sint32 right = std::min<sint32>(clip.x + clip.width, scissor.extent.width);
+		const sint32 bottom = std::min<sint32>(clip.y + clip.height, scissor.extent.height);
+		scissor.offset = { clip.x, clip.y };
+		scissor.extent = { (uint32)std::max(right - clip.x, 0), (uint32)std::max(bottom - clip.y, 0) };
+	}
 	vkCmdSetScissor(m_state.currentCommandBuffer, 0, 1, &scissor);
 
 	auto descriptSet = backbufferBlit_createDescriptorSet(m_swapchainDescriptorSetLayout, texViewVk, useLinearTexFilter);

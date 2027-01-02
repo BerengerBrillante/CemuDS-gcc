@@ -278,6 +278,12 @@ Java_info_cemu_cemu_nativeinterface_NativeEmulation_setPadShowsTV([[maybe_unused
 }
 
 extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_info_cemu_cemu_nativeinterface_NativeEmulation_setTvPart([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz, jint part)
+{
+	WindowSystem::GetWindowInfo().tv_part = static_cast<uint32>(part);
+}
+
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
 Java_info_cemu_cemu_nativeinterface_NativeEmulation_initializeEmulation([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)
 {
 	FilesystemAndroid::SetFilesystemCallbacks(std::make_shared<AndroidFilesystemCallbacks>());

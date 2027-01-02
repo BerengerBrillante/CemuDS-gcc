@@ -45,6 +45,7 @@ class CemuApplication : Application() {
         info.cemu.cemu.common.input.AutoControllerType.init(this)
         info.cemu.cemu.gccstream.GamePadStreamSettings.init(this)
         info.cemu.cemu.gccstream.GyroCentre.init(this)
+        info.cemu.cemu.emulation.GameView.init(this)
         registerActivityLifecycleCallbacks(storageSyncLifecycleCallbacks)
 
         NativeFiles.initialize(contentResolver)

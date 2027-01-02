@@ -63,6 +63,9 @@ namespace WindowSystem
 		std::atomic_int32_t phys_pad_width, phys_pad_height; // client size of pad window in physical pixels
 		std::atomic<double> pad_dpi_scale;
 		std::atomic_bool swap_screens = false;
+		// CemuDS: part of the TV shown on this console, for split screen games. 0 for the whole image.
+		// Left, top, right, bottom in quarters of the image (4 bits each), then the TV_PART_ flags.
+		std::atomic_uint32_t tv_part = 0;
 		std::atomic_bool pad_shows_tv = false; // CemuDS: the pad window shows the TV, which also stays on the main one
 
 		std::atomic_bool pad_maximized = false;

@@ -7,6 +7,10 @@ with the help of Claude (Anthropic).
 
 ## 0.4.2 (in progress)
 
+- Split screen games: the console that runs the game can now show only its player's part of the TV,
+  as the devices it streams to already could. A quarter or a half, chosen in the in-game menu
+  ("Game screen") and kept for each game. The other devices keep their own view.
+- A double tap with three fingers switches between this part and the whole screen, for the menus.
 - The streamed image is no longer darkened while its display or its colours are being set, and the
   touch controls are hidden while the colours are being set.
 
