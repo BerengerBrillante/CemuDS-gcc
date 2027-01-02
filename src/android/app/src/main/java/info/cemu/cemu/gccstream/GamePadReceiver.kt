@@ -262,7 +262,7 @@ class GamePadReceiver(
                     lastCounter = sc
                     val flags = message[6].toInt()
                     listener.onSplit(
-                        SplitScreen(message[5].toInt(), flags and GamePadStreamServer.SPLIT_SIDE_BY_SIDE != 0),
+                        SplitScreen(SplitScreen.playersOf(message[5].toInt()), flags and GamePadStreamServer.SPLIT_SIDE_BY_SIDE != 0),
                         flags and GamePadStreamServer.SPLIT_FOR_ALL != 0,
                     )
                     continue

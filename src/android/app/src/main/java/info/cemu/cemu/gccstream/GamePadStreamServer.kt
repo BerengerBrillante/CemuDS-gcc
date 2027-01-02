@@ -437,7 +437,7 @@ class GamePadStreamServer(
             val body = ByteBuffer.allocate(1 + 4 + 1 + 1).order(ByteOrder.LITTLE_ENDIAN)
                 .put(T_SPLIT.toByte())
                 .putInt((++sendCounter).toInt())
-                .put(chosen.screen.players.toByte())
+                .put(chosen.screen.toMask().toByte())
                 .put(flags.toByte())
                 .array()
             send(body + mac(keys.video, body), important = true)
@@ -749,7 +749,7 @@ class GamePadStreamServer(
         /** CemuDS-gcc: console -> device, how to fill its screen, and when this was chosen. */
         const val T_SCALING = 18
 
-        /** CemuDS-gcc: console -> device, the number of players, and the SPLIT_ flags. */
+        /** CemuDS-gcc: console -> device, the players (one bit each), and the SPLIT_ flags. */
         const val T_SPLIT = 19
         const val SPLIT_SIDE_BY_SIDE = 1
         const val SPLIT_FOR_ALL = 2

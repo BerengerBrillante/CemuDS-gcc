@@ -36,7 +36,7 @@ object GameView {
             else -> part
         }
 
-        fun split(players: SplitPlayers) = SplitScreen(players.count, isSideBySide)
+        fun split(players: SplitPlayers) = SplitScreen(players.all, isSideBySide)
 
         fun with(view: StreamView) =
             if (view == StreamView.FULL) copy(isWhole = true, isAutomatic = false)

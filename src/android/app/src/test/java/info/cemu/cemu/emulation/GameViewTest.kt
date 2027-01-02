@@ -56,14 +56,32 @@ class GameViewTest {
 
     @Test
     fun theFirstTwoPlayersAreAboveTheOthers() {
-        val four = SplitScreen(4)
+        val four = SplitScreen(setOf(0, 1, 2, 3))
         assertEquals(
             listOf(StreamView.TOP_LEFT, StreamView.TOP_RIGHT, StreamView.BOTTOM_LEFT, StreamView.BOTTOM_RIGHT),
             (0..3).map(four::partOf),
         )
-        assertEquals(StreamView.FULL, SplitScreen(5).partOf(0))
-        assertEquals(StreamView.BOTTOM, SplitScreen(2).partOf(1))
-        assertEquals(StreamView.FULL, SplitScreen(2).partOf(3))
+        assertEquals(StreamView.FULL, SplitScreen(setOf(0, 1, 2, 3, 4)).partOf(0))
+        assertEquals(StreamView.BOTTOM, SplitScreen(setOf(0, 1)).partOf(1))
+        assertEquals(StreamView.FULL, SplitScreen(setOf(0, 1)).partOf(3))
+    }
+
+    @Test
+    fun aMissingPlayerLeavesNoHole() {
+        val three = SplitScreen(setOf(0, 2, 3))
+        assertEquals(StreamView.TOP_LEFT, three.partOf(0))
+        assertEquals(StreamView.TOP_RIGHT, three.partOf(2))
+        assertEquals(StreamView.BOTTOM_LEFT, three.partOf(3))
+        assertEquals(StreamView.BOTTOM, SplitScreen(setOf(0, 3)).partOf(3))
+        assertEquals(StreamView.TOP_LEFT, automatic.shown(streamedTo(2, 3)))
+    }
+
+    @Test
+    fun playersGoThroughTheStream() {
+        for (players in listOf(setOf(0), setOf(0, 2, 3), (0..7).toSet())) {
+            // Sent as a signed byte.
+            assertEquals(players, SplitScreen.playersOf(SplitScreen(players).toMask().toByte().toInt()))
+        }
     }
 
     @Test

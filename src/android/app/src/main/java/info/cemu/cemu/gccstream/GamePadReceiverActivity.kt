@@ -859,7 +859,8 @@ class GamePadReceiverActivity : ComponentActivity() {
         }
         MenuItem(tr("Split screen")) {
             val mine = automaticView()
-            Choice(tr("Automatic") + "  ·  " + viewName(mine), viewIsAutomatic, Modifier.fillMaxWidth()) {
+            val count = split?.let { "  ·  " + tr("Players: {0}", it.players.size) }.orEmpty()
+            Choice(tr("Automatic") + count + "  ·  " + viewName(mine), viewIsAutomatic, Modifier.fillMaxWidth()) {
                 showView(mine, viewZoom, automatic = true)
             }
         }

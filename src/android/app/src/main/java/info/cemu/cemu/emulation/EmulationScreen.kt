@@ -708,7 +708,7 @@ private fun GameViewItems(current: GameView.Choice, players: SplitPlayers, isPad
     Line(StreamView.FULL)
     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
         Option(
-            tr("Automatic") + "  ·  " + tr("Players: {0}", players.count) + "  ·  " + streamViewToString(shown),
+            tr("Automatic") + "  ·  " + tr("Players: {0}", players.all.size) + "  ·  " + streamViewToString(shown),
             current.isAutomatic,
             Modifier.weight(1f),
         ) { GameView.set(current.copy(isAutomatic = true, isWhole = false)) }
