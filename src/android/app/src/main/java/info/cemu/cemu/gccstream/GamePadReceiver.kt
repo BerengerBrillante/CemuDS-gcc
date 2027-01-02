@@ -54,6 +54,9 @@ class GamePadReceiver(
         /** How to fill this device's screen, chosen on the console at that time (0: never). */
         fun onScaling(scaling: Int, chosenAt: Long) {}
 
+        /** How the game shares the TV. [isForAll]: our part is shown if no view was chosen here. */
+        fun onSplit(screen: SplitScreen, isForAll: Boolean) {}
+
         /** The session ended; [reason] is null when we closed it ourselves. */
         fun onDisconnected(reason: Reason?)
 
@@ -246,6 +249,22 @@ class GamePadReceiver(
                     lastCounter = pc
                     val given = message[5].toInt()
                     if (given in 0 until GamePadStreamServer.MAX_PLAYERS) listener.onPlayer(given)
+                    continue
+                }
+                if (type == GamePadStreamServer.T_SPLIT && message.size == 1 + 4 + 1 + 1 + 8) {
+                    val sn = message.size - 8
+                    val sk = videoKey
+                    if (sk != null &&
+                        !MessageDigest.isEqual(hmac(sk, message.copyOf(sn)).copyOf(8), message.copyOfRange(sn, message.size))
+                    ) continue
+                    val sc = ByteBuffer.wrap(message).order(ByteOrder.LITTLE_ENDIAN).getInt(1).toLong() and 0xFFFFFFFFL
+                    if (sc <= lastCounter) continue
+                    lastCounter = sc
+                    val flags = message[6].toInt()
+                    listener.onSplit(
+                        SplitScreen(message[5].toInt(), flags and GamePadStreamServer.SPLIT_SIDE_BY_SIDE != 0),
+                        flags and GamePadStreamServer.SPLIT_FOR_ALL != 0,
+                    )
                     continue
                 }
                 if (type == GamePadStreamServer.T_SCALING && message.size == 1 + 4 + 1 + 8 + 8) {

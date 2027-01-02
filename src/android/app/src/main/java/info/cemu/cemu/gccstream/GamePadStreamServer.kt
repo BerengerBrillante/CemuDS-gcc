@@ -321,6 +321,19 @@ class GamePadStreamServer(
         synchronized(lock) { sessions.values.toList() }.forEach { it.sendScaling() }
     }
 
+    private class Split(val screen: SplitScreen, val isForAll: Boolean)
+
+    @Volatile
+    private var split: Split? = null
+
+    /** How the game shares the TV. [isForAll]: the devices that chose no view take their part. */
+    fun setSplit(screen: SplitScreen, isForAll: Boolean) {
+        split = Split(screen, isForAll)
+        synchronized(lock) { sessions.values.toList() }.forEach { it.sendSplit() }
+    }
+
+    fun hasPlayer(player: Int): Boolean = synchronized(lock) { player in sessions }
+
     private fun updateTv() = synchronized(lock) {
         listener.onTvWanted(sessions.values.any { it.view != StreamView.FULL })
     }
@@ -398,6 +411,7 @@ class GamePadStreamServer(
                 send(game + mac(keys.video, game), important = true)
                 image = first
                 sendScaling()
+                sendSplit()
             }
         }
 
@@ -410,6 +424,21 @@ class GamePadStreamServer(
                 .putInt((++sendCounter).toInt())
                 .put(chosen.value.toByte())
                 .putLong(chosen.chosenAt)
+                .array()
+            send(body + mac(keys.video, body), important = true)
+        }
+
+        /** Nothing before the welcome, as [sendScaling]. */
+        fun sendSplit() = synchronized(this) {
+            val chosen = split
+            if (image == null || chosen == null) return@synchronized
+            val flags = (if (chosen.screen.isSideBySide) SPLIT_SIDE_BY_SIDE else 0) or
+                (if (chosen.isForAll) SPLIT_FOR_ALL else 0)
+            val body = ByteBuffer.allocate(1 + 4 + 1 + 1).order(ByteOrder.LITTLE_ENDIAN)
+                .put(T_SPLIT.toByte())
+                .putInt((++sendCounter).toInt())
+                .put(chosen.screen.players.toByte())
+                .put(flags.toByte())
                 .array()
             send(body + mac(keys.video, body), important = true)
         }
@@ -719,6 +748,11 @@ class GamePadStreamServer(
 
         /** CemuDS-gcc: console -> device, how to fill its screen, and when this was chosen. */
         const val T_SCALING = 18
+
+        /** CemuDS-gcc: console -> device, the number of players, and the SPLIT_ flags. */
+        const val T_SPLIT = 19
+        const val SPLIT_SIDE_BY_SIDE = 1
+        const val SPLIT_FOR_ALL = 2
 
         /** Flag of HELLO's 7th byte: this device plays the GamePad's sound. */
         const val HELLO_AUDIO = 1

@@ -75,6 +75,7 @@ import info.cemu.cemu.common.settings.GamePadPosition
 import info.cemu.cemu.common.settings.HotkeyAction
 import info.cemu.cemu.common.ui.extensions.showMessage
 import info.cemu.cemu.common.ui.localization.tr
+import info.cemu.cemu.gccstream.SplitPlayers
 import info.cemu.cemu.gccstream.StreamView
 import info.cemu.cemu.gccstream.streamViewToString
 import info.cemu.cemu.emulation.emulatedusbdevices.EmulatedUSBDevicesDialog
@@ -190,11 +191,14 @@ fun EmulationScreen(
         setInputListeningEnabled(drawerState.isClosed && !showControllers)
     }
 
-    // CemuDS-gcc: this player's part of the TV. Never on a stream: each device chooses its own.
+    // CemuDS-gcc: this player's part of the TV. Never on a stream: each device has its own.
     val gameView by GameView.choice.collectAsState()
-    LaunchedEffect(gameView, isPadStreaming) {
-        NativeEmulation.setTvPart(gameView.shown.toTvPart(gameView.zoom, onPad = !isPadStreaming))
+    val splitPlayers by GameView.players.collectAsState()
+    LaunchedEffect(gameView, splitPlayers, isPadStreaming) {
+        NativeEmulation.setTvPart(gameView.shown(splitPlayers).toTvPart(gameView.zoom, onPad = !isPadStreaming))
     }
+    // A controller may have come or gone.
+    LaunchedEffect(drawerState.isClosed) { GameView.updatePlayers() }
 
     LaunchedEffect(sideMenuState.areScreensSwapped) {
         NativeEmulation.setSwapScreens(sideMenuState.areScreensSwapped)
@@ -488,9 +492,10 @@ private fun EmulationSideMenuContent(
     }
 
     val gameView by GameView.choice.collectAsState()
+    val splitPlayers by GameView.players.collectAsState()
     var isGameViewOpen by remember(isMenuClosed) { mutableStateOf(false) }
     if (isGameViewOpen) {
-        GameViewItems(gameView, isPadStreamed, onBack = { isGameViewOpen = false })
+        GameViewItems(gameView, splitPlayers, isPadStreamed, onBack = { isGameViewOpen = false })
         return
     }
 
@@ -533,7 +538,7 @@ private fun EmulationSideMenuContent(
     )
 
     TextButtonItem(
-        label = tr("Game screen") + " : " + streamViewToString(gameView.shown) + "  ›",
+        label = tr("Game screen") + " : " + (if (gameView.isAutomatic) tr("Automatic") else streamViewToString(gameView.shown(splitPlayers))) + "  ›",
         onClick = { isGameViewOpen = true },
     )
 
@@ -667,7 +672,9 @@ private fun PadScalingItems(scaling: Int, isStreamed: Boolean, onChange: (Int) -
 
 /** CemuDS-gcc: the menu's page about the part of the TV this console shows. It stays open, to try them. */
 @Composable
-private fun GameViewItems(current: GameView.Choice, isPadStreamed: Boolean, onBack: () -> Unit) {
+private fun GameViewItems(current: GameView.Choice, players: SplitPlayers, isPadStreamed: Boolean, onBack: () -> Unit) {
+    val shown = current.shown(players)
+
     @Composable
     fun Option(label: String, isChosen: Boolean, modifier: Modifier, onPick: () -> Unit) {
         val padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp)
@@ -681,7 +688,7 @@ private fun GameViewItems(current: GameView.Choice, isPadStreamed: Boolean, onBa
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         views.forEach { view ->
-            Option(streamViewToString(view), view == current.shown, Modifier.weight(1f)) { GameView.set(current.with(view)) }
+            Option(streamViewToString(view), !current.isAutomatic && view == shown, Modifier.weight(1f)) { GameView.set(current.with(view)) }
         }
     }
 
@@ -699,13 +706,33 @@ private fun GameViewItems(current: GameView.Choice, isPadStreamed: Boolean, onBa
     TextButtonItem(label = "‹  " + tr("Game screen"), onClick = onBack)
     MenuDivider()
     Line(StreamView.FULL)
+    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+        Option(
+            tr("Automatic") + "  ·  " + tr("Players: {0}", players.count) + "  ·  " + streamViewToString(shown),
+            current.isAutomatic,
+            Modifier.weight(1f),
+        ) { GameView.set(current.copy(isAutomatic = true, isWhole = false)) }
+    }
+    if (current.isAutomatic) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Option(tr("2 players: top / bottom"), !current.isSideBySide, Modifier.weight(1f)) {
+                GameView.set(current.copy(isSideBySide = false))
+            }
+            Option(tr("2 players: left / right"), current.isSideBySide, Modifier.weight(1f)) {
+                GameView.set(current.copy(isSideBySide = true))
+            }
+        }
+    }
     Title(tr("Split screen, 3 or 4 players"))
     Line(StreamView.TOP_LEFT, StreamView.TOP_RIGHT)
     Line(StreamView.BOTTOM_LEFT, StreamView.BOTTOM_RIGHT)
     Title(tr("Split screen, 2 players"))
     Line(StreamView.TOP, StreamView.BOTTOM)
     Line(StreamView.LEFT, StreamView.RIGHT)
-    if (current.shown.isHalf) {
+    if (shown.isHalf) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -716,7 +743,8 @@ private fun GameViewItems(current: GameView.Choice, isPadStreamed: Boolean, onBa
     }
     MenuDivider()
     Hint(tr("Double tap with three fingers: the whole screen, or back to this part"))
-    if (isPadStreamed) Hint(tr("The other devices keep their own view"))
+    if (current.isAutomatic) Hint(tr("Each device shows its player's part, unless a view was chosen on it"))
+    else if (isPadStreamed) Hint(tr("The other devices keep their own view"))
 }
 
 /** CemuDS-gcc: changed without leaving the menu, to try several values. */

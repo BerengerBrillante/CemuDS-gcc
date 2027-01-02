@@ -466,6 +466,7 @@ class GamePadReceiverActivity : ComponentActivity() {
         val resolution = resolution()
         val quality = prefs().getInt(PREF_QUALITY, QUALITY_BALANCED)
         to.sendCommand(GamePadStreamServer.CMD_RESOLUTION, resolution.height)
+        isPeeking = false
         to.sendCommand(GamePadStreamServer.CMD_VIEW, view.toCommand(viewZoom))
         to.sendCommand(GamePadStreamServer.CMD_COLORS, colors.toCommand())
         to.sendCommand(GamePadStreamServer.CMD_BIT_RATE, resolution.bitRate(QUALITY_BIT_RATES[quality]))
@@ -507,6 +508,14 @@ class GamePadReceiverActivity : ComponentActivity() {
 
             override fun onGame(gameId: Int) = runOnUiThread {
                 if (receiver === self) this@GamePadReceiverActivity.onGame(gameId)
+            }
+
+            override fun onSplit(screen: SplitScreen, isForAll: Boolean) = runOnUiThread {
+                if (receiver === self) {
+                    split = screen
+                    isSplitForAll = isForAll
+                    updateAutomaticView()
+                }
             }
 
             override fun onScaling(scaling: Int, chosenAt: Long) = runOnUiThread {
@@ -680,6 +689,43 @@ class GamePadReceiverActivity : ComponentActivity() {
 
     /** The quarter follows the player's number. */
     private var viewIsAutomatic by mutableStateOf(false)
+
+    /** No view was chosen on this device for the game: it has the one the console gives. */
+    private var viewIsGiven = false
+
+    /** From the console. Null with an older one. */
+    private var split by mutableStateOf<SplitScreen?>(null)
+    private var isSplitForAll = false
+
+    /** Three fingers: the whole TV for a moment, for the game's menus. */
+    private var isPeeking = false
+
+    private fun automaticView() = split?.partOf(player) ?: StreamView.quarterOf(player) ?: StreamView.FULL
+
+    private fun sendView() {
+        receiver?.sendCommand(
+            GamePadStreamServer.CMD_VIEW, (if (isPeeking) StreamView.FULL else view).toCommand(viewZoom),
+        )
+    }
+
+    private fun updateAutomaticView() {
+        val newView = when {
+            viewIsAutomatic -> automaticView()
+            viewIsGiven -> if (isSplitForAll) automaticView() else StreamView.FULL
+            else -> return
+        }
+        if (newView == view) return
+        view = newView
+        isPeeking = false
+        sendView()
+    }
+
+    private val threeFingerTap = MultiFingerDoubleTap(3) {
+        if (view != StreamView.FULL) {
+            isPeeking = !isPeeking
+            sendView()
+        }
+    }
     private var gameId: Int? = null
     private var currentConsole: StreamingConsole? = null
     private var currentCode = 0
@@ -698,7 +744,10 @@ class GamePadReceiverActivity : ComponentActivity() {
             }
         }
         // Two thumbs on the buttons are not the gesture.
-        if (state is State.Playing && !menuOpen && !fingerOnControls) doubleTap.onTouchEvent(event)
+        if (state is State.Playing && !menuOpen && !fingerOnControls) {
+            doubleTap.onTouchEvent(event)
+            threeFingerTap.onTouchEvent(event)
+        }
         return super.dispatchTouchEvent(event)
     }
 
@@ -756,7 +805,9 @@ class GamePadReceiverActivity : ComponentActivity() {
         view = newView
         viewZoom = zoom
         viewIsAutomatic = automatic
-        receiver?.sendCommand(GamePadStreamServer.CMD_VIEW, newView.toCommand(zoom))
+        viewIsGiven = false
+        isPeeking = false
+        sendView()
         gameId?.let {
             prefs().edit().putInt(PREF_VIEW + it, if (automatic) VIEW_AUTOMATIC else newView.toCommand(zoom)).apply()
         }
@@ -767,14 +818,16 @@ class GamePadReceiverActivity : ComponentActivity() {
         gameId = id
         val saved = prefs().getInt(PREF_VIEW + id, StreamView.FULL.toCommand(true))
         viewIsAutomatic = saved == VIEW_AUTOMATIC
+        viewIsGiven = !prefs().contains(PREF_VIEW + id)
+        isPeeking = false
         if (viewIsAutomatic) {
-            view = StreamView.quarterOf(player) ?: StreamView.FULL
+            view = automaticView()
         } else {
             val (savedView, savedZoom) = StreamView.ofCommand(saved)
             view = savedView
             viewZoom = savedZoom
         }
-        receiver?.sendCommand(GamePadStreamServer.CMD_VIEW, view.toCommand(viewZoom))
+        sendView()
     }
 
     @Composable
@@ -804,12 +857,13 @@ class GamePadReceiverActivity : ComponentActivity() {
                 showView(StreamView.FULL, viewZoom)
             }
         }
-        MenuItem(tr("Split screen, 3 or 4 players")) {
-            StreamView.quarterOf(player)?.let { mine ->
-                Choice(tr("Automatic") + "  ·  " + viewName(mine), viewIsAutomatic, Modifier.fillMaxWidth()) {
-                    showView(mine, viewZoom, automatic = true)
-                }
+        MenuItem(tr("Split screen")) {
+            val mine = automaticView()
+            Choice(tr("Automatic") + "  ·  " + viewName(mine), viewIsAutomatic, Modifier.fillMaxWidth()) {
+                showView(mine, viewZoom, automatic = true)
             }
+        }
+        MenuItem(tr("Split screen, 3 or 4 players")) {
             Pair(StreamView.TOP_LEFT, StreamView.TOP_RIGHT)
             Pair(StreamView.BOTTOM_LEFT, StreamView.BOTTOM_RIGHT)
         }
@@ -825,6 +879,11 @@ class GamePadReceiverActivity : ComponentActivity() {
             }
         }
         if (view != StreamView.FULL) {
+            Text(
+                tr("Double tap with three fingers: the whole screen, or back to this part"),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            )
             Text(
                 tr("While a device shows a part of the TV, no device shows the GamePad screen"),
                 style = MaterialTheme.typography.bodySmall,

@@ -41,6 +41,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -117,10 +118,21 @@ class EmulationViewModel(
 
     private var streamScaling = FullscreenScaling.KEEP_ASPECT_RATIO to 0L
 
+    private fun sendSplit(server: GamePadStreamServer) {
+        val choice = GameView.choice.value
+        server.setSplit(choice.split(GameView.players.value), choice.isAutomatic)
+    }
+
     init {
         // CemuDS-gcc: the streamed GamePad's motion centre chosen for this game.
         GyroCentre.setGame(launchPath)
         GameView.setGame(launchPath)
+        viewModelScope.launch {
+            // Sent again only when it changes something for the devices.
+            combine(GameView.choice, GameView.players) { choice, players -> choice.split(players) to choice.isAutomatic }
+                .distinctUntilChanged()
+                .collect { padStreamServer?.let(::sendSplit) }
+        }
         viewModelScope.launch {
             dataStore.data.map { it.emulationSettings.padScaling }.distinctUntilChanged().collect { scaling ->
                 NativeSettings.setPadFullscreenScaling(scaling)
@@ -318,6 +330,7 @@ class EmulationViewModel(
     /** While the GamePad screen goes to another device, it is not shown here. */
     val isPadStreaming = _isPadStreaming.asStateFlow()
 
+    private val PLAYER_LEFT_DELAY_MS = 15_000L
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile
     private var padSplitter: GamePadSplitter? = null
@@ -415,11 +428,20 @@ class EmulationViewModel(
             }
 
             override fun onPlayerJoined(player: Int) {
-                mainHandler.post { StreamPads.connect(player) }
+                mainHandler.post {
+                    StreamPads.connect(player)
+                    GameView.updatePlayers(GameView.players.value.streamed + player)
+                }
             }
 
             override fun onPlayerLeft(player: Int) {
                 mainHandler.post { StreamPads.disconnect(player) }
+                // A device that only lost its Wi-Fi for a moment does not change everyone's view.
+                mainHandler.postDelayed({
+                    if (padStreamServer?.hasPlayer(player) != true) {
+                        GameView.updatePlayers(GameView.players.value.streamed - player)
+                    }
+                }, PLAYER_LEFT_DELAY_MS)
             }
 
             override fun onKey(player: Int, keyCode: Int, isPressed: Boolean) =
@@ -472,6 +494,7 @@ class EmulationViewModel(
         padStreamServer = GamePadStreamServer(listener, launchPath.hashCode()).also { server ->
             StreamPads.rumbleSink = server::sendRumble
             server.setScaling(streamScaling.first, streamScaling.second)
+            sendSplit(server)
             server.start()
         }
     }

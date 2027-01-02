@@ -2,6 +2,8 @@
 
 package info.cemu.cemu.emulation
 
+import info.cemu.cemu.gccstream.SplitPlayers
+import info.cemu.cemu.gccstream.SplitScreen
 import info.cemu.cemu.gccstream.StreamView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -13,14 +15,14 @@ class GameViewTest {
         for (view in StreamView.entries) for (zoom in listOf(true, false)) {
             val choice = GameView.Choice(zoom = zoom).with(view)
             assertEquals(choice, GameView.Choice.ofSaved(choice.toSaved()))
-            assertEquals(view, choice.shown)
+            assertEquals(view, choice.shown(SplitPlayers()))
         }
     }
 
     @Test
     fun theWholeScreenRemembersThePart() {
         val whole = GameView.Choice().with(StreamView.BOTTOM_RIGHT).with(StreamView.FULL)
-        assertEquals(StreamView.FULL, whole.shown)
+        assertEquals(StreamView.FULL, whole.shown(SplitPlayers()))
         assertEquals(StreamView.BOTTOM_RIGHT, GameView.Choice.ofSaved(whole.toSaved()).part)
     }
 
@@ -28,6 +30,40 @@ class GameViewTest {
     fun anUnknownChoiceIsTheWholeScreen() {
         assertTrue(GameView.Choice.ofSaved(0).isWhole)
         assertTrue(GameView.Choice.ofSaved(0xFF).isWhole)
+    }
+
+    private val automatic = GameView.Choice(isAutomatic = true, isWhole = false)
+
+    private fun streamedTo(vararg players: Int) = SplitPlayers(local = setOf(0), streamed = players.toSet())
+
+    @Test
+    fun automaticFollowsTheNumberOfPlayers() {
+        assertEquals(automatic, GameView.Choice.ofSaved(automatic.toSaved()))
+        assertEquals(StreamView.FULL, automatic.shown(streamedTo()))
+        assertEquals(StreamView.TOP, automatic.shown(streamedTo(1)))
+        assertEquals(StreamView.LEFT, automatic.copy(isSideBySide = true).shown(streamedTo(1)))
+        assertEquals(StreamView.TOP_LEFT, automatic.shown(streamedTo(1, 2)))
+        assertEquals(StreamView.TOP_LEFT, automatic.shown(streamedTo(1, 2, 3)))
+        assertEquals(StreamView.FULL, automatic.copy(isWhole = true).shown(streamedTo(1, 2, 3)))
+    }
+
+    @Test
+    fun severalPlayersOnOneConsoleSeeEverything() {
+        assertEquals(StreamView.FULL, automatic.shown(SplitPlayers(local = setOf(0, 1), streamed = setOf(2, 3))))
+        // Everyone has a device: this console is only watched.
+        assertEquals(StreamView.FULL, automatic.shown(SplitPlayers(local = setOf(0), streamed = setOf(0, 1))))
+    }
+
+    @Test
+    fun theFirstTwoPlayersAreAboveTheOthers() {
+        val four = SplitScreen(4)
+        assertEquals(
+            listOf(StreamView.TOP_LEFT, StreamView.TOP_RIGHT, StreamView.BOTTOM_LEFT, StreamView.BOTTOM_RIGHT),
+            (0..3).map(four::partOf),
+        )
+        assertEquals(StreamView.FULL, SplitScreen(5).partOf(0))
+        assertEquals(StreamView.BOTTOM, SplitScreen(2).partOf(1))
+        assertEquals(StreamView.FULL, SplitScreen(2).partOf(3))
     }
 
     @Test
