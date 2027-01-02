@@ -40,6 +40,7 @@ CemuDS also has the engine work of its successor, **WatermelonU 0.0.1** (Decembe
 | Picture, touch, buttons, motion, vibration and sound over Wi-Fi | | ✓ |
 | Wi-Fi Direct and phone hotspot, without a router | | ✓ |
 | Several devices, one per player, each with its part of a split screen | | ✓ |
+| The console that runs the game can also show only its player's part | | ✓ |
 | Black bars, stretch or zoom on each device | | ✓ |
 | Colours of the streamed GamePad adjustable on each device | | ✓ |
 | 480p, 720p or 1080p | | ✓ |

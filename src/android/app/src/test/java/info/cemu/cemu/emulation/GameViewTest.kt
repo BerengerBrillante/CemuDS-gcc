@@ -75,9 +75,11 @@ class GameViewTest {
         val part = chosen.copy(isWhole = false)
         assertEquals(StreamView.TOP_LEFT, part.shown(streamedTo(1, 2, 3)))
         assertEquals(chosen, GameView.Choice.ofSaved(part.toSaved()).atLaunch())
-        // A part chosen by hand comes back.
+        // A part chosen by hand is kept for the gesture.
         val byHand = GameView.Choice().with(StreamView.LEFT)
-        assertEquals(byHand, GameView.Choice.ofSaved(byHand.toSaved()).atLaunch())
+        val atLaunch = GameView.Choice.ofSaved(byHand.toSaved()).atLaunch()
+        assertEquals(StreamView.FULL, atLaunch.shown(SplitPlayers()))
+        assertEquals(byHand, atLaunch.copy(isWhole = false))
     }
 
     @Test

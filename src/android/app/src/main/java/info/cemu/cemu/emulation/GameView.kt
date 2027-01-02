@@ -44,8 +44,8 @@ object GameView {
 
         fun automatic() = copy(isAutomatic = true, isWhole = true)
 
-        /** When the game starts: a part shown by the gesture last time does not hide its menus. */
-        fun atLaunch() = if (isAutomatic) copy(isWhole = true) else this
+        /** A game always starts with the whole screen, for its menus. The gesture brings the part back. */
+        fun atLaunch() = copy(isWhole = true)
 
         fun toSaved() = part.toCommand(zoom) or
             (if (isWhole) WHOLE else 0) or

@@ -5,14 +5,14 @@ CemuDS is a fork of the Android port of [Cemu](https://github.com/cemu-project/C
 [SapphireRhodonite](https://github.com/SapphireRhodonite/Cemu). The code of this fork is written
 with the help of Claude (Anthropic).
 
-## 0.4.2 (in progress)
+## 0.4.2 (2 January 2027)
 
 - Split screen games: the console that runs the game can now show only its player's part of the TV,
   as the devices it streams to already could. A quarter or a half, chosen in the in-game menu
-  ("Game screen") and kept for each game. The other devices keep their own view.
+  ("Game screen") and kept for each game. A game always starts with
+  the whole screen. The other devices keep their own view.
 - "Automatic" gives every device its player's part, from the number of players: the first two above the
-  third and the fourth, or a half each for two. A view chosen on a device is kept. The console that runs
-  the game starts with the whole screen.
+  third and the fourth, or a half each for two. A view chosen on a device is kept.
 - A double tap with three fingers switches between this part and the whole screen, for the menus.
 - The streamed image is no longer darkened while its display or its colours are being set, and the
   touch controls are hidden while the colours are being set.
