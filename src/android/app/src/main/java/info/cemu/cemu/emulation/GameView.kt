@@ -20,8 +20,8 @@ import kotlinx.coroutines.flow.asStateFlow
 object GameView {
     /**
      * [part] is never the whole screen: [isWhole] tells it, so that one gesture brings the part back.
-     * [isAutomatic]: every player has their part, from the number of players. The devices take
-     * theirs too, unless a view was chosen on them.
+     * [isAutomatic]: the devices show their player's part, from the number of players, unless a
+     * view was chosen on them. This console starts with the whole screen: the gesture shows its part.
      */
     data class Choice(
         val part: StreamView = StreamView.TOP_LEFT,
@@ -41,6 +41,11 @@ object GameView {
         fun with(view: StreamView) =
             if (view == StreamView.FULL) copy(isWhole = true, isAutomatic = false)
             else copy(part = view, isWhole = false, isAutomatic = false)
+
+        fun automatic() = copy(isAutomatic = true, isWhole = true)
+
+        /** When the game starts: a part shown by the gesture last time does not hide its menus. */
+        fun atLaunch() = if (isAutomatic) copy(isWhole = true) else this
 
         fun toSaved() = part.toCommand(zoom) or
             (if (isWhole) WHOLE else 0) or
@@ -80,7 +85,7 @@ object GameView {
     fun setGame(key: String?) {
         gameKey = key
         _players.value = SplitPlayers()
-        _choice.value = key?.let { Choice.ofSaved(prefs.getInt(it, Choice().toSaved())) } ?: Choice()
+        _choice.value = key?.let { Choice.ofSaved(prefs.getInt(it, Choice().toSaved())).atLaunch() } ?: Choice()
     }
 
     fun set(choice: Choice) {

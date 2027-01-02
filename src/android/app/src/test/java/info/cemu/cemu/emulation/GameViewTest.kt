@@ -67,6 +67,20 @@ class GameViewTest {
     }
 
     @Test
+    fun theConsoleStartsWithTheWholeScreen() {
+        val chosen = GameView.Choice().automatic()
+        assertEquals(StreamView.FULL, chosen.shown(streamedTo(1, 2, 3)))
+        assertTrue(chosen.isAutomatic)
+        // The gesture shows its part, until the next launch.
+        val part = chosen.copy(isWhole = false)
+        assertEquals(StreamView.TOP_LEFT, part.shown(streamedTo(1, 2, 3)))
+        assertEquals(chosen, GameView.Choice.ofSaved(part.toSaved()).atLaunch())
+        // A part chosen by hand comes back.
+        val byHand = GameView.Choice().with(StreamView.LEFT)
+        assertEquals(byHand, GameView.Choice.ofSaved(byHand.toSaved()).atLaunch())
+    }
+
+    @Test
     fun aMissingPlayerLeavesNoHole() {
         val three = SplitScreen(setOf(0, 2, 3))
         assertEquals(StreamView.TOP_LEFT, three.partOf(0))

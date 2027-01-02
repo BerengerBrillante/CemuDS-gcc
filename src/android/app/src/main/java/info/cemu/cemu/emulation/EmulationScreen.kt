@@ -711,7 +711,7 @@ private fun GameViewItems(current: GameView.Choice, players: SplitPlayers, isPad
             tr("Automatic") + "  ·  " + tr("Players: {0}", players.all.size) + "  ·  " + streamViewToString(shown),
             current.isAutomatic,
             Modifier.weight(1f),
-        ) { GameView.set(current.copy(isAutomatic = true, isWhole = false)) }
+        ) { GameView.set(current.automatic()) }
     }
     if (current.isAutomatic) {
         Row(
@@ -742,9 +742,12 @@ private fun GameViewItems(current: GameView.Choice, players: SplitPlayers, isPad
         }
     }
     MenuDivider()
-    Hint(tr("Double tap with three fingers: the whole screen, or back to this part"))
-    if (current.isAutomatic) Hint(tr("Each device shows its player's part, unless a view was chosen on it"))
-    else if (isPadStreamed) Hint(tr("The other devices keep their own view"))
+    if (current.isAutomatic) {
+        Hint(tr("The devices show their player's part. Here: the whole screen, or your part with a three-finger double tap"))
+    } else {
+        Hint(tr("Double tap with three fingers: the whole screen, or back to this part"))
+        if (isPadStreamed) Hint(tr("The other devices keep their own view"))
+    }
 }
 
 /** CemuDS-gcc: changed without leaving the menu, to try several values. */
